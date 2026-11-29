@@ -36,6 +36,14 @@ final class SettingsDriver: ObservableObject {
         settings = SharedDriverSettings.mappings(in: defaults)
     }
 
+    #if DOCUMENTATION_SCREENSHOTS
+    convenience init(defaults: UserDefaults, settings: MappingSettings, snapshot: DriverSnapshot) {
+        self.init(defaults: defaults)
+        self.settings = settings
+        self.snapshot = snapshot
+    }
+    #endif
+
     func startMonitoring() {
         guard timer == nil else { return }
         refreshPermissions()

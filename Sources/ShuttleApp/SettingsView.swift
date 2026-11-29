@@ -31,6 +31,16 @@ struct SettingsView: View {
     @ViewState private var importRequest: SettingsImportView.Request?
     @ViewState private var importSummary: String?
 
+    #if DOCUMENTATION_SCREENSHOTS
+    init(driver: SettingsDriver, desktop: AppPreferences, model: ShuttleModel, profileID: String, control: ShuttleControl) {
+        self.driver = driver
+        self.desktop = desktop
+        _model = ViewState(wrappedValue: model)
+        _profileID = ViewState(wrappedValue: profileID)
+        _control = ViewState(wrappedValue: control)
+    }
+    #endif
+
     private var accent: Color { .accentColor }
 
     private var modelDevices: [ShuttleDevice] { driver.devices.filter { $0.model == model } }

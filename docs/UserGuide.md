@@ -48,12 +48,18 @@ Use **Appearance → Dock icon** to choose **ShuttlePRO v2**, **ShuttleXpress**,
 
 ## Use the app
 
+The screenshots use sample devices and application profiles.
+
+![ShuttlePRO v2 in Diagram view. Button 3 is selected on the device, and its keyboard shortcut is open in the inspector.](images/pro-v2-mapping.png)
+
 ### Map a control
 
 1. Select your model under **Devices**. Use **Device Filters → Hide Disconnected Devices** to show detected models. Pick **All Applications** to edit fallback mappings, or select an app profile.
 2. Use **Diagram** to click a physical control or **List** to select a row and see its assignment and description. You can also choose a control from the inspector’s **Control** menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.
 3. Choose an **Action** and fill in its options. For **Keyboard Shortcut**, toggle the modifiers and choose a special key from the keyboard menu. To record a whole chord, click the key display or **Record Shortcut…** and press the combination. For **Open Application**, use **Choose…** to pick an app. Select **Unassigned** to clear a mapping.
 4. Bring the target app to the front and try the control. On a new setup, the jog scrolls one line per detent. The shuttle scrolls continuously and speeds up as you turn farther from center. Turn back toward center to slow down, or release the ring to stop. Counterclockwise scrolls up and clockwise scrolls down. Buttons start unassigned.
+
+![ShuttleXpress in List view with a shortcut selected. The inspector shows the key, modifier toggles, and repetition options.](images/xpress-shortcuts.png)
 
 ### Map the shuttle ring
 
@@ -62,6 +68,8 @@ Click a numbered position on the horizontal track to map what happens when the r
 For **Scroll** actions on a position away from center, choose **Repetition → Smooth Scroll** to control continuous scroll speed with the ring. Choose **Shuttle Zone Interval** for discrete scroll steps at the position’s default interval.
 
 Click an arrow between two positions to map a transition. The right arrow selects movement toward the right of the track. The left arrow selects the reverse movement. The **Control** menu groups positions and transitions by direction. Select a transition and use **From** and **To** to choose any distinct positions, including **Center**. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.
+
+![The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls.](images/shuttle-transitions.png)
 
 ### Create and switch profiles
 
@@ -103,6 +111,8 @@ In the official current **Contour Design Multimedia** (v5) app, export a `.conto
 4. Review the import summary. Check reported skipped or simplified actions and test the imported profiles in their target apps. If an imported **Open Application** action points to a different path on your Mac, choose the local app in its mapping.
 
 If you have a full v5 export and a preferred v4 profile for the same app, import the v5 export first and the v4 profile second. Use a native backup before replacing any mappings you want to keep.
+
+![Contour Design Multimedia import preview with two profiles selected.](images/import-profiles.png)
 
 ## Uninstall
 

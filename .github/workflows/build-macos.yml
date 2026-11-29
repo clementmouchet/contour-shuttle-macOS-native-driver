@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      refresh_screenshots:
+        description: Capture new Settings screenshots for the guide and site
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,8 +42,15 @@ jobs:
       - name: Create installation disk image
         run: ./scripts/package-dmg.sh 'build/Shuttle OSS.app' 'build/distribution/Shuttle OSS.dmg'
 
+      - name: Capture guide screenshots
+        if: github.event_name == 'workflow_dispatch' && inputs.refresh_screenshots
+        run: ./scripts/capture-screenshots.sh
+
       - name: Generate PDF user guide
         run: ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
+
+      - name: Build project website
+        run: ./scripts/build-site.sh build/site build/distribution
 
       - name: Upload disk image and user guide
         uses: actions/upload-artifact@v7
@@ -48,3 +60,36 @@ jobs:
             build/distribution/Shuttle OSS.dmg
             build/distribution/Shuttle OSS User Guide.pdf
           if-no-files-found: error
+
+      - name: Upload refreshed screenshots
+        if: github.event_name == 'workflow_dispatch' && inputs.refresh_screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: Shuttle-OSS-Screenshots
+          path: docs/images/*.png
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages site
+        if: github.repository == 'clementmouchet/contour-shuttle-macOS-native-driver' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/site
+
+  deploy:
+    name: Publish GitHub Pages
+    if: github.repository == 'clementmouchet/contour-shuttle-macOS-native-driver' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4

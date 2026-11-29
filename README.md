@@ -6,11 +6,15 @@ A native macOS app and user-space USB driver for **Contour ShuttleXpress** and *
 
 The software is provided **as is**, without warranty of any kind. The [MIT License](LICENSE) sets out the full terms, including the limitation of liability.
 
+[Project website](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/) · [Illustrated user guide](docs/UserGuide.md)
+
 - Map every button, each jog direction, all seven shuttle positions on either side, and the transitions between them.
 - Send keyboard shortcuts, Unicode text, mouse clicks, scrolling, and macOS volume, brightness, and media controls. Hold modifier keys with a button or shuttle position, or bind a control to open an application.
 - Run imported or custom macros. A macro runs one group of steps on each activation and cycles through multiple groups.
 - Assign mappings per application. Switching apps selects that app’s profile automatically.
 - See which controls are active on the interactive device drawings. Enable launch at login from Settings.
+
+![Shuttle OSS Settings with the ShuttlePRO v2 diagram, application profiles, and the keyboard shortcut editor for Button 3.](docs/images/pro-v2-mapping.png)
 
 ## Why a native driver?
 
@@ -71,7 +75,7 @@ Download **Shuttle-OSS-macOS** from the **Artifacts** section of a completed **B
 
 If you installed an earlier independent build of this project named **Contour Shuttle**, disable its **Launch at login** setting, quit it, and move that copy to the Trash before installing **Shuttle OSS**. Shuttle OSS keeps the independent build’s bundle identifier so its mappings and preferences carry over. After opening Shuttle OSS, turn **Launch at login** back on if you used it.
 
-The [user guide](docs/UserGuide.md) covers system requirements, permissions, setup, control mappings, legacy profile migration, and uninstalling.
+The [illustrated user guide](docs/UserGuide.md) covers system requirements, permissions, setup, control mappings, legacy profile migration, and uninstalling.
 
 ## Build and run
 
@@ -135,6 +139,10 @@ PATH="$PWD/build/.dmg-venv/bin:$PATH" ./scripts/package-dmg.sh \
   'build/Shuttle OSS.app' 'build/distribution/Shuttle OSS.dmg'
 ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
 ```
+
+Run `./scripts/capture-screenshots.sh` on macOS to render the sample devices and profiles to `docs/images`. Rebuild the PDF to include the refreshed images.
+
+On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled. The run includes the **Shuttle-OSS-Screenshots** artifact. A successful run on `main` publishes the refreshed images with the online guide.
 
 ## Test with both devices
 

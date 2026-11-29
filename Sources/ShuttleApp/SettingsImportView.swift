@@ -23,6 +23,18 @@ struct SettingsImportView: View {
     @ViewState private var search = ""
     @ViewState private var confirmation: PendingImport?
 
+    #if DOCUMENTATION_SCREENSHOTS
+    init(
+        request: Request, currentSettings: MappingSettings, selectedProfileIDs: Set<String> = [],
+        onImport: @escaping (SettingsMerge, LegacyImport) -> Void
+    ) {
+        self.request = request
+        self.currentSettings = currentSettings
+        self.onImport = onImport
+        _profileIDs = ViewState(wrappedValue: selectedProfileIDs)
+    }
+    #endif
+
     private var settings: MappingSettings { request.imported.settings }
 
     private var visibleProfiles: [AppProfile] {
