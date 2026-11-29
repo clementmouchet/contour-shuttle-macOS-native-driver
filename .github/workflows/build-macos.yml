@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh_screenshots:
-        description: Capture new Settings screenshots for the guide and site
+        description: Capture Settings screenshot previews
         type: boolean
         default: false
 
@@ -48,7 +48,7 @@ jobs:
 
       - name: Capture guide screenshots
         if: github.event_name == 'workflow_dispatch' && inputs.refresh_screenshots
-        run: ./scripts/capture-screenshots.sh
+        run: ./scripts/capture-screenshots.sh build/screenshot-preview
 
       - name: Generate PDF user guide
         run: ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
@@ -82,7 +82,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: Shuttle-OSS-Screenshots
-          path: docs/images/*.png
+          path: build/screenshot-preview/*.png
           if-no-files-found: error
 
       - name: Upload GitHub Pages site

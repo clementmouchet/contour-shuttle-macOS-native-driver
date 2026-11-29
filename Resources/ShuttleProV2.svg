@@ -76,7 +76,7 @@
       <circle id="jog-well-3" cx="176" cy="260" r="15.5"/>
     </g>
   </g>
-  <g id="button-labels" fill="currentColor" fill-opacity=".64" font-family="ui-monospace, monospace" font-size="14" font-weight="600" text-anchor="middle">
+  <g id="button-labels" fill="currentColor" fill-opacity=".64" font-family="ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric: tabular-nums">
     <text x="86" y="116" dy=".35em">1</text>
     <text x="133" y="102" dy=".35em">2</text>
     <text x="183" y="102" dy=".35em">3</text>
@@ -86,10 +86,10 @@
     <text x="158" y="139" dy=".35em">7</text>
     <text x="207" y="149" dy=".35em">8</text>
     <text x="250" y="174" dy=".35em">9</text>
-    <text x="86" y="317" dy=".35em">10</text>
-    <text x="230" y="317" dy=".35em">11</text>
-    <text x="77" y="349" dy=".35em">12</text>
-    <text x="239" y="349" dy=".35em">13</text>
+    <text x="86.33" y="316.84" dy=".35em" transform="rotate(47 86.33 316.84)">10</text>
+    <text x="229.67" y="316.84" dy=".35em" transform="rotate(-47 229.67 316.84)">11</text>
+    <text x="76.58" y="348.77" dy=".35em" transform="rotate(39.5 76.58 348.77)">12</text>
+    <text x="239.42" y="348.77" dy=".35em" transform="rotate(-39.5 239.42 348.77)">13</text>
     <text x="39" y="246" dy=".35em">14</text>
     <text x="277" y="246" dy=".35em">15</text>
   </g>

@@ -8,15 +8,29 @@ struct ActionFields: View {
     let control: ShuttleControl?
     let profiles: [AppProfile]
     let macros: [VendorMacro]
+    var onEditText: ((BindingAction, ActionTextField) -> Void)? = nil
+    var onFinishTextEdit: (() -> Void)? = nil
+    @FocusState private var focusedText: ActionTextField?
 
     var body: some View {
-        Picker("Action", selection: Binding(get: { action.kind }, set: changeKind)) {
-            ForEach(ActionKind.allCases.filter { control != nil || $0 != .macro }) { item in
-                Text(item.title).tag(item)
+        Group {
+            Picker("Action", selection: Binding(get: { action.kind }, set: changeKind)) {
+                ForEach(ActionKind.allCases.filter { control != nil || $0 != .macro }) { item in
+                    Text(item.title).tag(item)
+                }
             }
+            .onChange(of: action.kind) { recorder.stop() }
+            actionOptions
+            timingFields
+            TextField("Description", text: textBinding(\.note, field: .description))
+                .focused($focusedText, equals: .description)
         }
-        .onChange(of: action.kind) { recorder.stop() }
+        .onChange(of: focusedText) { onFinishTextEdit?() }
+        .onDisappear { onFinishTextEdit?() }
+    }
 
+    @ViewBuilder
+    private var actionOptions: some View {
         switch action.kind {
         case .none:
             EmptyView()
@@ -65,11 +79,12 @@ struct ActionFields: View {
         case .typeText:
             VStack(alignment: .leading, spacing: 6) {
                 Text("Text").font(.callout)
-                TextEditor(text: Binding(get: { action.text ?? "" }, set: { action.text = $0 }))
+                TextEditor(text: textBinding(\.text, field: .typedText))
                     .font(.body)
                     .frame(minHeight: 68)
                     .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.quaternary))
                     .accessibilityLabel("Text to type")
+                    .focused($focusedText, equals: .typedText)
             }
         case .modifier:
             modifierFields
@@ -100,11 +115,16 @@ struct ActionFields: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
 
-        timingFields
-        TextField("Description", text: Binding(
-            get: { action.note ?? "" }, set: { action.note = $0.isEmpty ? nil : $0 }
-        ))
+    private func textBinding(_ path: WritableKeyPath<BindingAction, String?>, field: ActionTextField) -> Binding<String> {
+        Binding(get: { action[keyPath: path] ?? "" }, set: { text in
+            guard text != (action[keyPath: path] ?? "") else { return }
+            var updated = action
+            updated[keyPath: path] = text.isEmpty ? nil : text
+            if let onEditText { onEditText(updated, field) }
+            else { action = updated }
+        })
     }
 
     private var modifierFields: some View {

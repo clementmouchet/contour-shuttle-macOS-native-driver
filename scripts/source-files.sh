@@ -1,0 +1,12 @@
+# Shared source lists for the app build and the screenshot runner.
+report_source="$root/Sources/ShuttleCore/ShuttleReport.swift"
+core_sources=("$root"/Sources/ShuttleCore/*.swift)
+shared_sources=("$root"/Sources/ShuttleShared/*.swift)
+
+# The screenshot runner uses the Settings features with its own app lifecycle.
+settings_root="$root/Sources/ShuttleApp"
+settings_sources=("$report_source" "${shared_sources[@]}")
+while IFS= read -r -d '' source; do
+    settings_sources+=("$source")
+done < <(/usr/bin/find -s "$settings_root" -type f -name '*.swift' \
+    ! -path "$settings_root/main.swift" ! -path "$settings_root/Application/*" -print0)

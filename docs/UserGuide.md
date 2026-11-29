@@ -38,7 +38,7 @@ If macOS requests Input Monitoring for the USB device, enable **Shuttle OSS Driv
 
 ### Launch at login
 
-**Shuttle OSS Driver** runs in the background in your signed-in session. To start it automatically, open **Driver Settings…** and enable **Launch at login**. If approval is pending, click **Review Login Items…** and look for Shuttle OSS under **System Settings → General → Login Items & Extensions**. [Apple’s Login Items & Extensions guide](https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac)
+**Shuttle OSS Driver** runs in the background in your signed-in session. Choose **Shuttle OSS → Settings…** or press **⌘,** to open Driver Settings and enable **Launch at login**. If approval is pending, click **Review Login Items…** and look for Shuttle OSS under **System Settings → General → Login Items & Extensions**. [Apple’s Login Items & Extensions guide](https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac)
 
 Closing the Settings window or quitting Settings leaves the driver running. Reopen Settings from the menu bar, Finder, or with **Control–Option–Command–S**. In **Driver Settings…**, you can hide the menu bar icon or change the shortcut. To stop the driver, use **Stop Driver** there or quit from the menu bar.
 
@@ -47,6 +47,8 @@ Closing the Settings window or quitting Settings leaves the driver running. Reop
 Use **Appearance → Dock icon** to choose **ShuttlePRO v2**, **ShuttleXpress**, or **Match Connected Devices** for the Settings app. **Match Connected Devices** prefers ShuttlePRO v2 when both models are connected. Finder displays the packaged Pro v2 icon.
 
 ## Use the app
+
+Choose **Help → Shuttle OSS Help** from the macOS menu bar to open this guide offline.
 
 The screenshots use sample devices and application profiles.
 
@@ -58,6 +60,8 @@ The screenshots use sample devices and application profiles.
 2. Use **Diagram** to click a physical control or **List** to select a row and see its assignment and description. You can also choose a control from the inspector’s **Control** menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.
 3. Choose an **Action** and fill in its options. For **Keyboard Shortcut**, toggle the modifiers and choose a special key from the keyboard menu. To record a whole chord, click the key display or **Record Shortcut…** and press the combination. For **Open Application**, use **Choose…** to pick an app. Select **Unassigned** to clear a mapping.
 4. Bring the target app to the front and try the control. On a new setup, the jog scrolls one line per detent. The shuttle scrolls continuously and speeds up as you turn farther from center. Turn back toward center to slow down, or release the ring to stop. Counterclockwise scrolls up and clockwise scrolls down. Buttons start unassigned.
+
+Choose **Edit → Undo** or press **⌘Z** to revert a saved change. Choose **Edit → Redo** or press **⇧⌘Z** to reapply it. Shuttle OSS keeps the most recent 100 changes until you quit Settings. An import or saved macro edit counts as one change.
 
 ![ShuttleXpress in List view with a shortcut selected. The inspector shows the key, modifier toggles, and repetition options.](images/xpress-shortcuts.png)
 
@@ -133,5 +137,5 @@ Import a full v5 export before a preferred v4 profile for the same app. Make a n
 To erase local preferences, profiles, and macros too, quit the app and run this in Terminal. Exported backups stay where you saved them.
 
 ```sh
-defaults delete io.github.clementmouchet.contour-shuttle
+defaults delete io.github.clementmouchet.shuttle-oss
 ```

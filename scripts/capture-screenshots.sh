@@ -2,9 +2,14 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+capture_mode=automatic
+if [[ "${1:-}" == --native ]]; then
+    capture_mode=native
+    shift
+fi
 output="${1:-$root/docs/images}"
 if [[ $# -gt 1 ]]; then
-    printf 'Usage: %s [output-directory]\n' "$0" >&2
+    printf 'Usage: %s [--native] [output-directory]\n' "$0" >&2
     exit 2
 fi
 
@@ -20,18 +25,12 @@ options=(-D DOCUMENTATION_SCREENSHOTS)
 if [[ "${sdk_version%%.*}" -ge 26 ]]; then
     options+=(-D HAS_LIQUID_GLASS)
 fi
-sources=("$root"/Sources/ShuttleCore/ShuttleReport.swift)
-for source in "$root"/Sources/ShuttleApp/*.swift; do
-    case "${source##*/}" in
-        ActionOutput.swift|DesktopSystemControls.swift|Driver.swift|EnergySystemControls.swift|SessionSystemControls.swift|SystemAudio.swift|main.swift) ;;
-        *) sources+=("$source") ;;
-    esac
-done
+source "$root/scripts/source-files.sh"
 
 xcrun swiftc -sdk "$sdk" -module-cache-path "$root/build/.module-cache" \
     -target "$(uname -m)-apple-macosx15.0" -whole-module-optimization \
-    "${options[@]}" "${sources[@]}" "$work/main.swift" -o "$work/capture"
-"$work/capture" "$work/images"
+    "${options[@]}" "${settings_sources[@]}" "$work/main.swift" -o "$work/capture"
+"$work/capture" "$work/images" "$capture_mode"
 
 mkdir -p "$output"
 cp "$work/images/"*.png "$output/"

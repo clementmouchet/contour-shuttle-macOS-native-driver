@@ -6,7 +6,7 @@ enum SharedDriverSettings {
     static let driverName = "Shuttle OSS Driver.app"
     static let driverSuffix = ".driver"
     static let appIdentifier = {
-        let id = Bundle.main.bundleIdentifier ?? "io.github.clementmouchet.contour-shuttle"
+        let id = Bundle.main.bundleIdentifier ?? "io.github.clementmouchet.shuttle-oss"
         return id.hasSuffix(driverSuffix) ? String(id.dropLast(driverSuffix.count)) : id
     }()
     static let driverIdentifier = appIdentifier + driverSuffix

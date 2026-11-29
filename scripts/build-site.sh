@@ -14,11 +14,22 @@ if ! command -v pandoc >/dev/null; then
     exit 1
 fi
 
+image_dimensions=()
 for screenshot in pro-v2-mapping xpress-shortcuts shuttle-transitions import-profiles; do
-    if [[ ! -s "$root/docs/images/$screenshot.png" ]]; then
+    png="$root/docs/images/$screenshot.png"
+    if [[ ! -s "$png" ]]; then
         printf 'Missing guide screenshot %s.png. Run ./scripts/capture-screenshots.sh.\n' "$screenshot" >&2
         exit 1
     fi
+    # PNG stores its pixel dimensions as two big-endian 32-bit integers here.
+    read -r w1 w2 w3 w4 h1 h2 h3 h4 <<< "$(od -An -j 16 -N 8 -tu1 "$png")"
+    width=$(( (w1 << 24) + (w2 << 16) + (w3 << 8) + w4 ))
+    height=$(( (h1 << 24) + (h2 << 16) + (h3 << 8) + h4 ))
+    if [[ "$width" -le 0 || "$height" -le 0 ]]; then
+        printf 'Invalid screenshot dimensions in %s.\n' "$png" >&2
+        exit 1
+    fi
+    image_dimensions+=(--metadata="$screenshot-width:$width" --metadata="$screenshot-height:$height")
 done
 
 mkdir -p "$output/assets" "$output/images" "$output/downloads"
@@ -49,11 +60,13 @@ fi
 pandoc /dev/null --from=markdown --to=html5 --standalone \
     --metadata='title:Shuttle OSS for macOS' --metadata="show-actions-link:$show_actions_link" \
     --metadata="has-apple-silicon:$has_apple_silicon" --metadata="has-intel:$has_intel" --metadata="has-pdf:$has_pdf" \
+    "${image_dimensions[@]}" \
     --template="$root/site/index.html" --output="$output/index.html"
 
 pandoc "$root/docs/UserGuide.md" --from=markdown --to=html5 --standalone \
     --metadata='title:Shuttle OSS User Guide' --metadata="has-pdf:$has_pdf" \
     --template="$root/site/guide.html" --toc --toc-depth=2 \
+    --lua-filter="$root/site/link-screenshots.lua" \
     --output="$output/guide.html"
 
 printf '%s\n' "$output"

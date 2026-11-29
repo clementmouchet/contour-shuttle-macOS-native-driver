@@ -56,7 +56,7 @@ struct DriverSettingsView: View {
                                 .frame(width: 36, height: 36)
                                 .accessibilityHidden(true)
                         }
-                        Picker("Dock icon", selection: $desktop.appIconChoice) {
+                        Picker("Dock icon", selection: Binding(get: { desktop.appIconChoice }, set: desktop.setAppIconChoice)) {
                             ForEach(AppIconChoice.allCases, id: \.self) { choice in
                                 Text(choice.title).tag(choice)
                             }
@@ -65,7 +65,7 @@ struct DriverSettingsView: View {
                     }
                 }
                 Section("Settings access") {
-                    Toggle("Show in menu bar", isOn: $desktop.showsMenuBarIcon)
+                    Toggle("Show in menu bar", isOn: Binding(get: { desktop.showsMenuBarIcon }, set: desktop.setMenuBarIconVisible))
                     LabeledContent("Open Settings shortcut") {
                         HStack(spacing: 8) {
                             Text(desktop.settingsShortcut.label)

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="AppleTitle" content="Shuttle OSS Help">
+  <meta name="description" content="Install, configure, and use Shuttle OSS with ShuttleXpress and ShuttlePRO v2.">
+  <title>Shuttle OSS User Guide</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background: Canvas;
+      color: CanvasText;
+      max-width: 48rem;
+      margin: auto;
+      padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+    }
+    h1, h2, h3 { line-height: 1.2; }
+    h2 { margin-top: 2rem; }
+    a:focus-visible { outline-offset: 3px; }
+    nav {
+      padding: 0.5rem 1rem;
+      background: color-mix(in srgb, CanvasText 6%, Canvas);
+      border-radius: 0.75rem;
+    }
+    nav ul { padding-inline-start: 1.4rem; }
+    blockquote {
+      margin-inline: 0;
+      padding-inline-start: 0.85rem;
+      border-inline-start: 3px solid GrayText;
+    }
+    figure { margin: 1.5rem 0; }
+    figure img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+    figcaption { color: GrayText; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 0.5rem;
+      overflow-wrap: anywhere;
+      border-bottom: 1px solid GrayText;
+    }
+    code { overflow-wrap: anywhere; }
+    pre { padding: 0.75rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Contents">
+    <ul>
+    <li><a href="#shuttle-oss-user-guide" id="toc-shuttle-oss-user-guide">Shuttle OSS User Guide</a>
+    <ul>
+    <li><a href="#requirements" id="toc-requirements">Requirements</a></li>
+    <li><a href="#install-and-update" id="toc-install-and-update">Install and update</a></li>
+    <li><a href="#permissions-and-background-use" id="toc-permissions-and-background-use">Permissions and background use</a></li>
+    <li><a href="#use-the-app" id="toc-use-the-app">Use the app</a></li>
+    <li><a href="#import-and-export-configurations" id="toc-import-and-export-configurations">Import and export configurations</a></li>
+    <li><a href="#uninstall" id="toc-uninstall">Uninstall</a></li>
+    </ul></li>
+    </ul>
+  </nav>
+  <main>
+    <h1 id="shuttle-oss-user-guide">Shuttle OSS User Guide</h1>
+    <blockquote>
+    <p>Shuttle OSS is an independent, unofficial driver for hardware manufactured by <a href="https://www.contourdesign.eu/">Contour Design</a>. The author of this project is not affiliated with Contour Design. The software is provided <strong>as is</strong>, without warranty of any kind, under the MIT License.</p>
+    </blockquote>
+    <h2 id="requirements">Requirements</h2>
+    <ul>
+    <li>An Apple silicon or Intel Mac running macOS 15 Sequoia or later.</li>
+    <li>A USB-connected <strong>Contour</strong> <strong>ShuttleXpress</strong>, <strong>ShuttlePRO v2</strong>, or both. The app keeps separate mappings for each model.</li>
+    <li>Accessibility access for <strong>Shuttle OSS Driver</strong> to send keystrokes, text, mouse events, and system controls. You can configure mappings and view device activity before granting access.</li>
+    </ul>
+    <h2 id="install-and-update">Install and update</h2>
+    <p>If you use the official Contour driver, export the profiles you want to keep before switching. See <strong>Import from the official driver</strong> for the file formats. Quit the official software, use its uninstaller if supplied, and follow its restart instructions.</p>
+    <ol type="1">
+    <li>Choose <strong>Apple menu → About This Mac</strong>. For an Apple <strong>Chip</strong>, download <strong>Shuttle OSS (Apple silicon).dmg</strong>. For an Intel <strong>Processor</strong>, download <strong>Shuttle OSS (Intel).dmg</strong>. If you downloaded a GitHub Actions artifact ZIP, extract it first. <a href="https://support.apple.com/en-us/116943">Identify your Mac’s chip</a></li>
+    <li>Open the DMG and drag <strong>Shuttle OSS</strong> onto the <strong>Applications</strong> shortcut. Both builds install the same app and use the same preferences and mappings.</li>
+    <li>Eject the disk image. In Finder, open <strong>Applications</strong>, then open <strong>Shuttle OSS</strong>.</li>
+    <li>Connect your Shuttle and check for <strong>Connected</strong> next to the model in Settings.</li>
+    <li>Grant the permissions described below and test a mapped control with its target app in front.</li>
+    </ol>
+    <p>GitHub Actions builds use an ad hoc signature. If macOS blocks the first launch and you trust the downloaded build, go to <strong>System Settings → Privacy &amp; Security</strong> after attempting to launch it. Use <strong>Open Anyway</strong> and confirm. <a href="https://support.apple.com/en-us/102445">Apple’s guide to opening downloaded apps</a></p>
+    <p>To update Shuttle OSS, quit the driver from the menu bar or stop it in <strong>Driver Settings…</strong>. Quit Settings, follow the same DMG steps, and choose <strong>Replace</strong> when Finder asks. Open Settings once after upgrading from a single-process version to carry forward its login setting. macOS may require fresh Accessibility approval for the bundled driver and after updates to ad hoc builds. <a href="https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/">Apple’s code signing requirements</a></p>
+    <p>To replace an older independent <strong>Contour Shuttle</strong> build, turn off its <strong>Launch at login</strong>, quit it, and move that copy to the Trash. Install <strong>Shuttle OSS</strong> and re-enable <strong>Launch at login</strong> if needed. The shared bundle identifier carries over your mappings and preferences.</p>
+    <h2 id="permissions-and-background-use">Permissions and background use</h2>
+    <h3 id="accessibility">Accessibility</h3>
+    <p>Choose <strong>Request Access…</strong> in setup, then follow macOS to enable <strong>Shuttle OSS Driver</strong>. <strong>Open Accessibility…</strong> opens the permission list. The driver picks up the grant while running. If the status still shows access as off after enabling it, use <strong>Relaunch After Enabling Access</strong>. <strong>Set Up Later</strong> defers setup, and <strong>Set Up Accessibility…</strong> in Settings resumes it. <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac">Apple’s Accessibility permissions guide</a></p>
+    <h3 id="input-monitoring">Input Monitoring</h3>
+    <p>If macOS requests Input Monitoring for the USB device, enable <strong>Shuttle OSS Driver</strong> under <strong>System Settings → Privacy &amp; Security → Input Monitoring</strong>. Stop the driver in <strong>Driver Settings…</strong>, then reopen Shuttle OSS. <a href="https://support.apple.com/guide/mac-help/mchl4cedafb6/mac">Apple’s Input Monitoring guide</a></p>
+    <h3 id="launch-at-login">Launch at login</h3>
+    <p><strong>Shuttle OSS Driver</strong> runs in the background in your signed-in session. Choose <strong>Shuttle OSS → Settings…</strong> or press <strong>⌘,</strong> to open Driver Settings and enable <strong>Launch at login</strong>. If approval is pending, click <strong>Review Login Items…</strong> and look for Shuttle OSS under <strong>System Settings → General → Login Items &amp; Extensions</strong>. <a href="https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac">Apple’s Login Items &amp; Extensions guide</a></p>
+    <p>Closing the Settings window or quitting Settings leaves the driver running. Reopen Settings from the menu bar, Finder, or with <strong>Control–Option–Command–S</strong>. In <strong>Driver Settings…</strong>, you can hide the menu bar icon or change the shortcut. To stop the driver, use <strong>Stop Driver</strong> there or quit from the menu bar.</p>
+    <h3 id="dock-and-finder-icons">Dock and Finder icons</h3>
+    <p>Use <strong>Appearance → Dock icon</strong> to choose <strong>ShuttlePRO v2</strong>, <strong>ShuttleXpress</strong>, or <strong>Match Connected Devices</strong> for the Settings app. <strong>Match Connected Devices</strong> prefers ShuttlePRO v2 when both models are connected. Finder displays the packaged Pro v2 icon.</p>
+    <h2 id="use-the-app">Use the app</h2>
+    <p>Choose <strong>Help → Shuttle OSS Help</strong> from the macOS menu bar to open this guide offline.</p>
+    <p>The screenshots use sample devices and application profiles.</p>
+    <figure>
+    <img src="images/pro-v2-mapping.png" alt="ShuttlePRO v2 in Diagram view. Button 3 is selected on the device, and its keyboard shortcut is open in the inspector." />
+    <figcaption aria-hidden="true">ShuttlePRO v2 in Diagram view. Button 3 is selected on the device, and its keyboard shortcut is open in the inspector.</figcaption>
+    </figure>
+    <h3 id="map-a-control">Map a control</h3>
+    <ol type="1">
+    <li>Select your model under <strong>Devices</strong>. Use <strong>Device Filters → Hide Disconnected Devices</strong> to show detected models. Pick <strong>All Applications</strong> to edit fallback mappings, or select an app profile.</li>
+    <li>Use <strong>Diagram</strong> to click a physical control or <strong>List</strong> to select a row and see its assignment and description. You can also choose a control from the inspector’s <strong>Control</strong> menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.</li>
+    <li>Choose an <strong>Action</strong> and fill in its options. For <strong>Keyboard Shortcut</strong>, toggle the modifiers and choose a special key from the keyboard menu. To record a whole chord, click the key display or <strong>Record Shortcut…</strong> and press the combination. For <strong>Open Application</strong>, use <strong>Choose…</strong> to pick an app. Select <strong>Unassigned</strong> to clear a mapping.</li>
+    <li>Bring the target app to the front and try the control. On a new setup, the jog scrolls one line per detent. The shuttle scrolls continuously and speeds up as you turn farther from center. Turn back toward center to slow down, or release the ring to stop. Counterclockwise scrolls up and clockwise scrolls down. Buttons start unassigned.</li>
+    </ol>
+    <p>Choose <strong>Edit → Undo</strong> or press <strong>⌘Z</strong> to revert a saved change. Choose <strong>Edit → Redo</strong> or press <strong>⇧⌘Z</strong> to reapply it. Shuttle OSS keeps the most recent 100 changes until you quit Settings. An import or saved macro edit counts as one change.</p>
+    <figure>
+    <img src="images/xpress-shortcuts.png" alt="ShuttleXpress in List view with a shortcut selected. The inspector shows the key, modifier toggles, and repetition options." />
+    <figcaption aria-hidden="true">ShuttleXpress in List view with a shortcut selected. The inspector shows the key, modifier toggles, and repetition options.</figcaption>
+    </figure>
+    <h3 id="map-the-shuttle-ring">Map the shuttle ring</h3>
+    <p>Click a numbered position on the horizontal track to map what happens when the ring reaches that position. For supported controls and actions, the <strong>Repetition</strong> menu offers a single activation, preset repeat rates, or a custom interval. Keyboard shortcuts can also keep the key held until you release the control.</p>
+    <p><strong>Center</strong> runs its action once when the outer ring returns from either side. Assign it in the profile your target app uses for that device. Bring the target app to the front, turn the ring away from center, and let it spring back. Use <strong>Left 1 → Center</strong> or <strong>Right 1 → Center</strong> for a side-specific action.</p>
+    <p>For <strong>Scroll</strong> actions on a position away from center, choose <strong>Repetition → Smooth Scroll</strong> to control continuous scroll speed with the ring. Choose <strong>Shuttle Zone Interval</strong> for discrete scroll steps at the position’s default interval.</p>
+    <p>Click an arrow between two positions to map a transition. The right arrow selects movement toward the right of the track. The left arrow selects the reverse movement. The <strong>Control</strong> menu groups positions and transitions by direction. Select a transition and use <strong>From</strong> and <strong>To</strong> to choose any distinct positions, including <strong>Center</strong>. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.</p>
+    <figure>
+    <img src="images/shuttle-transitions.png" alt="The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls." />
+    <figcaption aria-hidden="true">The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls.</figcaption>
+    </figure>
+    <h3 id="create-and-switch-profiles">Create and switch profiles</h3>
+    <p>Click <strong>+</strong> next to <strong>Profiles</strong>. Select a running app or use <strong>Choose Application…</strong>. The new profile starts with a copy of <strong>All Applications</strong> for both device models. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.</p>
+    <p>Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose <strong>Rebind to Application</strong>. Select a profile and press <strong>Command–Delete</strong> to remove it. Use <strong>Profile Filters → Hide Profiles for Missing Apps</strong> to hide profiles whose apps macOS cannot find. Manual profiles stay visible.</p>
+    <p>To create an alternate set of mappings for the same app, right-click its profile and choose <strong>Duplicate Profile</strong>. Bind a control to <strong>Switch Profile</strong>, then choose the next or previous profile for the current app, a named profile, or <strong>Automatic Selection</strong>. A switch applies to the device that triggered it.</p>
+    <h3 id="use-macros">Use macros</h3>
+    <p>Open <strong>Macros…</strong> to inspect imported macros or create one with <strong>+</strong>. Use <strong>Add Step</strong> to build a sequence and set a delay for each step as needed. If you add multiple groups, successive activations cycle through those groups. Click <strong>Done</strong>, then choose <strong>Run Macro</strong> for a control and select the macro.</p>
+    <p>If a device disconnects, plug it back in. If the app reports a USB open error, close any other software using the device and click <strong>Reconnect devices</strong>.</p>
+    <h3 id="use-system-controls">Use system controls</h3>
+    <p>Choose <strong>System Control</strong> to browse <strong>Audio</strong>, <strong>Media</strong>, <strong>Display</strong>, <strong>Windows and Desktop</strong>, <strong>Session</strong>, and <strong>Power</strong>. Use <strong>Windows and Desktop</strong> for App Exposé, Show Desktop, Mission Control, Notification Center, and Stage Manager. <strong>Switch User</strong> opens macOS user selection where available and keeps your current session running.</p>
+    <p><strong>Log Out</strong>, <strong>Restart</strong>, and <strong>Shut Down</strong> use macOS confirmation dialogs. macOS may also ask for Automation permission the first time the driver requests restart or shutdown. <strong>Energy Mode Settings…</strong> opens Battery or Energy settings, where you can choose from the modes your Mac supports. <a href="https://support.apple.com/en-us/101613">Apple’s Power Modes guide</a></p>
+    <h2 id="import-and-export-configurations">Import and export configurations</h2>
+    <table>
+    <colgroup>
+    <col style="width: 25%" />
+    <col style="width: 23%" />
+    <col style="width: 51%" />
+    </colgroup>
+    <thead>
+    <tr>
+    <th style="text-align: left;">Format</th>
+    <th style="text-align: left;">File extension</th>
+    <th style="text-align: left;">Use</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td style="text-align: left;">Shuttle OSS Backup</td>
+    <td style="text-align: left;"><code>.contourshuttle</code></td>
+    <td style="text-align: left;">Back up or transfer mappings and macros from this app.</td>
+    </tr>
+    <tr>
+    <td style="text-align: left;">Contour Shuttle (v4)</td>
+    <td style="text-align: left;"><code>.shuttleSettings</code></td>
+    <td style="text-align: left;">Exchange settings with the official legacy app.</td>
+    </tr>
+    <tr>
+    <td style="text-align: left;">Contour Design Multimedia (v5)</td>
+    <td style="text-align: left;"><code>.contourmmcfgm</code></td>
+    <td style="text-align: left;">Exchange settings with the official current app.</td>
+    </tr>
+    </tbody>
+    </table>
+    <h3 id="export-or-back-up-configurations">Export or back up configurations</h3>
+    <ol type="1">
+    <li>In Shuttle OSS Settings, open <strong>Settings Files</strong> in the sidebar.</li>
+    <li>Select <strong>Export All Settings</strong> for all profiles, fallback mappings, and macros. To share a single profile, select it in the sidebar and choose <strong>Export Current Profile</strong>. A single profile export includes its referenced macros.</li>
+    <li>Choose the format and save location. Use <strong>Shuttle OSS Backup</strong> to preserve this app’s mappings. Contour v4 and v5 exports can omit mappings or options that their formats cannot represent. For example, v4 cannot store nonadjacent shuttle transitions. Review any omissions reported after export.</li>
+    </ol>
+    <h3 id="import-from-the-official-driver">Import from the official driver</h3>
+    <p>In <strong>Contour Shuttle</strong> (v4), choose <strong>Export Settings…</strong> or <strong>Export All Settings…</strong> in <strong>Settings Management Tools</strong>. <a href="https://www.bhphotovideo.com/lit_files/616191.pdf#page=6">Contour’s v4 manual</a></p>
+    <p>In the official current <strong>Contour Design Multimedia</strong> (v5) app, export a <code>.contourmmcfgm</code> configuration. The v4 scroll-wheel mode and v5 continuous scrolling zones import as <strong>Smooth Scroll</strong>.</p>
+    <ol type="1">
+    <li>Open <strong>Settings Files → Import Settings</strong>. Choose the source format or <strong>Any Supported Format…</strong>, then select the file. The preview names the detected format.</li>
+    <li>Choose <strong>Import Everything</strong> for the full file. To import a subset, check the profiles you want and click <strong>Import Selected</strong>. Their referenced macros are included. Use <strong>Include All Applications mappings</strong> to bring in the fallback mappings from the file as well.</li>
+    <li>If <strong>Replace existing settings?</strong> appears, review the matching device mappings or macros that will be replaced and any changes to a profile’s target app. Choose <strong>Import</strong> or <strong>Cancel</strong>. The import merges supported settings and keeps other profiles.</li>
+    <li>Review the import summary. Check reported skipped or simplified actions and test the imported profiles in their target apps. If an imported <strong>Open Application</strong> action points to a different path on your Mac, choose the local app in its mapping.</li>
+    </ol>
+    <p>Import a full v5 export before a preferred v4 profile for the same app. Make a native backup of any mappings you want to keep.</p>
+    <figure>
+    <img src="images/import-profiles.png" alt="Contour Design Multimedia import preview with two profiles selected." />
+    <figcaption aria-hidden="true">Contour Design Multimedia import preview with two profiles selected.</figcaption>
+    </figure>
+    <h2 id="uninstall">Uninstall</h2>
+    <ol type="1">
+    <li>To save your mappings and macros, choose <strong>Settings Files → Export All Settings → Shuttle OSS Backup…</strong> and save the file elsewhere.</li>
+    <li>Open <strong>Driver Settings…</strong> and turn off <strong>Launch at login</strong> if enabled. If an older Shuttle OSS entry remains under <strong>System Settings → General → Login Items &amp; Extensions → Open at Login</strong>, select it and click <strong>−</strong>.</li>
+    <li>Stop the driver from <strong>Driver Settings…</strong> or the menu bar, then quit Settings.</li>
+    <li>In <strong>System Settings → Privacy &amp; Security</strong>, turn off or remove the <strong>Shuttle OSS Driver</strong> entry in <strong>Accessibility</strong> and, if present, <strong>Input Monitoring</strong>. Remove any old <strong>Shuttle OSS</strong> entries there too.</li>
+    <li>In Finder, move <strong>Shuttle OSS</strong> to the Trash from <strong>Applications</strong> or <code>~/Applications</code>. <a href="https://support.apple.com/en-ie/102610">Apple’s uninstall guide</a></li>
+    </ol>
+    <p>To erase local preferences, profiles, and macros too, quit the app and run this in Terminal. Exported backups stay where you saved them.</p>
+    <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">defaults</span> delete io.github.clementmouchet.shuttle-oss</span></code></pre></div>
+  </main>
+</body>
+</html>

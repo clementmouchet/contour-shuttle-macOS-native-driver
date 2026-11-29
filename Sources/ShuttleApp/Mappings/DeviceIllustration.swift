@@ -98,11 +98,15 @@ struct DeviceIllustration: View {
             let tint = pressed || editing ? highlight : Color.primary
             context.fill(button.path, with: .color(tint.opacity(pressed ? 0.40 : editing ? 0.19 : 0.065)))
             context.stroke(button.path, with: .color(tint.opacity(pressed || editing ? 0.92 : 0.31)), lineWidth: 1.6)
-            context.draw(
+            let labelCenter = button.labelCenter ?? button.path.boundingRect.center
+            var labelContext = context
+            labelContext.translateBy(x: labelCenter.x, y: labelCenter.y)
+            labelContext.rotate(by: button.labelAngle)
+            labelContext.draw(
                 Text(button.id.formatted())
-                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                    .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(pressed || editing ? highlight : Color.secondary),
-                at: button.labelCenter ?? button.path.boundingRect.center
+                at: .zero
             )
         }
 
@@ -192,6 +196,7 @@ private struct DeviceDrawing {
         let id: Int
         let path: Path
         var labelCenter: CGPoint? = nil
+        var labelAngle: Angle = .zero
     }
 
     struct Wheel {
@@ -312,9 +317,26 @@ private struct DeviceDrawing {
         let middleInner = roundedKey(x: 109, y: 149, width: 45, height: 31, radius: 15, angle: -.pi * 21 / 180)
         let middleCenter = roundedKey(x: 158, y: 139, width: 45, height: 30, radius: 15, angle: 0)
 
-        // The lower buttons follow two arcs, and each side button bows toward the body edge.
-        let lowerInner = wheelArcKey(center: wheelCenter, radius: 98, width: 22, from: 121, to: 153)
-        let lowerOuter = wheelArcKey(center: wheelCenter, radius: 128, width: 22, from: 118, to: 141)
+        // Center the lower labels on the arcs and follow the tangent at each midpoint.
+        func lowerButtonPair(firstID: Int, radius: CGFloat, from: Double, to: Double) -> [FaceButton] {
+            let path = Path { path in
+                path.addRelativeArc(center: wheelCenter, radius: radius, startAngle: .degrees(from), delta: .degrees(to - from))
+            }
+            .strokedPath(StrokeStyle(lineWidth: 22, lineCap: .round))
+            let midpoint = Angle.degrees((from + to) / 2)
+            let center = CGPoint(x: wheelCenter.x + radius * cos(midpoint.radians),
+                                 y: wheelCenter.y + radius * sin(midpoint.radians))
+            let tangent = midpoint.degrees - 90
+            return [
+                FaceButton(id: firstID, path: path, labelCenter: center, labelAngle: .degrees(tangent)),
+                FaceButton(id: firstID + 1, path: path.applying(mirror),
+                           labelCenter: center.applying(mirror), labelAngle: .degrees(-tangent)),
+            ]
+        }
+        let lowerButtons = lowerButtonPair(firstID: 10, radius: 98, from: 121, to: 153)
+            + lowerButtonPair(firstID: 12, radius: 128, from: 118, to: 141)
+
+        // Each side button bows toward the body edge.
         let side = Path { path in
             path.move(to: CGPoint(x: 44, y: 217))
             path.addCurve(to: CGPoint(x: 40, y: 272),
@@ -322,41 +344,28 @@ private struct DeviceDrawing {
         }
         .strokedPath(StrokeStyle(lineWidth: 22, lineCap: .round))
 
-        let paths = [
+        let upperButtons = [
             topOuter, topInner, topInner.applying(mirror), topOuter.applying(mirror),
             middleOuter, middleInner, middleCenter, middleInner.applying(mirror), middleOuter.applying(mirror),
-            lowerInner, lowerInner.applying(mirror), lowerOuter, lowerOuter.applying(mirror),
-            side, side.applying(mirror),
         ]
-        let lowerInnerLabel = CGPoint(x: 86, y: 317)
-        let lowerOuterLabel = CGPoint(x: 77, y: 349)
+        .enumerated().map { FaceButton(id: $0.offset + 1, path: $0.element) }
+
         let sideLabel = CGPoint(x: 39, y: 246)
-        let labelCenters = [
-            10: lowerInnerLabel, 11: lowerInnerLabel.applying(mirror),
-            12: lowerOuterLabel, 13: lowerOuterLabel.applying(mirror),
-            14: sideLabel, 15: sideLabel.applying(mirror),
+        let sideButtons = [
+            FaceButton(id: 14, path: side, labelCenter: sideLabel),
+            FaceButton(id: 15, path: side.applying(mirror), labelCenter: sideLabel.applying(mirror)),
         ]
 
         return Self(
             size: CGSize(width: 320, height: 580),
             body: body,
             cable: usbCable(x: 160, top: 12, bottom: 44),
-            buttons: paths.enumerated().map {
-                let id = $0.offset + 1
-                return FaceButton(id: id, path: $0.element, labelCenter: labelCenters[id])
-            },
+            buttons: upperButtons + lowerButtons + sideButtons,
             wheel: Wheel(center: wheelCenter, outerRadius: 77, jogRadius: 50,
                          wells: [CGPoint(x: 158, y: 230), CGPoint(x: 141, y: 260), CGPoint(x: 176, y: 260)],
                          wellRadius: 15.5)
         )
     }()
-}
-
-private func wheelArcKey(center: CGPoint, radius: CGFloat, width: CGFloat, from: Double, to: Double) -> Path {
-    Path { path in
-        path.addRelativeArc(center: center, radius: radius, startAngle: .degrees(from), delta: .degrees(to - from))
-    }
-    .strokedPath(StrokeStyle(lineWidth: width, lineCap: .round))
 }
 
 private func roundedKey(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, radius: CGFloat, angle: CGFloat) -> Path {

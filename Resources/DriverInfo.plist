@@ -9,7 +9,7 @@
     <key>CFBundleExecutable</key>
     <string>ShuttleDriver</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.clementmouchet.contour-shuttle.driver</string>
+    <string>io.github.clementmouchet.shuttle-oss.driver</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleInfoDictionaryVersion</key>

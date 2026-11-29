@@ -7,7 +7,7 @@ import OSLog
 
 enum SessionSystemControls {
     private static let log = Logger(
-        subsystem: "io.github.clementmouchet.contour-shuttle.driver", category: "session-controls"
+        subsystem: SharedDriverSettings.driverIdentifier, category: "session-controls"
     )
     static func perform(_ action: SystemAction) {
         switch action {

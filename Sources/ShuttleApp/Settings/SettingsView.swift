@@ -3,9 +3,6 @@ import Carbon.HIToolbox
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Resolve the property wrapper on Command Line Tools SDKs that also declare a State macro.
-typealias ViewState<Value> = SwiftUI.State<Value>
-
 struct SettingsView: View {
     static let windowIdentifier = NSUserInterfaceItemIdentifier("ContourShuttleSettings")
     private static let sidebarDividerWidth: CGFloat = 8
@@ -13,10 +10,6 @@ struct SettingsView: View {
     @ObservedObject var driver: SettingsDriver
     @ObservedObject var desktop: AppPreferences
     @StateObject private var recorder = ShortcutRecorder()
-    @AppStorage("HidesDisconnectedDevices") private var hidesDisconnectedDevices = false
-    @AppStorage("HidesProfilesForMissingApps") private var hidesProfilesForMissingApps = false
-    @AppStorage("ProfileSidebarWidth") private var preferredSidebarWidth = 215.0
-    @AppStorage("ShowsMappingsAsList") private var showsMappingsAsList = false
     @GestureState private var sidebarDragOffset: CGFloat = 0
     @ViewState private var applicationIcons = ApplicationIconCache()
     @ViewState private var deleteProfileMonitor: Any?
@@ -26,7 +19,6 @@ struct SettingsView: View {
     @ViewState private var showAppPicker = false
     @ViewState private var appPickerProfileID: String?
     @ViewState private var showMacros = false
-    @ViewState private var showDriverSettings = false
     @ViewState private var alert: String?
     @ViewState private var importRequest: SettingsImportView.Request?
     @ViewState private var importSummary: String?
@@ -65,8 +57,9 @@ struct SettingsView: View {
     }
 
     private var action: Binding<BindingAction> {
-        Binding(
-            get: { deviceBindings[control] },
+        let (control, model, profileID) = (control, model, profileID)
+        return Binding(
+            get: { driver.settings.bindings(for: model, profileID: profileID)[control] },
             set: { driver.setAction($0, for: control, model: model, profileID: profileID) }
         )
     }
@@ -74,7 +67,8 @@ struct SettingsView: View {
     var body: some View {
         let connectedModels = Set(driver.devices.map(\.model))
         let detectedModels = connectedModels.union(driver.deviceErrors.values.map(\.model))
-        let visibleModels = hidesDisconnectedDevices ? ShuttleModel.allCases.filter(detectedModels.contains) : ShuttleModel.allCases
+        let visibleModels = desktop.hidesDisconnectedDevices
+            ? ShuttleModel.allCases.filter(detectedModels.contains) : ShuttleModel.allCases
         let profiles = driver.settings.profiles.filter(isVisible).sorted {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
@@ -82,7 +76,7 @@ struct SettingsView: View {
             let minimum: CGFloat = 185
             let maximum = max(minimum, min(460, geometry.size.width - Self.sidebarDividerWidth - 600))
             let limits = minimum...maximum
-            let baseWidth = constrainedSidebarWidth(preferredSidebarWidth, limits: limits)
+            let baseWidth = constrainedSidebarWidth(desktop.sidebarWidth, limits: limits)
             let width = constrainedSidebarWidth(baseWidth + sidebarDragOffset, limits: limits)
             HStack(spacing: 0) {
                 sidebar(profiles: profiles, devices: visibleModels, connectedModels: connectedModels).frame(width: width)
@@ -139,10 +133,10 @@ struct SettingsView: View {
             MacroEditor(macros: driver.settings.macros ?? [], profiles: driver.settings.profiles) { macros in
                 var settings = driver.settings
                 settings.macros = macros.isEmpty ? nil : macros
-                driver.replaceMappings(with: settings)
+                driver.replaceMappings(with: settings, undoName: "Edit Macros")
             }
         }
-        .sheet(isPresented: $showDriverSettings) {
+        .sheet(isPresented: $desktop.showsDriverSettings) {
             DriverSettingsView(driver: driver, desktop: desktop)
         }
         .sheet(isPresented: $desktop.showsAccessibilitySetup) {
@@ -163,7 +157,7 @@ struct SettingsView: View {
             if driver.snapshot != nil && !driver.accessibilityGranted { accessibilityNotice }
             Divider()
             HStack(spacing: 0) {
-                if showsMappingsAsList {
+                if desktop.showsMappingsAsList {
                     MappingTable(
                         model: model, bindings: deviceBindings, activity: liveActivity,
                         transitions: clockwiseTransitions + counterclockwiseTransitions + directTransitions,
@@ -193,15 +187,15 @@ struct SettingsView: View {
             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                 .updating($sidebarDragOffset) { value, offset, _ in offset = value.translation.width }
                 .onEnded { value in
-                    preferredSidebarWidth = constrainedSidebarWidth(baseWidth + value.translation.width, limits: limits)
+                    desktop.setSidebarWidth(constrainedSidebarWidth(baseWidth + value.translation.width, limits: limits))
                 })
             .accessibilityElement()
             .accessibilityLabel("Profile Sidebar Width")
             .accessibilityValue("\(Int(width)) points")
             .accessibilityAdjustableAction { direction in
                 switch direction {
-                case .increment: preferredSidebarWidth = constrainedSidebarWidth(width + 24, limits: limits)
-                case .decrement: preferredSidebarWidth = constrainedSidebarWidth(width - 24, limits: limits)
+                case .increment: desktop.setSidebarWidth(constrainedSidebarWidth(width + 24, limits: limits))
+                case .decrement: desktop.setSidebarWidth(constrainedSidebarWidth(width - 24, limits: limits))
                 @unknown default: break
                 }
             }
@@ -214,7 +208,9 @@ struct SettingsView: View {
                     HStack(spacing: 4) {
                         sectionLabel("Devices")
                         Spacer()
-                        filterMenu("Device Filters", toggleTitle: "Hide Disconnected Devices", isEnabled: $hidesDisconnectedDevices)
+                        filterMenu("Device Filters", toggleTitle: "Hide Disconnected Devices", isEnabled: Binding(
+                            get: { desktop.hidesDisconnectedDevices }, set: desktop.setHidesDisconnectedDevices
+                        ))
                     }
                     .padding(.top, 8)
                     if devices.isEmpty {
@@ -234,7 +230,9 @@ struct SettingsView: View {
                     HStack(spacing: 4) {
                         sectionLabel("Profiles")
                         Spacer()
-                        filterMenu("Profile Filters", toggleTitle: "Hide Profiles for Missing Apps", isEnabled: $hidesProfilesForMissingApps)
+                        filterMenu("Profile Filters", toggleTitle: "Hide Profiles for Missing Apps", isEnabled: Binding(
+                            get: { desktop.hidesProfilesForMissingApps }, set: desktop.setHidesProfilesForMissingApps
+                        ))
                         Menu {
                             applicationChoices()
                         } label: {
@@ -282,7 +280,7 @@ struct SettingsView: View {
                 settingsFilesMenu
                 Button("Macros…", systemImage: "list.bullet.rectangle") { showMacros = true }
                     .nativeSettingsButton()
-                Button("Driver Settings…", systemImage: "gearshape") { showDriverSettings = true }
+                Button("Driver Settings…", systemImage: "gearshape") { desktop.showsDriverSettings = true }
                     .nativeSettingsButton()
             }
             .font(.callout)
@@ -364,7 +362,7 @@ struct SettingsView: View {
     }
 
     private func applyImport(_ merge: SettingsMerge, _ imported: LegacyImport) {
-        driver.replaceMappings(with: merge.settings)
+        driver.replaceMappings(with: merge.settings, undoName: "Import Settings")
         if imported.settings.profiles.count == 1, let added = imported.settings.profiles.first,
            let profile = merge.settings.profile(withID: added.id), isVisible(profile) {
             selectProfile(profile.id)
@@ -435,7 +433,7 @@ struct SettingsView: View {
                 .lineLimit(1)
             }
             Spacer()
-            Picker("Mapping View", selection: $showsMappingsAsList) {
+            Picker("Mapping View", selection: Binding(get: { desktop.showsMappingsAsList }, set: desktop.setShowsMappingsAsList)) {
                 Text("Diagram").tag(false)
                 Text("List").tag(true)
             }
@@ -538,6 +536,7 @@ struct SettingsView: View {
                 if let movement = activity.shuttleMovement {
                     Text("\(ShuttleControl.detentLabel(movement.from)) → \(ShuttleControl.detentLabel(movement.to))")
                         .font(.caption.weight(.semibold))
+                        .monospacedDigit()
                         .foregroundStyle(.tint)
                         .accessibilityLabel("Shuttle moved from \(ShuttleControl.positionLabel(movement.from)) to \(ShuttleControl.positionLabel(movement.to))")
                 }
@@ -545,6 +544,7 @@ struct SettingsView: View {
 
             GeometryReader { geometry in
                 let step = geometry.size.width / 15
+                let positionSize = max(0, min(24, step - 2))
                 let bindings = deviceBindings
                 ZStack(alignment: .topLeading) {
                     ForEach(-7..<7, id: \.self) { left in
@@ -573,12 +573,10 @@ struct SettingsView: View {
 
                     ForEach(-7...7, id: \.self) { detent in
                         let live = activity.shuttlePosition == detent && (detent != 0 || activity.shuttleMovement != nil)
-                        trackButton(.shuttle(detent), size: 22, live: live) {
-                            if detent == 0 {
-                                Image(systemName: "circle.circle")
-                            } else {
-                                Text("\(abs(detent))").monospacedDigit()
-                            }
+                        trackButton(.shuttle(detent), size: positionSize, live: live) {
+                            Text("\(abs(detent))")
+                                .font(.system(.caption, design: .rounded, weight: .semibold))
+                                .monospacedDigit()
                         }
                         .position(x: CGFloat(detent + 7) * step + step / 2, y: 30)
                     }
@@ -603,6 +601,8 @@ struct SettingsView: View {
     ) -> some View {
         let selected = control == item
         let highlighted = selected || live
+        let tint = Color.accentColor.opacity(live ? 0.30 : 0.17)
+        let isPosition = if case .shuttle = item { true } else { false }
         let description = switch item {
         case .shuttleTransition(let from, let to):
             "Shuttle transition from \(ShuttleControl.positionLabel(from)) to \(ShuttleControl.positionLabel(to))"
@@ -612,11 +612,19 @@ struct SettingsView: View {
         return Button { selectControl(item) } label: {
             label()
                 .font(.caption.weight(highlighted || mapped ? .semibold : .regular))
-                .foregroundStyle(highlighted ? Color.accentColor : (mapped ? Color.primary : .secondary))
+                .foregroundStyle(highlighted ? Color.accentColor : (isPosition || mapped ? .primary : .secondary))
                 .frame(width: size, height: size)
                 .background {
-                    if highlighted {
-                        RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(live ? 0.30 : 0.17))
+                    if isPosition {
+                        Capsule()
+                            .fill(highlighted ? tint : Color.primary.opacity(item == .shuttle(0) ? 0.12 : 0.06))
+                            .overlay {
+                                if selected {
+                                    Capsule().strokeBorder(Color.accentColor.opacity(0.55), lineWidth: 1)
+                                }
+                            }
+                    } else if highlighted {
+                        RoundedRectangle(cornerRadius: 5).fill(tint)
                     } else if mapped {
                         RoundedRectangle(cornerRadius: 5).fill(.quaternary)
                     }
@@ -683,7 +691,8 @@ struct SettingsView: View {
     }
 
     private var inspector: some View {
-        ScrollView {
+        let (control, model, profileID) = (control, model, profileID)
+        return ScrollView {
             VStack(alignment: .leading, spacing: 17) {
                 controlPicker
                 Divider()
@@ -704,7 +713,11 @@ struct SettingsView: View {
 
                 ActionFields(
                     action: action, recorder: recorder, control: control,
-                    profiles: driver.settings.profiles, macros: driver.settings.macros ?? []
+                    profiles: driver.settings.profiles, macros: driver.settings.macros ?? [],
+                    onEditText: { action, field in
+                        driver.setAction(action, for: control, model: model, profileID: profileID, textField: field)
+                    },
+                    onFinishTextEdit: driver.history.finishCoalescing
                 )
             }
             .padding(17)
@@ -822,7 +835,7 @@ struct SettingsView: View {
         settings.profiles.append(AppProfile(
             id: id, name: "\(base) Copy", devices: devices, targetBundleID: profile?.bundleID ?? ""
         ))
-        driver.replaceMappings(with: settings)
+        driver.replaceMappings(with: settings, undoName: "Duplicate Profile")
         selectProfile(id)
     }
 
@@ -843,23 +856,25 @@ struct SettingsView: View {
             var settings = driver.settings
             guard let index = settings.profiles.firstIndex(where: { $0.id == profile.id }) else { return }
             settings.profiles[index].name = name
-            driver.replaceMappings(with: settings)
+            driver.replaceMappings(with: settings, undoName: "Rename Profile")
         }
     }
 
     private func selectModel(_ item: ShuttleModel) {
         recorder.stop()
+        driver.history.finishCoalescing()
         model = item
         if case .button(let index) = control, index > item.buttonCount { control = .button(1) }
     }
 
     private func selectProfile(_ id: String?) {
         recorder.stop()
+        driver.history.finishCoalescing()
         profileID = driver.settings.profile(withID: id).flatMap { isVisible($0) ? $0.id : nil }
     }
 
     private func isVisible(_ profile: AppProfile) -> Bool {
-        !hidesProfilesForMissingApps || profile.bundleID.isEmpty || applicationIcons.isAvailable(for: profile.bundleID)
+        !desktop.hidesProfilesForMissingApps || profile.bundleID.isEmpty || applicationIcons.isAvailable(for: profile.bundleID)
     }
 
     private func removeProfile(_ profile: AppProfile) {
@@ -882,6 +897,7 @@ struct SettingsView: View {
 
     private func selectControl(_ item: ShuttleControl) {
         recorder.stop()
+        driver.history.finishCoalescing()
         control = item
     }
 }

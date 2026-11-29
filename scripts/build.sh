@@ -15,7 +15,7 @@ deployment_target=15.0
 if [[ "${sdk_version%%.*}" -ge 26 ]]; then
     common+=(-D HAS_LIQUID_GLASS)
 fi
-core=("$root"/Sources/ShuttleCore/*.swift)
+source "$root/scripts/source-files.sh"
 
 build_binary() {
     local executable="$1"
@@ -67,10 +67,27 @@ case "${1:-app}" in
         mkdir -p "$driver_bundle/Contents/MacOS" "$driver_bundle/Contents/Resources"
         cp "$root/Resources/Info.plist" "$bundle/Contents/Info.plist"
         cp "$root/Resources/DriverInfo.plist" "$driver_bundle/Contents/Info.plist"
+        help_bundle="$bundle/Contents/Resources/ShuttleOSS.help"
+        help_pages="$help_bundle/Contents/Resources/en.lproj"
+        cp -R "$root/Resources/ShuttleOSS.help" "$help_bundle"
+        mkdir -p "$help_pages/images"
+        for image in "$root"/docs/images/*.png; do
+            # Keep Retina detail at the Help page's maximum 48rem content width.
+            preview="$help_pages/images/${image##*/}"
+            width="$(/usr/bin/sips -g pixelWidth "$image" | awk '/pixelWidth:/ {print $2}')"
+            if [[ "$width" -gt 1536 ]]; then
+                /usr/bin/sips --resampleWidth 1536 "$image" --out "$preview" >/dev/null
+            else
+                cp "$image" "$preview"
+            fi
+        done
         for key in CFBundleShortVersionString CFBundleVersion; do
             version="$(plutil -extract "$key" raw "$bundle/Contents/Info.plist")"
             plutil -insert "$key" -string "$version" "$driver_bundle/Contents/Info.plist"
+            plutil -insert "$key" -string "$version" "$help_bundle/Contents/Info.plist"
         done
+        /usr/bin/hiutil -I corespotlight -C -a -s en -l en \
+            -f "$help_pages/ShuttleOSS.cshelpindex" "$help_pages"
         cp "$root/Resources/AppIcon.icns" "$root/Resources/AppIconExpress.icns" \
             "$root/Resources/ShuttleXpress.svg" "$root/Resources/ShuttleProV2.svg" \
             "$root/LICENSE" \
@@ -78,21 +95,12 @@ case "${1:-app}" in
         cp "$root/Resources/AppIcon.icns" \
             "$root/Resources/MenuBarIcon.pdf" "$root/Resources/MenuBarIconExpress.pdf" \
             "$driver_bundle/Contents/Resources/"
-        settings_sources=()
-        for source in "${core[@]}" "$root"/Sources/ShuttleApp/*.swift; do
-            case "${source##*/}" in
-                ActionOutput.swift|DesktopSystemControls.swift|Driver.swift|EnergySystemControls.swift|SessionSystemControls.swift|ShuttleHID.swift|SystemAudio.swift) ;;
-                *) settings_sources+=("$source") ;;
-            esac
-        done
-        driver_sources=(
-            "${core[@]}"
-            "$root/Sources/ShuttleDriver/main.swift"
-            "$root"/Sources/ShuttleApp/{AppIconChoice,Bindings,Driver,DriverRelaunch,ActionOutput,DriverIPC,SharedDriverSettings,SettingsHotKey,SystemAudio}.swift
-            "$root"/Sources/ShuttleApp/{DesktopSystemControls,EnergySystemControls,SessionSystemControls}.swift
-        )
+        driver_sources=("${core_sources[@]}" "${shared_sources[@]}")
+        while IFS= read -r -d '' source; do
+            driver_sources+=("$source")
+        done < <(/usr/bin/find -s "$root/Sources/ShuttleDriver" -type f -name '*.swift' -print0)
         build_binary "$bundle/Contents/MacOS/ContourShuttle" ContourShuttle "$architecture" \
-            "${settings_sources[@]}"
+            "${settings_sources[@]}" "$settings_root"/Application/*.swift "$settings_root/main.swift"
         build_binary "$driver_bundle/Contents/MacOS/ShuttleDriver" ShuttleDriver "$architecture" \
             "${driver_sources[@]}"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$driver_bundle"
@@ -104,20 +112,20 @@ case "${1:-app}" in
         printf '%s\n' "$destination/$name"
         ;;
     probe)
-        build_binary "$work/shuttle-probe" ShuttleProbe universal "${core[@]}" "$root/Sources/ShuttleProbe/main.swift"
+        build_binary "$work/shuttle-probe" ShuttleProbe universal "${core_sources[@]}" "$root/Sources/ShuttleProbe/main.swift"
         mv -f "$work/shuttle-probe" "$output/shuttle-probe"
         printf '%s\n' "$output/shuttle-probe"
         ;;
     test)
         "$swiftc" "${common[@]}" -target "$(uname -m)-apple-macosx$deployment_target" \
-            "$root/Sources/ShuttleCore/ShuttleReport.swift" "$root/Tests/ShuttleCoreTests/main.swift" \
+            "$report_source" "$root/Tests/ShuttleCoreTests/main.swift" \
             -o "$work/test"
         "$work/test"
         shift
         "$swiftc" "${common[@]}" -target "$(uname -m)-apple-macosx$deployment_target" \
-            "$root/Sources/ShuttleCore/ShuttleReport.swift" \
-            "$root/Sources/ShuttleApp/Bindings.swift" "$root/Sources/ShuttleApp/SettingsFiles.swift" \
-            "$root/Sources/ShuttleApp/LegacyV4.swift" "$root/Sources/ShuttleApp/LegacyV5.swift" \
+            "$report_source" "$root/Sources/ShuttleShared/Bindings.swift" \
+            "$root/Sources/ShuttleApp/Settings/SettingsHistory.swift" \
+            "$root"/Sources/ShuttleApp/SettingsFiles/{SettingsFiles,LegacyV4,LegacyV5}.swift \
             "$root/Tests/SettingsFilesTests/main.swift" -o "$work/settings-test"
         "$work/settings-test" "$@"
         ;;

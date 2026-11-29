@@ -30,12 +30,7 @@ struct DriverResponse: Codable {
 }
 
 private enum DriverIPC {
-    static let portName: String = {
-        let identifier = Bundle.main.bundleIdentifier ?? "io.github.clementmouchet.contour-shuttle"
-        let suffix = ".driver"
-        let settingsID = identifier.hasSuffix(suffix) ? String(identifier.dropLast(suffix.count)) : identifier
-        return "\(settingsID).ipc.v1.\(getuid())"
-    }()
+    static let portName = "\(SharedDriverSettings.appIdentifier).ipc.v1.\(getuid())"
     static let messageID: Int32 = 1
 }
 

@@ -26,7 +26,7 @@ You can import settings from the official **Contour Shuttle** (v4) and **Contour
 
 ### Measured size and RAM
 
-Measured on an Apple silicon Mac (`Mac15,10`) running macOS 26.7.3 on 29 November 2026.
+Measured on a `Mac15,10` running macOS 26.7.3 on 29 November 2026. Shuttle OSS disk figures use locally packaged 0.5.1 builds.
 
 | Disk space | Shuttle OSS 0.5.1 Apple silicon | Shuttle OSS 0.5.1 Intel | Contour Design Multimedia |
 | --- | ---: | ---: | ---: |
@@ -40,20 +40,18 @@ Contour’s installed Qt frameworks account for 196.02 MiB and its plug-ins for 
 
 | Running process or state | Resident memory (RSS) | macOS physical footprint |
 | --- | ---: | ---: |
-| Shuttle OSS driver with Settings closed | 44.0 MiB | **12.8 MiB** |
-| Shuttle OSS driver with Settings open | 48.8 MiB | 13.1 MiB |
-| Shuttle OSS Settings | 153.9 MiB | 73.5 MiB |
-| Shuttle OSS with Settings open, combined | — | **85.4 MiB** |
+| Shuttle OSS driver with Settings closed | 43.6 MiB | **12.5 MiB** |
+| Shuttle OSS driver with Settings open | 49.0 MiB | 13.2 MiB |
+| Shuttle OSS Settings | 153.9 MiB | 71.2 MiB |
+| Shuttle OSS with Settings open, combined | — | **83.3 MiB** |
 | Contour Design Multimedia (`shuttleUI`) | 178.3 MiB | 377.2 MiB |
 | Contour login helper (`ContourShuttleHelper`) | 86.8 MiB | 27.0 MiB |
 | Contour app and login helper, combined | — | **404.0 MiB** |
 | Contour DriverKit extension, six processes observed separately | 1.53–1.64 MiB each | — |
 
-The Shuttle OSS RAM figures use the median of three idle samples per state from the 0.5.0 universal build under an isolated app identity with default settings and Accessibility off.
-Both Shuttles stayed connected to the same driver process after Settings quit. 
-The earlier Contour app and helper snapshot was taken on the same Mac with Shuttle OSS stopped. 
-Combined footprints use the shared-memory-adjusted total from `footprint`. 
-Memory varies with activity and configuration.
+The Shuttle OSS RAM figures are medians of three idle samples per state from the native 0.5.1 Apple silicon build. The benchmark used an isolated app identity with default settings and Accessibility off. Both Shuttles stayed connected to the same driver process after Settings quit.
+
+The Contour app and helper figures come from an earlier snapshot on the same Mac with Shuttle OSS stopped. Combined footprints use the shared-memory-adjusted total from `footprint`. Memory varies with activity and configuration.
 
 To repeat the measurement, run the driver-only sample after closing Settings, then reopen Settings for the combined sample.
 
@@ -152,9 +150,14 @@ PATH="$PWD/build/.dmg-venv/bin:$PATH" ./scripts/package-dmg.sh \
 ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
 ```
 
-Run `./scripts/capture-screenshots.sh` on macOS to render the sample devices and profiles to `docs/images`. Rebuild the PDF to include the refreshed images.
+Run `./scripts/capture-screenshots.sh` on macOS to render the sample devices and profiles to `docs/images`. Use `./scripts/capture-screenshots.sh --native` to require window-only captures with native shadows. Run it in a desktop session on a Retina display from a terminal that already has Screen Recording access. On macOS 26 or later with the macOS 26 SDK or newer, native capture includes the system-rendered Liquid Glass effects.
 
-On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled. The run includes the **Shuttle-OSS-Screenshots** artifact. A successful run on `main` publishes the refreshed images with the online guide.
+The default command can fall back to a 2× AppKit render with a transparent shadow when the native renderer is unavailable. AppKit draws the window contents without the compositor’s glass effects. Rebuild the PDF to include the refreshed images.
+The capture keeps full 2× window detail and transparent shadows. It uses macOS window capture when Screen Recording is already available on a Retina display.
+
+After editing `docs/UserGuide.md`, run `./scripts/update-help.sh` to refresh the offline Help book bundled with the app. Commit the rendered HTML along with the Markdown changes.
+
+On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. The published site and PDF use the screenshots committed in `docs/images`.
 
 ## Test with both devices
 

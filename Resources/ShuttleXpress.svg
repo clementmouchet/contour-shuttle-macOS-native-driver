@@ -64,7 +64,7 @@
       <circle id="jog-well-1" cx="195" cy="224" r="18"/>
     </g>
   </g>
-  <g id="button-labels" fill="currentColor" fill-opacity=".64" font-family="ui-monospace, monospace" font-size="14" font-weight="600" text-anchor="middle">
+  <g id="button-labels" fill="currentColor" fill-opacity=".64" font-family="ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric: tabular-nums">
     <text x="56.614" y="256.096" dy=".35em">1</text>
     <text x="101.85" y="154.279" dy=".35em">2</text>
     <text x="195" y="118.95" dy=".35em">3</text>

@@ -321,6 +321,74 @@ expect(exportedMixedV5[.shuttle(3)] == wheelBindings[.shuttle(3)], "Keep configu
 expect(!exportedMixedV5[.shuttle(1)].repeatsWhileHeld && exportedMixedV5[.shuttle(4)].usesSmoothShuttleScroll,
        "Keep v5 one-shot scroll mappings separate from the wheel on export")
 
+func testSettingsHistory() throws {
+    let history = SettingsHistory()
+    var imported = v5WheelImport.settings
+    imported.profiles = [premiere]
+    imported.macros = [macro]
+    var settings = imported
+    history.record("Import Settings", from: MappingSettings(), to: imported) { settings = $0 }
+    try history.undo()
+    expect(settings == MappingSettings(), "Undo restores defaults, profiles, and macros together")
+    try history.redo()
+    expect(settings == imported, "Redo restores an entire import")
+
+    var text = ""
+    func recordText(_ value: String) {
+        history.record("Edit Text", from: text, to: value, coalescingKey: "Text") { text = $0 }
+        text = value
+    }
+    recordText("a")
+    recordText("ab")
+    history.finishCoalescing()
+    recordText("abc")
+    try history.undo()
+    expect(text == "ab", "Undo reverts only the current text editing session")
+    try history.undo()
+    expect(text.isEmpty, "Undo coalesces consecutive typing")
+    try history.redo()
+    expect(text == "ab", "Redo replays the full text editing session")
+    recordText("alternate")
+    expect(history.redoName == nil, "A new edit invalidates the redo branch")
+
+    var editNumber = 0
+    for number in 1...101 {
+        history.record("Change Mapping", from: editNumber, to: number) { editNumber = $0 }
+        editNumber = number
+    }
+    for number in (1...100).reversed() {
+        try history.undo()
+        expect(editNumber == number, "Undo preserves order through the latest 100 changes")
+    }
+    expect(history.undoName == nil, "The oldest change rotates out of memory")
+    for number in 2...101 {
+        try history.redo()
+        expect(editNumber == number, "Redo restores changes in order")
+    }
+    expect(history.redoName == nil, "Redo drains the available changes")
+
+    enum RegistrationError: Error { case shortcutUnavailable }
+    let shortcutHistory = SettingsHistory()
+    var canRegister = false
+    var shortcut = Shortcut.arrow(1)
+    shortcutHistory.record("Change Settings Shortcut", from: .arrow(-1), to: shortcut) {
+        guard canRegister else { throw RegistrationError.shortcutUnavailable }
+        shortcut = $0
+    }
+    do {
+        try shortcutHistory.undo()
+        preconditionFailure("A failed shortcut registration should be reported")
+    } catch RegistrationError.shortcutUnavailable {
+        expect(shortcut == .arrow(1) && shortcutHistory.undoName != nil && shortcutHistory.redoName == nil,
+               "A failed undo leaves the change available to retry")
+    }
+    canRegister = true
+    try shortcutHistory.undo()
+    expect(shortcut == .arrow(-1), "Undo succeeds when registration is available again")
+}
+
+try testSettingsHistory()
+
 let fixturePaths = Array(CommandLine.arguments.dropFirst())
 if !fixturePaths.isEmpty {
     expect((3...5).contains(fixturePaths.count),

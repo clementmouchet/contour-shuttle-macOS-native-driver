@@ -2,8 +2,20 @@ import AppKit
 import Combine
 import ServiceManagement
 
+enum ActionTextField: Hashable {
+    case typedText, description
+
+    var undoName: String {
+        switch self {
+        case .typedText: "Edit Typed Text"
+        case .description: "Edit Description"
+        }
+    }
+}
+
 /// Settings owns the saved configuration. The background app owns live device state.
 final class SettingsDriver: ObservableObject {
+    let history = SettingsHistory()
     @Published private(set) var settings: MappingSettings
     @Published private(set) var snapshot: DriverSnapshot?
     @Published private(set) var launchError: String?
@@ -109,8 +121,19 @@ final class SettingsDriver: ObservableObject {
     }
 
     func setLaunchAtLogin(_ enabled: Bool) throws {
+        let previous = loginStatus == .enabled || loginStatus == .requiresApproval
+        guard previous != enabled else { return }
+        try applyLaunchAtLogin(enabled)
+        history.record("Change Launch at Login", from: previous, to: enabled) { [weak self] in
+            try self?.applyLaunchAtLogin($0)
+        }
+    }
+
+    private func applyLaunchAtLogin(_ enabled: Bool) throws {
         defer { refreshPermissions() }
         let driver = SharedDriverSettings.loginItem
+        let status = driver.status
+        guard (status == .enabled || status == .requiresApproval) != enabled else { return }
         if enabled {
             try driver.register()
         } else {
@@ -180,10 +203,11 @@ final class SettingsDriver: ObservableObject {
         let devices = Dictionary(uniqueKeysWithValues: ShuttleModel.allCases.map {
             ($0.rawValue, settings.bindings(for: $0, profileID: nil))
         })
-        settings.profiles.append(AppProfile(
+        var updated = settings
+        updated.profiles.append(AppProfile(
             id: id, name: name, devices: devices, targetBundleID: idInUse ? bundleID : nil
         ))
-        saveMappings()
+        replaceMappings(with: updated, undoName: "Add Profile")
         return id
     }
 
@@ -193,24 +217,50 @@ final class SettingsDriver: ObservableObject {
         guard settings.profiles[index].bundleID.caseInsensitiveCompare(bundleID) != .orderedSame else { return true }
 
         // Switch Profile actions use the profile ID, independent of the app it targets.
-        settings.profiles[index].targetBundleID = id.caseInsensitiveCompare(bundleID) == .orderedSame ? nil : bundleID
-        saveMappings()
+        var updated = settings
+        updated.profiles[index].targetBundleID = id.caseInsensitiveCompare(bundleID) == .orderedSame ? nil : bundleID
+        replaceMappings(with: updated, undoName: "Rebind Profile")
         return true
     }
 
     func removeProfile(_ id: String) {
-        settings.profiles.removeAll { $0.id == id }
-        saveMappings()
+        var updated = settings
+        updated.profiles.removeAll { $0.id == id }
+        replaceMappings(with: updated, undoName: "Delete Profile")
     }
 
-    func setAction(_ action: BindingAction, for control: ShuttleControl, model: ShuttleModel, profileID: String?) {
-        settings.set(action, for: control, model: model, profileID: profileID)
-        saveMappings()
+    func setAction(
+        _ action: BindingAction, for control: ShuttleControl, model: ShuttleModel, profileID: String?,
+        textField: ActionTextField? = nil
+    ) {
+        guard settings.bindings(for: model, profileID: profileID)[control] != action else { return }
+        var updated = settings
+        updated.set(action, for: control, model: model, profileID: profileID)
+        let key = textField.map { MappingTextEdit(model: model, profileID: profileID, control: control, field: $0) }
+        replaceMappings(with: updated, undoName: textField?.undoName ?? "Change Mapping", coalescingKey: key)
     }
 
-    func replaceMappings(with settings: MappingSettings) {
+    func replaceMappings(
+        with settings: MappingSettings, undoName: String, coalescingKey: AnyHashable? = nil
+    ) {
+        let previous = self.settings
+        guard previous != settings else { return }
+        applyMappings(settings)
+        history.record(undoName, from: previous, to: settings, coalescingKey: coalescingKey) { [weak self] in
+            self?.applyMappings($0)
+        }
+    }
+
+    private func applyMappings(_ settings: MappingSettings) {
         self.settings = settings
         saveMappings()
+    }
+
+    private struct MappingTextEdit: Hashable {
+        let model: ShuttleModel
+        let profileID: String?
+        let control: ShuttleControl
+        let field: ActionTextField
     }
 
     private func saveMappings() {
