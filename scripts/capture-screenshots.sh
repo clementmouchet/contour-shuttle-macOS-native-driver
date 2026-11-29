@@ -23,7 +23,7 @@ fi
 sources=("$root"/Sources/ShuttleCore/ShuttleReport.swift)
 for source in "$root"/Sources/ShuttleApp/*.swift; do
     case "${source##*/}" in
-        ActionOutput.swift|Driver.swift|main.swift) ;;
+        ActionOutput.swift|DesktopSystemControls.swift|Driver.swift|EnergySystemControls.swift|SessionSystemControls.swift|SystemAudio.swift|main.swift) ;;
         *) sources+=("$source") ;;
     esac
 done

@@ -25,12 +25,21 @@ mkdir -p "$output/assets" "$output/images" "$output/downloads"
 cp "$root/site/site.css" "$output/assets/site.css"
 cp "$root/Resources/AppIcon.svg" "$output/assets/icon.svg"
 cp "$root"/docs/images/*.png "$output/images/"
+rm -f "$output"/downloads/{shuttle-oss.dmg,shuttle-oss-apple-silicon.dmg,shuttle-oss-intel.dmg,user-guide.pdf}
 
-has_dmg=false
+show_actions_link=true
+has_apple_silicon=false
+has_intel=false
 has_pdf=false
-if [[ -s "$distribution/Shuttle OSS.dmg" ]]; then
-    cp "$distribution/Shuttle OSS.dmg" "$output/downloads/shuttle-oss.dmg"
-    has_dmg=true
+if [[ -s "$distribution/Shuttle OSS (Apple silicon).dmg" ]]; then
+    cp "$distribution/Shuttle OSS (Apple silicon).dmg" "$output/downloads/shuttle-oss-apple-silicon.dmg"
+    has_apple_silicon=true
+    show_actions_link=false
+fi
+if [[ -s "$distribution/Shuttle OSS (Intel).dmg" ]]; then
+    cp "$distribution/Shuttle OSS (Intel).dmg" "$output/downloads/shuttle-oss-intel.dmg"
+    has_intel=true
+    show_actions_link=false
 fi
 if [[ -s "$distribution/Shuttle OSS User Guide.pdf" ]]; then
     cp "$distribution/Shuttle OSS User Guide.pdf" "$output/downloads/user-guide.pdf"
@@ -38,7 +47,8 @@ if [[ -s "$distribution/Shuttle OSS User Guide.pdf" ]]; then
 fi
 
 pandoc /dev/null --from=markdown --to=html5 --standalone \
-    --metadata='title:Shuttle OSS for macOS' --metadata="has-dmg:$has_dmg" --metadata="has-pdf:$has_pdf" \
+    --metadata='title:Shuttle OSS for macOS' --metadata="show-actions-link:$show_actions_link" \
+    --metadata="has-apple-silicon:$has_apple_silicon" --metadata="has-intel:$has_intel" --metadata="has-pdf:$has_pdf" \
     --template="$root/site/index.html" --output="$output/index.html"
 
 pandoc "$root/docs/UserGuide.md" --from=markdown --to=html5 --standalone \

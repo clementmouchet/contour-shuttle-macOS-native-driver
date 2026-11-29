@@ -17,28 +17,47 @@ if [[ "${sdk_version%%.*}" -ge 26 ]]; then
 fi
 core=("$root"/Sources/ShuttleCore/*.swift)
 
-build_universal() {
+build_binary() {
     local executable="$1"
     local module="$2"
-    shift 2
+    local architecture="$3"
+    shift 3
+    local architectures=("$architecture")
+    if [[ "$architecture" == universal ]]; then
+        architectures=(arm64 x86_64)
+    fi
     local arch
-    for arch in arm64 x86_64; do
+    for arch in "${architectures[@]}"; do
         "$swiftc" "${common[@]}" -target "$arch-apple-macosx$deployment_target" \
             -O -whole-module-optimization -module-name "$module" \
             -Xlinker -platform_version -Xlinker macos -Xlinker "$deployment_target" -Xlinker "$sdk_version" \
             "$@" -o "$work/$arch-$module"
     done
-    xcrun lipo -create "$work/arm64-$module" "$work/x86_64-$module" -output "$executable"
-    xcrun lipo "$executable" -verify_arch arm64
-    xcrun lipo "$executable" -verify_arch x86_64
+    if [[ "$architecture" == universal ]]; then
+        xcrun lipo -create "$work/arm64-$module" "$work/x86_64-$module" -output "$executable"
+    else
+        mv "$work/$architecture-$module" "$executable"
+    fi
+    xcrun lipo "$executable" -verify_arch "${architectures[@]}"
 }
 
 case "${1:-app}" in
     app)
-        if [[ $# -gt 1 ]]; then
-            printf 'Usage: %s app\n' "$0" >&2
+        if [[ $# -gt 2 ]]; then
+            printf 'Usage: %s app [universal|apple-silicon|intel]\n' "$0" >&2
             exit 2
         fi
+        variant="${2:-universal}"
+        destination="$output/${variant}"
+        case "$variant" in
+            universal) architecture=universal; destination="$output" ;;
+            apple-silicon) architecture=arm64 ;;
+            intel) architecture=x86_64 ;;
+            *)
+                printf 'Usage: %s app [universal|apple-silicon|intel]\n' "$0" >&2
+                exit 2
+                ;;
+        esac
         name="Shuttle OSS.app"
         bundle="$work/$name"
         driver_bundle="$bundle/Contents/Library/LoginItems/Shuttle OSS Driver.app"
@@ -60,28 +79,30 @@ case "${1:-app}" in
         settings_sources=()
         for source in "${core[@]}" "$root"/Sources/ShuttleApp/*.swift; do
             case "${source##*/}" in
-                ActionOutput.swift|Driver.swift|ShuttleHID.swift) ;;
+                ActionOutput.swift|DesktopSystemControls.swift|Driver.swift|EnergySystemControls.swift|SessionSystemControls.swift|ShuttleHID.swift|SystemAudio.swift) ;;
                 *) settings_sources+=("$source") ;;
             esac
         done
         driver_sources=(
             "${core[@]}"
             "$root/Sources/ShuttleDriver/main.swift"
-            "$root"/Sources/ShuttleApp/{AppIconChoice,Bindings,Driver,DriverRelaunch,ActionOutput,DriverIPC,SharedDriverSettings,SettingsHotKey}.swift
+            "$root"/Sources/ShuttleApp/{AppIconChoice,Bindings,Driver,DriverRelaunch,ActionOutput,DriverIPC,SharedDriverSettings,SettingsHotKey,SystemAudio}.swift
+            "$root"/Sources/ShuttleApp/{DesktopSystemControls,EnergySystemControls,SessionSystemControls}.swift
         )
-        build_universal "$bundle/Contents/MacOS/ContourShuttle" ContourShuttle \
+        build_binary "$bundle/Contents/MacOS/ContourShuttle" ContourShuttle "$architecture" \
             "${settings_sources[@]}"
-        build_universal "$driver_bundle/Contents/MacOS/ShuttleDriver" ShuttleDriver \
+        build_binary "$driver_bundle/Contents/MacOS/ShuttleDriver" ShuttleDriver "$architecture" \
             "${driver_sources[@]}"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$driver_bundle"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$bundle"
         codesign --verify --deep --strict --all-architectures "$bundle"
-        rm -rf "$output/$name"
-        mv "$bundle" "$output/$name"
-        printf '%s\n' "$output/$name"
+        mkdir -p "$destination"
+        rm -rf "$destination/$name"
+        mv "$bundle" "$destination/$name"
+        printf '%s\n' "$destination/$name"
         ;;
     probe)
-        build_universal "$work/shuttle-probe" ShuttleProbe "${core[@]}" "$root/Sources/ShuttleProbe/main.swift"
+        build_binary "$work/shuttle-probe" ShuttleProbe universal "${core[@]}" "$root/Sources/ShuttleProbe/main.swift"
         mv -f "$work/shuttle-probe" "$output/shuttle-probe"
         printf '%s\n' "$output/shuttle-probe"
         ;;
@@ -99,7 +120,7 @@ case "${1:-app}" in
         "$work/settings-test" "$@"
         ;;
     *)
-        printf 'Usage: %s [app|probe|test]\n' "$0" >&2
+        printf 'Usage: %s [app [universal|apple-silicon|intel]|probe|test]\n' "$0" >&2
         exit 2
         ;;
 esac

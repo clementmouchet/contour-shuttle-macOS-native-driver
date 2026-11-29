@@ -31,9 +31,13 @@
         <h1 id="hero-title">Shuttle OSS for macOS</h1>
         <p class="lead">An open-source driver for <strong>Contour ShuttleXpress</strong> and <strong>ShuttlePRO v2</strong>. Map your buttons, jog dial, and shuttle ring to the tools you use.</p>
         <div class="actions">
-          $if(has-dmg)$
-          <a class="button primary" href="downloads/shuttle-oss.dmg" download="Shuttle OSS.dmg">Download for macOS <span aria-hidden="true">↓</span></a>
-          $else$
+          $if(has-apple-silicon)$
+          <a class="button primary" href="downloads/shuttle-oss-apple-silicon.dmg" download="Shuttle OSS (Apple silicon).dmg">Download for Apple silicon <span aria-hidden="true">↓</span></a>
+          $endif$
+          $if(has-intel)$
+          <a class="button primary" href="downloads/shuttle-oss-intel.dmg" download="Shuttle OSS (Intel).dmg">Download for Intel <span aria-hidden="true">↓</span></a>
+          $endif$
+          $if(show-actions-link)$
           <a class="button primary" href="https://github.com/clementmouchet/contour-shuttle-macOS-native-driver/actions/workflows/build-macos.yml">Get the macOS build <span aria-hidden="true">↗</span></a>
           $endif$
           <a class="button secondary" href="guide.html">Read the guide</a>

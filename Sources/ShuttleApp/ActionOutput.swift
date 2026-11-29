@@ -107,6 +107,11 @@ struct ActionOutput {
     }
 
     func system(_ action: SystemAction) {
+        if action.adjustsOutputVolume {
+            if SystemAudio.perform(action) { return }
+            guard CGPreflightPostEventAccess() else { return }
+        }
+
         let key: Int32
         switch action {
         case .volumeUp: key = NX_KEYTYPE_SOUND_UP
@@ -118,12 +123,23 @@ struct ActionOutput {
         case .nextTrack: key = NX_KEYTYPE_NEXT
         case .previousTrack: key = NX_KEYTYPE_PREVIOUS
         case .eject: key = NX_KEYTYPE_EJECT
+        case .appExpose, .showDesktop, .missionControl, .notificationCenter, .stageManager:
+            DesktopSystemControls.perform(action)
+            return
+        case .lockComputer, .logOut, .switchUser, .sleep, .restart, .shutDown:
+            SessionSystemControls.perform(action)
+            return
+        case .energyMode:
+            EnergySystemControls.openSettings()
+            return
         }
         for state in [NX_KEYDOWN, NX_KEYUP] {
+            let phase = state << 8
+            let flags = action.adjustsOutputVolume ? NSEvent.ModifierFlags(rawValue: UInt(phase)) : []
             let event = NSEvent.otherEvent(
-                with: .systemDefined, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                with: .systemDefined, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: 0, context: nil, subtype: Int16(NX_SUBTYPE_AUX_CONTROL_BUTTONS),
-                data1: Int((key << 16) | (state << 8)), data2: -1
+                data1: Int((key << 16) | phase), data2: -1
             )
             event?.cgEvent?.post(tap: .cghidEventTap)
         }

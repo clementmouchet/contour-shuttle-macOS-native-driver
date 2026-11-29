@@ -696,6 +696,10 @@ struct SettingsView: View {
                 }
                 if case let .shuttleTransition(from, to) = control {
                     transitionEditor(from: from, to: to)
+                } else if control == .shuttle(0) {
+                    Text("Runs once when the outer ring returns to center. Test with an app that uses this profile in front.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 ActionFields(

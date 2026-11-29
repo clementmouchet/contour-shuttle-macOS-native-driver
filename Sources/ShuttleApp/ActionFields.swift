@@ -48,7 +48,19 @@ struct ActionFields: View {
         case .system:
             Picker("Control", selection: $action.systemAction) {
                 Text("Choose a control").tag(nil as SystemAction?)
-                ForEach(SystemAction.allCases) { Text($0.title).tag(Optional($0)) }
+                ForEach(SystemAction.Category.allCases) { category in
+                    Section(category.rawValue) {
+                        ForEach(SystemAction.allCases.filter { $0.category == category }) {
+                            Text($0.title).tag(Optional($0))
+                        }
+                    }
+                }
+            }
+            .pickerStyle(.menu)
+            if action.systemAction == .energyMode {
+                Text("Opens macOS settings where you can choose an energy mode.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         case .typeText:
             VStack(alignment: .leading, spacing: 6) {

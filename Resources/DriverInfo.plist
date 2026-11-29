@@ -22,6 +22,8 @@
     <string>15.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Shuttle OSS Driver asks macOS to show the confirmation dialog for a mapped Restart or Shut Down action.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

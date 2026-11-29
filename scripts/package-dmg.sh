@@ -17,6 +17,17 @@ fi
 scripts="$(cd "$(dirname "$0")" && pwd -P)"
 app="$(cd "$1" && pwd -P)"
 app_name="$(basename "$app")"
+app_architectures="$(xcrun lipo -archs "$app/Contents/MacOS/ContourShuttle")"
+driver_architectures="$(xcrun lipo -archs "$app/Contents/Library/LoginItems/Shuttle OSS Driver.app/Contents/MacOS/ShuttleDriver")"
+if [[ "$app_architectures" != "$driver_architectures" ]]; then
+    printf 'Settings and the bundled driver must support the same architectures.\n' >&2
+    exit 1
+fi
+case "$app_architectures" in
+    arm64) volume_name='Shuttle OSS (Apple silicon)' ;;
+    x86_64) volume_name='Shuttle OSS (Intel)' ;;
+    *) volume_name='Shuttle OSS' ;;
+esac
 mkdir -p "$(dirname "$2")"
 output="$(cd "$(dirname "$2")" && pwd -P)/$(basename "$2")"
 
@@ -36,7 +47,7 @@ xcrun swift -module-cache-path "$work/module-cache" "$scripts/dmg-background.swi
 tiffutil -cathidpicheck "$work/background.png" "$work/background@2x.png" -out "$work/background.tiff"
 
 image="$work/Shuttle OSS.dmg"
-dmgbuild -s "$scripts/dmg-layout.py" -D "app=$app" -D "background=$work/background.tiff" "Shuttle OSS" "$image"
+dmgbuild -s "$scripts/dmg-layout.py" -D "app=$app" -D "background=$work/background.tiff" "$volume_name" "$image"
 hdiutil verify "$image"
 
 mkdir "$mount_point"

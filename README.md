@@ -28,13 +28,13 @@ You can import settings from the official **Contour Shuttle** (v4) and **Contour
 
 Measured on an Apple silicon Mac (`Mac15,10`) running macOS 26.7.3 on 29 November 2026.
 
-| Disk space | Shuttle OSS 0.5.0 | Contour Design Multimedia |
-| --- | ---: | ---: |
-| DMG download | 4.43 MiB | 282.99 MiB (5.1.1 build 41) |
-| Installed app bundle | 9.99 MiB | 279.74 MiB |
-| Background components included in the bundle | 2.21 MiB driver app | 4.97 MiB login helper and 328 KiB DriverKit extension |
+| Disk space | Shuttle OSS 0.5.1 Apple silicon | Shuttle OSS 0.5.1 Intel | Contour Design Multimedia |
+| --- | ---: | ---: | ---: |
+| DMG download | 3.38 MiB | 3.42 MiB | 282.99 MiB (5.1.1 build 41) |
+| Installed app bundle | 6.18 MiB | 6.18 MiB | 279.74 MiB |
+| Background components included in the bundle | 1.53 MiB driver app | 1.51 MiB driver app | 4.97 MiB login helper and 328 KiB DriverKit extension |
 
-The universal Shuttle OSS executables are **6.26 MiB** for Settings and **1.42 MiB** for the driver. 
+The Apple silicon executables measure **3.14 MiB** for Settings and **0.73 MiB** for the driver. The Intel executables measure **3.16 MiB** for Settings and **0.72 MiB** for the driver.
 Contour’s installed Qt frameworks account for 196.02 MiB and its plug-ins for 55.19 MiB.
 
 
@@ -49,7 +49,7 @@ Contour’s installed Qt frameworks account for 196.02 MiB and its plug-ins for 
 | Contour app and login helper, combined | — | **404.0 MiB** |
 | Contour DriverKit extension, six processes observed separately | 1.53–1.64 MiB each | — |
 
-The Shuttle OSS table uses the median of three idle samples per state from the current build under an isolated app identity with default settings and Accessibility off. 
+The Shuttle OSS RAM figures use the median of three idle samples per state from the 0.5.0 universal build under an isolated app identity with default settings and Accessibility off.
 Both Shuttles stayed connected to the same driver process after Settings quit. 
 The earlier Contour app and helper snapshot was taken on the same Mac with Shuttle OSS stopped. 
 Combined footprints use the shared-memory-adjusted total from `footprint`. 
@@ -58,11 +58,16 @@ Memory varies with activity and configuration.
 To repeat the measurement, run the driver-only sample after closing Settings, then reopen Settings for the combined sample.
 
 ```sh
-shuttle_app='build/Shuttle OSS.app'
-shuttle_driver="$shuttle_app/Contents/Library/LoginItems/Shuttle OSS Driver.app"
-du -sk '/Applications/Shuttle OSS.app' '/Applications/Contour Design Multimedia.app' "$shuttle_driver"
-stat -f '%z bytes %N' 'build/distribution/Shuttle OSS.dmg' \
-  "$shuttle_app/Contents/MacOS/ContourShuttle" "$shuttle_driver/Contents/MacOS/ShuttleDriver"
+for architecture in apple-silicon intel; do
+  shuttle_app="build/$architecture/Shuttle OSS.app"
+  shuttle_driver="$shuttle_app/Contents/Library/LoginItems/Shuttle OSS Driver.app"
+  du -sk "$shuttle_app" "$shuttle_driver"
+  stat -f '%z bytes %N' \
+    "$shuttle_app/Contents/MacOS/ContourShuttle" "$shuttle_driver/Contents/MacOS/ShuttleDriver"
+done
+du -sk '/Applications/Contour Design Multimedia.app'
+stat -f '%z bytes %N' 'build/distribution/Shuttle OSS (Apple silicon).dmg' \
+  'build/distribution/Shuttle OSS (Intel).dmg'
 ps -axo rss=,comm= | grep -E '/(ContourShuttle|ShuttleDriver|shuttleUI|ContourShuttleHelper|com\.contourdesign\.shuttle\.dext)$'
 footprint --noCategories --format bytes -p ShuttleDriver
 footprint --noCategories --format bytes -p ShuttleDriver -p ContourShuttle
@@ -71,7 +76,11 @@ footprint --noCategories --format bytes -p shuttleUI -p ContourShuttleHelper
 
 ## Install and use
 
-Download **Shuttle-OSS-macOS** from the **Artifacts** section of a completed **Build macOS** run in GitHub Actions. Open the universal **Shuttle OSS.dmg** and drag **Shuttle OSS** into the **Applications** shortcut. The artifact also contains a PDF user guide with a table of contents.
+Open **Apple menu → About This Mac** to check which build you need. A Mac with an Apple **Chip** uses **Shuttle OSS (Apple silicon).dmg**. A Mac with an Intel **Processor** uses **Shuttle OSS (Intel).dmg**. [Identify your Mac’s chip](https://support.apple.com/en-us/116943)
+
+Get the matching disk image on the project website or download **Shuttle-OSS-Apple-silicon** or **Shuttle-OSS-Intel** from the **Artifacts** section of a completed **Build macOS** run in GitHub Actions. The PDF is available as **Shuttle-OSS-User-Guide**. [Project website](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/)
+
+Open the DMG and drag **Shuttle OSS** into the **Applications** shortcut. Both disk images install the same app and use the same preferences and mappings.
 
 If you installed an earlier independent build of this project named **Contour Shuttle**, disable its **Launch at login** setting, quit it, and move that copy to the Trash before installing **Shuttle OSS**. Shuttle OSS keeps the independent build’s bundle identifier so its mappings and preferences carry over. After opening Shuttle OSS, turn **Launch at login** back on if you used it.
 
@@ -79,7 +88,7 @@ The [illustrated user guide](docs/UserGuide.md) covers system requirements, perm
 
 ## Build and run
 
-Requires macOS 15 or later and Apple’s Xcode Command Line Tools. The build works with the standalone tools and produces one app with Apple silicon and Intel slices.
+Requires macOS 15 or later and Apple’s Xcode Command Line Tools. The default local build produces a universal app with Apple silicon and Intel slices.
 
 ```sh
 ./scripts/build.sh
@@ -126,7 +135,7 @@ After opening a file, use **Import Everything** to load the full file or choose 
 
 Supported Contour actions include application launches, clicks, scrolling, system keys, typing, modifier holds, profile switches, and macro groups. Imports translate the v4 scroll-wheel mode and v5 continuous scrolling zones to **Smooth Scroll**. Application launches use `.app` bundles. Executable commands with arguments and unsupported vendor-specific actions are reported during import. Export reports settings that the selected format cannot represent, including nonadjacent transitions in v4.
 
-## Build the DMG and PDF locally
+## Build the DMGs and PDF locally
 
 On macOS, install Pandoc and Typst with Homebrew. Install `dmgbuild` into a Python virtual environment and put its scripts on `PATH` for packaging.
 
@@ -134,9 +143,12 @@ On macOS, install Pandoc and Typst with Homebrew. Install `dmgbuild` into a Pyth
 brew install pandoc typst
 python3 -m venv build/.dmg-venv
 build/.dmg-venv/bin/python -m pip install 'dmgbuild==1.6.7'
-./scripts/build.sh app
+./scripts/build.sh app apple-silicon
+./scripts/build.sh app intel
 PATH="$PWD/build/.dmg-venv/bin:$PATH" ./scripts/package-dmg.sh \
-  'build/Shuttle OSS.app' 'build/distribution/Shuttle OSS.dmg'
+  'build/apple-silicon/Shuttle OSS.app' 'build/distribution/Shuttle OSS (Apple silicon).dmg'
+PATH="$PWD/build/.dmg-venv/bin:$PATH" ./scripts/package-dmg.sh \
+  'build/intel/Shuttle OSS.app' 'build/distribution/Shuttle OSS (Intel).dmg'
 ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
 ```
 

@@ -337,6 +337,8 @@ final class Driver: ObservableObject {
     private func canPerform(_ action: BindingAction) -> Bool {
         switch action.kind {
         case .openApplication, .switchProfile, .macro: true
+        case .system where action.systemAction?.adjustsOutputVolume == true: true
+        case .system where action.systemAction == .energyMode: true
         default: refreshAccessibility()
         }
     }

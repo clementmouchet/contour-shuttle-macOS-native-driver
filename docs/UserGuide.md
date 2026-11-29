@@ -6,7 +6,7 @@
 
 ## Requirements
 
-- A Mac running macOS 15 Sequoia or later. The same universal build runs on Apple silicon and Intel Macs.
+- An Apple silicon or Intel Mac running macOS 15 Sequoia or later.
 - A USB-connected **Contour** **ShuttleXpress**, **ShuttlePRO v2**, or both. The app keeps separate mappings for each model.
 - Accessibility access for **Shuttle OSS Driver** to send keystrokes, text, mouse events, and system controls. You can configure mappings and view device activity before granting access.
 
@@ -14,8 +14,8 @@
 
 If you use the official Contour driver, export the profiles you want to keep before switching. See **Import from the official driver** for the file formats. Quit the official software, use its uninstaller if supplied, and follow its restart instructions.
 
-1. Download the DMG. If you downloaded a GitHub Actions artifact ZIP, extract it first.
-2. Open **Shuttle OSS.dmg** and drag **Shuttle OSS** onto the **Applications** shortcut.
+1. Choose **Apple menu → About This Mac**. For an Apple **Chip**, download **Shuttle OSS (Apple silicon).dmg**. For an Intel **Processor**, download **Shuttle OSS (Intel).dmg**. If you downloaded a GitHub Actions artifact ZIP, extract it first. [Identify your Mac’s chip](https://support.apple.com/en-us/116943)
+2. Open the DMG and drag **Shuttle OSS** onto the **Applications** shortcut. Both builds install the same app and use the same preferences and mappings.
 3. Eject the disk image. In Finder, open **Applications**, then open **Shuttle OSS**.
 4. Connect your Shuttle and check for **Connected** next to the model in Settings.
 5. Grant the permissions described below and test a mapped control with its target app in front.
@@ -65,6 +65,8 @@ The screenshots use sample devices and application profiles.
 
 Click a numbered position on the horizontal track to map what happens when the ring reaches that position. For supported controls and actions, the **Repetition** menu offers a single activation, preset repeat rates, or a custom interval. Keyboard shortcuts can also keep the key held until you release the control.
 
+**Center** runs its action once when the outer ring returns from either side. Assign it in the profile your target app uses for that device. Bring the target app to the front, turn the ring away from center, and let it spring back. Use **Left 1 → Center** or **Right 1 → Center** for a side-specific action.
+
 For **Scroll** actions on a position away from center, choose **Repetition → Smooth Scroll** to control continuous scroll speed with the ring. Choose **Shuttle Zone Interval** for discrete scroll steps at the position’s default interval.
 
 Click an arrow between two positions to map a transition. The right arrow selects movement toward the right of the track. The left arrow selects the reverse movement. The **Control** menu groups positions and transitions by direction. Select a transition and use **From** and **To** to choose any distinct positions, including **Center**. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.
@@ -84,6 +86,12 @@ To create an alternate set of mappings for the same app, right-click its profile
 Open **Macros…** to inspect imported macros or create one with **+**. Use **Add Step** to build a sequence and set a delay for each step as needed. If you add multiple groups, successive activations cycle through those groups. Click **Done**, then choose **Run Macro** for a control and select the macro.
 
 If a device disconnects, plug it back in. If the app reports a USB open error, close any other software using the device and click **Reconnect devices**.
+
+### Use system controls
+
+Choose **System Control** to browse **Audio**, **Media**, **Display**, **Windows and Desktop**, **Session**, and **Power**. Use **Windows and Desktop** for App Exposé, Show Desktop, Mission Control, Notification Center, and Stage Manager. **Switch User** opens macOS user selection where available and keeps your current session running.
+
+**Log Out**, **Restart**, and **Shut Down** use macOS confirmation dialogs. macOS may also ask for Automation permission the first time the driver requests restart or shutdown. **Energy Mode Settings…** opens Battery or Energy settings, where you can choose from the modes your Mac supports. [Apple’s Power Modes guide](https://support.apple.com/en-us/101613)
 
 ## Import and export configurations
 
@@ -110,7 +118,7 @@ In the official current **Contour Design Multimedia** (v5) app, export a `.conto
 3. If **Replace existing settings?** appears, review the matching device mappings or macros that will be replaced and any changes to a profile’s target app. Choose **Import** or **Cancel**. The import merges supported settings and keeps other profiles.
 4. Review the import summary. Check reported skipped or simplified actions and test the imported profiles in their target apps. If an imported **Open Application** action points to a different path on your Mac, choose the local app in its mapping.
 
-If you have a full v5 export and a preferred v4 profile for the same app, import the v5 export first and the v4 profile second. Use a native backup before replacing any mappings you want to keep.
+Import a full v5 export before a preferred v4 profile for the same app. Make a native backup of any mappings you want to keep.
 
 ![Contour Design Multimedia import preview with two profiles selected.](images/import-profiles.png)
 
@@ -118,7 +126,7 @@ If you have a full v5 export and a preferred v4 profile for the same app, import
 
 1. To save your mappings and macros, choose **Settings Files → Export All Settings → Shuttle OSS Backup…** and save the file elsewhere.
 2. Open **Driver Settings…** and turn off **Launch at login** if enabled. If an older Shuttle OSS entry remains under **System Settings → General → Login Items & Extensions → Open at Login**, select it and click **−**.
-3. Choose **Stop Driver** in **Driver Settings…** or quit from the menu bar. Then quit the Settings app.
+3. Stop the driver from **Driver Settings…** or the menu bar, then quit Settings.
 4. In **System Settings → Privacy & Security**, turn off or remove the **Shuttle OSS Driver** entry in **Accessibility** and, if present, **Input Monitoring**. Remove any old **Shuttle OSS** entries there too.
 5. In Finder, move **Shuttle OSS** to the Trash from **Applications** or `~/Applications`. [Apple’s uninstall guide](https://support.apple.com/en-ie/102610)
 

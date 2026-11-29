@@ -27,8 +27,10 @@ jobs:
       - name: Run tests
         run: ./scripts/build.sh test
 
-      - name: Build universal app
-        run: ./scripts/build.sh app
+      - name: Build Apple silicon and Intel apps
+        run: |
+          ./scripts/build.sh app apple-silicon
+          ./scripts/build.sh app intel
 
       - name: Install packaging tools
         env:
@@ -39,8 +41,10 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/dmg-venv/bin" >> "$GITHUB_PATH"
           brew install pandoc typst
 
-      - name: Create installation disk image
-        run: ./scripts/package-dmg.sh 'build/Shuttle OSS.app' 'build/distribution/Shuttle OSS.dmg'
+      - name: Create Apple silicon and Intel disk images
+        run: |
+          ./scripts/package-dmg.sh 'build/apple-silicon/Shuttle OSS.app' 'build/distribution/Shuttle OSS (Apple silicon).dmg'
+          ./scripts/package-dmg.sh 'build/intel/Shuttle OSS.app' 'build/distribution/Shuttle OSS (Intel).dmg'
 
       - name: Capture guide screenshots
         if: github.event_name == 'workflow_dispatch' && inputs.refresh_screenshots
@@ -52,13 +56,25 @@ jobs:
       - name: Build project website
         run: ./scripts/build-site.sh build/site build/distribution
 
-      - name: Upload disk image and user guide
+      - name: Upload Apple silicon disk image
         uses: actions/upload-artifact@v7
         with:
-          name: Shuttle-OSS-macOS
-          path: |
-            build/distribution/Shuttle OSS.dmg
-            build/distribution/Shuttle OSS User Guide.pdf
+          name: Shuttle-OSS-Apple-silicon
+          path: build/distribution/Shuttle OSS (Apple silicon).dmg
+          if-no-files-found: error
+
+      - name: Upload Intel disk image
+        uses: actions/upload-artifact@v7
+        with:
+          name: Shuttle-OSS-Intel
+          path: build/distribution/Shuttle OSS (Intel).dmg
+          if-no-files-found: error
+
+      - name: Upload PDF user guide
+        uses: actions/upload-artifact@v7
+        with:
+          name: Shuttle-OSS-User-Guide
+          path: build/distribution/Shuttle OSS User Guide.pdf
           if-no-files-found: error
 
       - name: Upload refreshed screenshots

@@ -179,8 +179,43 @@ enum MouseAction: String, Codable, CaseIterable, Identifiable {
 enum SystemAction: String, Codable, CaseIterable, Identifiable {
     case volumeUp, volumeDown, mute, brightnessUp, brightnessDown
     case playPause, nextTrack, previousTrack, eject
+    case appExpose, showDesktop, missionControl, notificationCenter, stageManager
+    case lockComputer, logOut, switchUser
+    case sleep, restart, shutDown, energyMode
+
+    enum Category: String, CaseIterable, Identifiable {
+        case audio = "Audio"
+        case media = "Media"
+        case display = "Display"
+        case desktop = "Windows and Desktop"
+        case session = "Session"
+        case power = "Power"
+
+        var id: Self { self }
+    }
 
     var id: Self { self }
+    var adjustsOutputVolume: Bool { category == .audio }
+
+    var category: Category {
+        switch self {
+        case .volumeUp, .volumeDown, .mute: .audio
+        case .playPause, .nextTrack, .previousTrack, .eject: .media
+        case .brightnessUp, .brightnessDown: .display
+        case .appExpose, .showDesktop, .missionControl, .notificationCenter, .stageManager: .desktop
+        case .lockComputer, .logOut, .switchUser: .session
+        case .sleep, .restart, .shutDown, .energyMode: .power
+        }
+    }
+
+    var canRepeat: Bool {
+        switch category {
+        case .audio, .display: true
+        case .media: self != .eject
+        case .desktop, .session, .power: false
+        }
+    }
+
     var title: String {
         switch self {
         case .volumeUp: "Volume Up"
@@ -192,6 +227,18 @@ enum SystemAction: String, Codable, CaseIterable, Identifiable {
         case .nextTrack: "Next Track"
         case .previousTrack: "Previous Track"
         case .eject: "Eject"
+        case .appExpose: "App Exposé"
+        case .showDesktop: "Show Desktop"
+        case .missionControl: "Mission Control"
+        case .notificationCenter: "Notification Center"
+        case .stageManager: "Toggle Stage Manager"
+        case .lockComputer: "Lock Computer"
+        case .logOut: "Log Out"
+        case .switchUser: "Switch User"
+        case .sleep: "Sleep"
+        case .restart: "Restart"
+        case .shutDown: "Shut Down"
+        case .energyMode: "Energy Mode Settings…"
         }
     }
 }
@@ -287,7 +334,7 @@ struct BindingAction: Codable, Equatable {
         switch kind {
         case .shortcut, .scroll, .typeText: true
         case .mouse: mouseAction != .clickLock && mouseAction != .rightClickLock
-        case .system: systemAction != .eject
+        case .system: systemAction?.canRepeat ?? false
         default: false
         }
     }

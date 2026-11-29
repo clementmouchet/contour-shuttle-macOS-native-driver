@@ -189,6 +189,25 @@ for format in SettingsFormat.allCases {
     expect(restoredMacro?.groups.first?.first?.action.text == "Tool 🧭", "Retain macro text action")
     expect(restoredMacro?.groups.first?.last?.delayMilliseconds == 75, "Retain inter-step delay")
 }
+
+let oneShotSystemActions = SystemAction.allCases.filter {
+    [.desktop, .session, .power].contains($0.category)
+}
+var systemBindings = DeviceBindings()
+for (index, systemAction) in oneShotSystemActions.enumerated() {
+    let control = ShuttleControl.button(index + 1)
+    let action = BindingAction(kind: .system, repeatIntervalMilliseconds: 100, systemAction: systemAction)
+    expect(action.repeatInterval(for: control) == nil, "\(systemAction.title) fires once even with a saved repeat interval")
+    systemBindings[control] = action
+}
+let systemSettings = MappingSettings(defaults: [ShuttleModel.proV2.rawValue: systemBindings])
+let restoredSystemControls = try roundTrip(systemSettings, format: .native).settings
+expect(restoredSystemControls == systemSettings, "Keep all new system controls in native backups")
+for format in [SettingsFormat.v4, .v5] {
+    let encoded = try format.encode(systemSettings)
+    expect(encoded.omitted == oneShotSystemActions.count, "Report unsupported system controls in \(format.name)")
+}
+
 let conflictingMacros = SettingsMerge(
     current: MappingSettings(macros: [VendorMacro(id: macro.id, name: "Older macro", groups: [[]])]),
     incoming: MappingSettings(macros: [macro])
