@@ -1,0 +1,159 @@
+# Shuttle OSS for macOS
+
+A native macOS app and user-space USB driver for **Contour ShuttleXpress** and **ShuttlePRO v2**. It uses `SwiftUI`, `AppKit`, `IOKit`, and `Core Graphics` and runs in the signed-in user’s session. Both models can run together with independent mappings and input state.
+
+**Independent project.** This is an unofficial driver for hardware manufactured by Contour Design. Clément Mouchet and this project are unaffiliated with Contour Design.
+
+The software is provided **as is**, without warranty of any kind. The [MIT License](LICENSE) sets out the full terms, including the limitation of liability.
+
+- Map every button, each jog direction, all seven shuttle positions on either side, and the transitions between them.
+- Send keyboard shortcuts, Unicode text, mouse clicks, scrolling, and macOS volume, brightness, and media controls. Hold modifier keys with a button or shuttle position, or bind a control to open an application.
+- Run imported or custom macros. A macro runs one group of steps on each activation and cycles through multiple groups.
+- Assign mappings per application. Switching apps selects that app’s profile automatically.
+- See which controls are active on the interactive device drawings. Enable launch at login from Settings.
+
+## Why a native driver?
+
+The goal is to keep both Shuttle models useful on modern macOS with one small installation. 
+The background driver reads USB reports through macOS’s built-in IOKit HID support, applies per-app mappings, and sends actions through Core Graphics. 
+Settings runs in a separate process when you open it. 
+The driver keeps your mappings and optional menu bar controls active after Settings quits. 
+You can import settings from the official **Contour Shuttle** (v4) and **Contour Design Multimedia** (v5) apps.
+
+### Measured size and RAM
+
+Measured on an Apple silicon Mac (`Mac15,10`) running macOS 26.7.3 on 29 November 2026.
+
+| Disk space | Shuttle OSS 0.5.0 | Contour Design Multimedia |
+| --- | ---: | ---: |
+| DMG download | 4.43 MiB | 282.99 MiB (5.1.1 build 41) |
+| Installed app bundle | 9.99 MiB | 279.74 MiB |
+| Background components included in the bundle | 2.21 MiB driver app | 4.97 MiB login helper and 328 KiB DriverKit extension |
+
+The universal Shuttle OSS executables are **6.26 MiB** for Settings and **1.42 MiB** for the driver. 
+Contour’s installed Qt frameworks account for 196.02 MiB and its plug-ins for 55.19 MiB.
+
+
+| Running process or state | Resident memory (RSS) | macOS physical footprint |
+| --- | ---: | ---: |
+| Shuttle OSS driver with Settings closed | 44.0 MiB | **12.8 MiB** |
+| Shuttle OSS driver with Settings open | 48.8 MiB | 13.1 MiB |
+| Shuttle OSS Settings | 153.9 MiB | 73.5 MiB |
+| Shuttle OSS with Settings open, combined | — | **85.4 MiB** |
+| Contour Design Multimedia (`shuttleUI`) | 178.3 MiB | 377.2 MiB |
+| Contour login helper (`ContourShuttleHelper`) | 86.8 MiB | 27.0 MiB |
+| Contour app and login helper, combined | — | **404.0 MiB** |
+| Contour DriverKit extension, six processes observed separately | 1.53–1.64 MiB each | — |
+
+The Shuttle OSS table uses the median of three idle samples per state from the current build under an isolated app identity with default settings and Accessibility off. 
+Both Shuttles stayed connected to the same driver process after Settings quit. 
+The earlier Contour app and helper snapshot was taken on the same Mac with Shuttle OSS stopped. 
+Combined footprints use the shared-memory-adjusted total from `footprint`. 
+Memory varies with activity and configuration.
+
+To repeat the measurement, run the driver-only sample after closing Settings, then reopen Settings for the combined sample.
+
+```sh
+shuttle_app='build/Shuttle OSS.app'
+shuttle_driver="$shuttle_app/Contents/Library/LoginItems/Shuttle OSS Driver.app"
+du -sk '/Applications/Shuttle OSS.app' '/Applications/Contour Design Multimedia.app' "$shuttle_driver"
+stat -f '%z bytes %N' 'build/distribution/Shuttle OSS.dmg' \
+  "$shuttle_app/Contents/MacOS/ContourShuttle" "$shuttle_driver/Contents/MacOS/ShuttleDriver"
+ps -axo rss=,comm= | grep -E '/(ContourShuttle|ShuttleDriver|shuttleUI|ContourShuttleHelper|com\.contourdesign\.shuttle\.dext)$'
+footprint --noCategories --format bytes -p ShuttleDriver
+footprint --noCategories --format bytes -p ShuttleDriver -p ContourShuttle
+footprint --noCategories --format bytes -p shuttleUI -p ContourShuttleHelper
+```
+
+## Install and use
+
+Download **Shuttle-OSS-macOS** from the **Artifacts** section of a completed **Build macOS** run in GitHub Actions. Open the universal **Shuttle OSS.dmg** and drag **Shuttle OSS** into the **Applications** shortcut. The artifact also contains a PDF user guide with a table of contents.
+
+If you installed an earlier independent build of this project named **Contour Shuttle**, disable its **Launch at login** setting, quit it, and move that copy to the Trash before installing **Shuttle OSS**. Shuttle OSS keeps the independent build’s bundle identifier so its mappings and preferences carry over. After opening Shuttle OSS, turn **Launch at login** back on if you used it.
+
+The [user guide](docs/UserGuide.md) covers system requirements, permissions, setup, control mappings, legacy profile migration, and uninstalling.
+
+## Build and run
+
+Requires macOS 15 or later and Apple’s Xcode Command Line Tools. The build works with the standalone tools and produces one app with Apple silicon and Intel slices.
+
+```sh
+./scripts/build.sh
+open "build/Shuttle OSS.app"
+```
+
+The script signs locally with an ad-hoc signature by default. macOS can require a new Accessibility grant after you replace an ad-hoc build. To keep the grant across updates, set `SIGN_IDENTITY` to the same Apple code-signing identity in your keychain for each build. Builds with the macOS 26 SDK or later use Liquid Glass controls when running on a supported macOS release.
+
+Open **Shuttle OSS** from Applications or choose **Settings…** from its menu bar icon. In **Driver Settings…**, choose **Install Driver…** to copy the signed app and bundled driver into `~/Applications`. **Launch at login** starts the background driver when you sign in. On upgrade from a single-process version, open Settings once to move its login setting to the bundled driver.
+
+**Driver Settings…** lets you hide the menu bar icon and change the global **Open Settings** shortcut. The default shortcut is **Control–Option–Command–S**. Closing or quitting Settings leaves the driver running. Use **Stop Driver** in Driver Settings or quit from the menu bar to stop it.
+
+In **Driver Settings… → Appearance**, choose **ShuttlePRO v2**, **ShuttleXpress**, or **Match Connected Devices** for the Settings app’s Dock icon. **Match Connected Devices** and the driver’s menu bar icon prefer the Pro v2 when it is connected and use the Xpress for an Xpress-only connection. Finder displays the packaged Pro v2 icon.
+
+On the first interactive launch that needs permission, Shuttle OSS opens Accessibility setup. Choose **Request Access…** to request macOS approval for **Shuttle OSS Driver**, or **Set Up Later** to edit mappings first. You can return from the Settings banner with **Set Up Accessibility…**. If you are upgrading from a single-process version, macOS may ask you to grant access to the new driver process.
+
+The driver checks for a new grant while running, including after you close setup. If the status still shows access as off after you enable it in macOS, use **Relaunch After Enabling Access** in setup.
+
+Both models start with vertical scrolling. The jog moves one line per detent. The shuttle scrolls continuously, speeds up as you turn farther from center, and slows down smoothly as you turn back. It stops at center. Buttons start unassigned. Click a button or wheel in the drawing, use the jog and shuttle selectors, or choose a control from the **Control** menu to edit its mapping. **All Applications** is the fallback profile. A new application profile copies the current fallback mappings for both models.
+
+Switch between **Diagram** and **List** above the mappings. List shows each control’s assignment and description. Select a row to edit it in the inspector. For a keyboard shortcut, toggle the modifiers and choose a special key from the keyboard menu, or click the displayed key to record a chord. Use **Repetition** to choose how a supported control repeats while held.
+
+For a shuttle position, choose **Scroll** and **Repetition → Smooth Scroll** to use the ring’s position to control speed. **Shuttle Zone Interval** sends discrete scroll steps at the position’s default interval.
+
+Click an arrow between two shuttle positions to map that movement. Right arrows move toward the right of the track and left arrows toward the left. The **Control** menu groups positions and transitions by direction. After selecting a transition, use **From** and **To** to choose any pair, including **Center**. A transition across multiple positions runs when consecutive device reports match its endpoints.
+
+To set up **Switch Profile**, right-click an application profile and duplicate it. Bind a control to the next or previous profile for the frontmost application, a named profile, or automatic selection. Switches apply to the physical device that triggered them. Use **Macros…** to view or edit imported groups, or to create a sequence of actions.
+
+Drag the sidebar divider to give long profile names more room. Right-click a profile and choose **Rebind to Application** to assign its mappings to another app. Select a profile and press **Command–Delete** to remove it. **Profile Filters → Hide Profiles for Missing Apps** keeps the sidebar focused on installed apps and manual profiles.
+
+Turn on **Hide Disconnected Devices** in the **Device Filters** menu next to **Devices** to show models detected on your Mac. The list updates as you plug and unplug devices.
+
+## Import and export settings
+
+Open **Settings Files** in the settings sidebar. Under **Import Settings**, choose a format or **Any Supported Format…**. The import preview shows the detected format. **Export All Settings** and **Export Current Profile** can write each format.
+
+| Format | Extension | Use |
+| --- | --- | --- |
+| Shuttle OSS Backup | `.contourshuttle` | Preserve all mappings available in this app |
+| Contour Shuttle (v4) | `.shuttleSettings` | Exchange binary plist settings with the official legacy app |
+| Contour Design Multimedia (v5) | `.contourmmcfgm` | Exchange JSON settings with the official current app |
+
+After opening a file, use **Import Everything** to load the full file or choose profiles and use **Import Selected**. Selected profiles bring their referenced macros. You can also include the file’s **All Applications** mappings. Settings asks before replacing existing mappings or macros and keeps alternate named profiles for the same application. When migrating a full v5 backup and a preferred v4 profile for the same application, import the full backup first and the preferred profile second.
+
+Supported Contour actions include application launches, clicks, scrolling, system keys, typing, modifier holds, profile switches, and macro groups. Imports translate the v4 scroll-wheel mode and v5 continuous scrolling zones to **Smooth Scroll**. Application launches use `.app` bundles. Executable commands with arguments and unsupported vendor-specific actions are reported during import. Export reports settings that the selected format cannot represent, including nonadjacent transitions in v4.
+
+## Build the DMG and PDF locally
+
+On macOS, install Pandoc and Typst with Homebrew. Install `dmgbuild` into a Python virtual environment and put its scripts on `PATH` for packaging.
+
+```sh
+brew install pandoc typst
+python3 -m venv build/.dmg-venv
+build/.dmg-venv/bin/python -m pip install 'dmgbuild==1.6.7'
+./scripts/build.sh app
+PATH="$PWD/build/.dmg-venv/bin:$PATH" ./scripts/package-dmg.sh \
+  'build/Shuttle OSS.app' 'build/distribution/Shuttle OSS.dmg'
+./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
+```
+
+## Test with both devices
+
+1. Uninstall the official Contour driver with its vendor uninstaller and follow its restart instructions. Connect both devices and launch **Shuttle OSS**.
+2. Check that **ShuttleXpress** and **ShuttlePRO v2** both show **Connected**. In each diagram, test every button, both jog directions, and the outer ring. If the first movement after plug-in is a jog detent, it may establish the wheel’s counter baseline. The next detent should register.
+3. Give **Shuttle OSS Driver** Accessibility permission. Focus a scrollable document and verify that the jog scrolls a line at a time. Hold the shuttle away from center and move it through several positions to check that speed rises, falls smoothly, and stops at center. Assign different shortcuts to the two devices to check that their mappings remain independent.
+4. Unplug and reconnect one device while using the other. The disconnected device should stop sending events and reappear automatically when plugged back in.
+
+To inspect input without sending actions, use the standalone probe. It prints control changes decoded from USB HID reports.
+
+```sh
+./scripts/build.sh probe
+./build/shuttle-probe --list
+./build/shuttle-probe
+./scripts/build.sh test
+```
+
+The app opens the physical USB interfaces in shared mode. If macOS reports a device-open error, check the device is connected and use **Reconnect devices** after closing other software that may hold it. If macOS requests Input Monitoring for HID access, grant it and relaunch.
+
+## References
+
+The USB report format and button bits were cross-checked against the attached devices’ HID descriptors and community drivers. [OpenContourShuttle](https://github.com/EMATech/OpenContourShuttle), [shuttle_pro_v2_driver](https://github.com/Twix166/shuttle_pro_v2_driver), [LinuxCNC shuttle driver](https://github.com/LinuxCNC/linuxcnc/blob/master/src/hal/user_comps/shuttle.c)

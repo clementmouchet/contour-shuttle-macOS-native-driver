@@ -1,0 +1,50 @@
+name: Build macOS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Test, build, and package
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run tests
+        run: ./scripts/build.sh test
+
+      - name: Build universal app
+        run: ./scripts/build.sh app
+
+      - name: Install packaging tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmg-venv"
+          "$RUNNER_TEMP/dmg-venv/bin/python" -m pip install 'dmgbuild==1.6.7'
+          printf '%s\n' "$RUNNER_TEMP/dmg-venv/bin" >> "$GITHUB_PATH"
+          brew install pandoc typst
+
+      - name: Create installation disk image
+        run: ./scripts/package-dmg.sh 'build/Shuttle OSS.app' 'build/distribution/Shuttle OSS.dmg'
+
+      - name: Generate PDF user guide
+        run: ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
+
+      - name: Upload disk image and user guide
+        uses: actions/upload-artifact@v7
+        with:
+          name: Shuttle-OSS-macOS
+          path: |
+            build/distribution/Shuttle OSS.dmg
+            build/distribution/Shuttle OSS User Guide.pdf
+          if-no-files-found: error

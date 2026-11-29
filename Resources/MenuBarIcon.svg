@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18pt" height="18pt">
+  <title>Contour Shuttle Pro v2 wheel menu bar icon</title>
+  <defs>
+    <path id="groove" d="M9 2.13v1.05"/>
+    <g id="quarter">
+      <use href="#groove"/>
+      <use href="#groove" transform="rotate(18 9 9)"/>
+      <use href="#groove" transform="rotate(36 9 9)"/>
+      <use href="#groove" transform="rotate(54 9 9)"/>
+      <use href="#groove" transform="rotate(72 9 9)"/>
+    </g>
+  </defs>
+  <circle cx="9" cy="9" r="7.3" fill="none" stroke="#000" stroke-width=".9"/>
+  <g fill="none" stroke="#000" stroke-opacity=".65" stroke-width=".52" stroke-linecap="round">
+    <use href="#quarter"/>
+    <use href="#quarter" transform="rotate(90 9 9)"/>
+    <use href="#quarter" transform="rotate(180 9 9)"/>
+    <use href="#quarter" transform="rotate(270 9 9)"/>
+  </g>
+  <g fill="#000">
+    <circle cx="9" cy="6.35" r="1.52"/>
+    <circle cx="6.7" cy="10.34" r="1.52"/>
+    <circle cx="11.3" cy="10.34" r="1.52"/>
+  </g>
+</svg>

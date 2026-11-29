@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 452" width="390" height="452" role="img" aria-labelledby="title description" color="#191d21">
+  <title id="title">Contour ShuttleXpress</title>
+  <desc id="description">Vector outline with numbered buttons, jog dial, and shuttle ring.</desc>
+  <defs>
+    <path id="shuttle-notch" d="M197.513 179.519 L197.513 181.814 C197.513 182.92 197.513 183.474 197.325 184.069 C197.088 184.719 196.576 185.231 195.926 185.468 C195.452 185.656 195.101 185.656 195 185.656 L195 185.656 C194.899 185.656 194.548 185.656 194.074 185.468 C193.424 185.231 192.912 184.719 192.675 184.069 C192.487 183.474 192.487 182.92 192.487 181.814 L192.487 177.225 C192.487 176.118 192.487 175.565 192.675 174.97 C192.912 174.32 193.424 173.808 194.074 173.571 C194.548 173.383 194.899 173.383 195 173.383 L195 173.383 C195.101 173.383 195.452 173.383 195.926 173.571 C196.576 173.808 197.088 174.32 197.325 174.97 C197.513 175.565 197.513 176.118 197.513 177.225 Z"/>
+  </defs>
+  <path id="cable" d="M200 24 Q190 56.5 190 89 M210 24 Q200 56.5 200 89" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
+  <path id="body" d="M369 262 C369 358.098 291.098 436 195 436 C98.902 436 21 358.098 21 262 C21 165.902 98.902 88 195 88 C291.098 88 369 165.902 369 262 Z" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".30" stroke-width="1.8"/>
+  <g id="buttons" fill="currentColor" fill-opacity=".065" stroke="currentColor" stroke-opacity=".31" stroke-width="1.6">
+    <path id="button-1" d="M60 200 Q46 194 41 207 Q23 256 34 300 Q38 318 53 313 L73 306 Q82 301 78 288 Q71 259 83 219 Q85 212 77 209 Z"/>
+    <path id="button-2" d="M115 116 Q130 109 137 124 L145 143 Q148 150 140 152 Q113 164 96 189 Q91 198 80 193 L65 186 Q54 179 60 169 Q81 135 115 116 Z"/>
+    <path id="button-3" d="M157 101 Q195 91 233 101 Q247 105 242 119 L236 137 Q234 144 226 141 Q194 131 166 141 Q159 143 155 136 L148 120 Q143 106 157 101 Z"/>
+    <path id="button-4" d="M275 116 Q260 109 253 124 L245 143 Q242 150 250 152 Q277 164 294 189 Q299 198 310 193 L325 186 Q336 179 330 169 Q309 135 275 116 Z"/>
+    <path id="button-5" d="M330 200 Q344 194 349 207 Q367 256 356 300 Q352 318 337 313 L317 306 Q308 301 312 288 Q319 259 307 219 Q305 212 313 209 Z"/>
+  </g>
+  <g id="wheel">
+    <g fill="currentColor" fill-opacity=".085">
+      <circle id="shuttle-wheel" cx="195" cy="259" r="90"/>
+    </g>
+    <g id="shuttle-notches" fill="currentColor" fill-opacity=".34">
+      <use href="#shuttle-notch" transform="rotate(0 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(10 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(20 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(30 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(40 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(50 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(60 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(70 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(80 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(90 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(100 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(110 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(120 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(130 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(140 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(150 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(160 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(170 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(180 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(190 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(200 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(210 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(220 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(230 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(240 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(250 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(260 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(270 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(280 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(290 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(300 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(310 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(320 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(330 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(340 195 259)"/>
+      <use href="#shuttle-notch" transform="rotate(350 195 259)"/>
+    </g>
+    <g id="wheel-outlines" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.5">
+      <use href="#shuttle-wheel"/>
+      <circle id="shuttle-rim" cx="195" cy="259" r="71.481"/>
+      <circle id="jog-dial" cx="195" cy="259" r="62"/>
+    </g>
+    <g id="jog-wells" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".25" stroke-width="1.2">
+      <circle id="jog-well-1" cx="195" cy="224" r="18"/>
+    </g>
+  </g>
+  <g id="button-labels" fill="currentColor" fill-opacity=".64" font-family="ui-monospace, monospace" font-size="14" font-weight="600" text-anchor="middle">
+    <text x="56.614" y="256.096" dy=".35em">1</text>
+    <text x="101.85" y="154.279" dy=".35em">2</text>
+    <text x="195" y="118.95" dy=".35em">3</text>
+    <text x="288.15" y="154.279" dy=".35em">4</text>
+    <text x="333.386" y="256.096" dy=".35em">5</text>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18pt" height="18pt">
+  <title>Contour ShuttleXpress wheel menu bar icon</title>
+  <defs>
+    <path id="tread" d="M0-6.87v1.05"/>
+    <g id="quarter">
+      <use href="#tread"/>
+      <use href="#tread" transform="rotate(22.5)"/>
+      <use href="#tread" transform="rotate(45)"/>
+      <use href="#tread" transform="rotate(67.5)"/>
+    </g>
+  </defs>
+  <g transform="translate(9 9)">
+    <circle r="7.3" fill="none" stroke="#000" stroke-width=".9"/>
+    <g fill="none" stroke="#000" stroke-width=".52" stroke-linecap="round" opacity=".65">
+      <use href="#quarter"/>
+      <use href="#quarter" transform="rotate(90)"/>
+      <use href="#quarter" transform="rotate(180)"/>
+      <use href="#quarter" transform="rotate(270)"/>
+    </g>
+    <circle r="4.05" fill="none" stroke="#000" stroke-width=".72"/>
+    <circle cy="-1.48" r="1.35"/>
+  </g>
+</svg>
