@@ -38,7 +38,9 @@ build_binary() {
     else
         mv "$work/$architecture-$module" "$executable"
     fi
-    xcrun lipo "$executable" -verify_arch "${architectures[@]}"
+    for arch in "${architectures[@]}"; do
+        xcrun lipo "$executable" -verify_arch "$arch"
+    done
 }
 
 case "${1:-app}" in
