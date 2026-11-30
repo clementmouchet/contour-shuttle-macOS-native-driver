@@ -30,7 +30,9 @@ To replace an older independent **Contour Shuttle** build, turn off its **Launch
 
 ### Accessibility
 
-Choose **Request Access…** in setup, then follow macOS to enable **Shuttle OSS Driver**. **Open Accessibility…** opens the permission list. The driver picks up the grant while running. If the status still shows access as off after enabling it, use **Relaunch After Enabling Access**. **Set Up Later** defers setup, and **Set Up Accessibility…** in Settings resumes it. [Apple’s Accessibility permissions guide](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac)
+Choose **Request Access…** in setup, then open **Accessibility** and turn on **Shuttle OSS Driver**. If the driver is missing, choose **Copy Driver Folder Path** in setup and use **Open Accessibility…**. In the Accessibility list, click **+**, press **Shift–Command–G**, and paste the copied folder path. Select **Shuttle OSS Driver**, click **Open**, then turn it on. [Apple’s Accessibility permissions guide](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac)
+
+The driver picks up the grant while running. If the status still shows access as off after enabling it, use **Relaunch After Enabling Access**. **Set Up Later** defers setup, and **Set Up Accessibility…** in Settings resumes it.
 
 ### Input Monitoring
 

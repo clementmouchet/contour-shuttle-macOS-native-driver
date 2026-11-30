@@ -79,6 +79,7 @@
 "Contour Shuttle (v4)" = "Contour Shuttle (v4)";
 "Control" = "Control";
 "Copy" = "Copy";
+"Copy Driver Folder Path" = "Copy Driver Folder Path";
 "Couldn’t install or open the driver" = "Couldn’t install or open the driver";
 "Couldn’t open %@ (%@)." = "Couldn’t open %@ (%@).";
 "Couldn’t open USB HID devices (%@)." = "Couldn’t open USB HID devices (%@).";
@@ -103,6 +104,7 @@
 "Double Click" = "Double Click";
 "Down" = "Down";
 "Down Arrow" = "Down Arrow";
+"Driver Folder Path Copied" = "Driver Folder Path Copied";
 "Driver Settings…" = "Driver Settings…";
 "Duplicate Profile" = "Duplicate Profile";
 "Duplicate as Manual Profile" = "Duplicate as Manual Profile";
@@ -125,7 +127,6 @@
 "Export All Settings" = "Export All Settings";
 "Export Current Profile" = "Export Current Profile";
 "Filter profiles" = "Filter profiles";
-"Follow the macOS prompt to open System Settings and enable Shuttle OSS Driver." = "Follow the macOS prompt to open System Settings and enable Shuttle OSS Driver.";
 "Forward Delete" = "Forward Delete";
 "From" = "From";
 "Function Keys" = "Function Keys";
@@ -243,6 +244,7 @@
 "Repeats per Second" = "Repeats per Second";
 "Repetition" = "Repetition";
 "Replace existing settings?" = "Replace existing settings?";
+"Request Access Again…" = "Request Access Again…";
 "Request Access…" = "Request Access…";
 "Reset Shortcut" = "Reset Shortcut";
 "Resize Sidebar" = "Resize Sidebar";
@@ -332,6 +334,7 @@
 "Toggle Right Button Hold" = "Toggle Right Button Hold";
 "Toggle Stage Manager" = "Toggle Stage Manager";
 "Triple Click" = "Triple Click";
+"Turn on Shuttle OSS Driver in Accessibility. If it’s missing, click +, press Shift–Command–G in the file picker, and paste the copied folder path. Select Shuttle OSS Driver, click Open, then turn it on." = "Turn on Shuttle OSS Driver in Accessibility. If it’s missing, click +, press Shift–Command–G in the file picker, and paste the copied folder path. Select Shuttle OSS Driver, click Open, then turn it on.";
 "Type Text" = "Type Text";
 "USB driver" = "USB driver";
 "Unassigned" = "Unassigned";

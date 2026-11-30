@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import Combine
 import CoreGraphics
 
@@ -175,7 +176,11 @@ final class Driver: ObservableObject {
 
     func requestAccessibilityAccess() {
         guard !refreshAccessibility() else { return }
-        _ = CGRequestPostEventAccess()
+        let promptKey = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        if AXIsProcessTrustedWithOptions([promptKey: true] as CFDictionary) {
+            // Request event posting separately if Accessibility is already granted.
+            _ = CGRequestPostEventAccess()
+        }
         watchForAccessibilityGrant()
     }
 

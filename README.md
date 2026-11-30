@@ -101,7 +101,7 @@ Open **Shuttle OSS** from Applications or choose **Settings…** from its menu b
 
 In **Driver Settings… → Appearance**, choose **ShuttlePRO v2**, **ShuttleXpress**, or **Match Connected Devices** for the Settings app’s Dock icon. **Match Connected Devices** and the driver’s menu bar icon prefer the Pro v2 when it is connected and use the Xpress for an Xpress-only connection. Finder displays the packaged Pro v2 icon.
 
-On the first interactive launch that needs permission, Shuttle OSS opens Accessibility setup. Choose **Request Access…** to request macOS approval for **Shuttle OSS Driver**, or **Set Up Later** to edit mappings first. You can return from the Settings banner with **Set Up Accessibility…**. If you are upgrading from a single-process version, macOS may ask you to grant access to the new driver process.
+On the first interactive launch that needs permission, Shuttle OSS opens Accessibility setup. Choose **Request Access…** to request macOS approval for **Shuttle OSS Driver**, or **Set Up Later** to edit mappings first. If the driver is missing from the Accessibility list, use **Copy Driver Folder Path** in setup. Click **+** in the list and use **Shift–Command–G** in the file picker to paste that path and select the driver. You can return from the Settings banner with **Set Up Accessibility…**. If you are upgrading from a single-process version, macOS may ask you to grant access to the new driver process.
 
 The driver checks for a new grant while running, including after you close setup. If the status still shows access as off after you enable it in macOS, use **Relaunch After Enabling Access** in setup.
 
