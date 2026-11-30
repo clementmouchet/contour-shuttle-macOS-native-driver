@@ -1,11 +1,14 @@
+import AppKit
 import SwiftUI
 
 struct AccessibilitySetupView: View {
     @ObservedObject var driver: SettingsDriver
     @Environment(\.dismiss) private var dismiss
     @ViewState private var requestedAccess = false
+    @ViewState private var requestingAccess = false
+    @ViewState private var copiedDriverFolder = false
     @ViewState private var relaunching = false
-    @ViewState private var relaunchError: String?
+    @ViewState private var setupError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -18,16 +21,26 @@ struct AccessibilitySetupView: View {
             } else {
                 Text("Shuttle OSS Driver uses this permission to send mapped keystrokes, clicks, and scroll events to other apps.")
                 if requestedAccess {
-                    Text("Follow the macOS prompt to open System Settings and enable Shuttle OSS Driver.")
+                    Text("Turn on Shuttle OSS Driver in Accessibility. If it’s missing, click +, press Shift–Command–G in the file picker, and paste the copied folder path. Select Shuttle OSS Driver, click Open, then turn it on.")
                         .foregroundStyle(.secondary)
+                    Button(action: copyDriverFolderPath) {
+                        if copiedDriverFolder {
+                            Label("Driver Folder Path Copied", systemImage: "checkmark")
+                        } else {
+                            Label("Copy Driver Folder Path", systemImage: "doc.on.doc")
+                        }
+                    }
+                    .buttonStyle(.link)
                     Button("Relaunch After Enabling Access", action: relaunch)
                         .buttonStyle(.link)
                 } else {
                     Text("You can edit your mappings and enable access later.")
                         .foregroundStyle(.secondary)
                 }
-                if let relaunchError {
-                    Text(verbatim: relaunchError).foregroundStyle(.secondary)
+                if let setupError {
+                    Text(verbatim: setupError).foregroundStyle(.secondary)
+                    Button("Request Access Again…", action: requestAccess)
+                        .buttonStyle(.link)
                 }
             }
 
@@ -48,33 +61,41 @@ struct AccessibilitySetupView: View {
                         .keyboardShortcut(.defaultAction)
                         .nativeSettingsButton(prominent: true)
                 } else {
-                    Button("Request Access…") {
-                        requestedAccess = true
-                        relaunchError = nil
-                        driver.requestAccessibilityAccess { error in
-                            if let error {
-                                requestedAccess = false
-                                relaunchError = error.localizedDescription
-                            }
-                        }
-                    }
-                    .keyboardShortcut(.defaultAction)
-                    .nativeSettingsButton(prominent: true)
+                    Button("Request Access…", action: requestAccess)
+                        .keyboardShortcut(.defaultAction)
+                        .nativeSettingsButton(prominent: true)
                 }
             }
         }
-        .disabled(relaunching)
+        .disabled(requestingAccess || relaunching)
         .padding(22)
         .frame(width: 430, alignment: .leading)
+    }
+
+    private func requestAccess() {
+        guard !requestingAccess else { return }
+        requestedAccess = true
+        requestingAccess = true
+        setupError = nil
+        driver.requestAccessibilityAccess { error in
+            requestingAccess = false
+            setupError = error?.localizedDescription
+        }
+    }
+
+    private func copyDriverFolderPath() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        copiedDriverFolder = pasteboard.setString(driver.accessibilityDriverURL.deletingLastPathComponent().path, forType: .string)
     }
 
     private func relaunch() {
         guard !relaunching, !driver.accessibilityGranted else { return }
         relaunching = true
-        relaunchError = nil
+        setupError = nil
         driver.restart { error in
             relaunching = false
-            relaunchError = error?.localizedDescription
+            setupError = error?.localizedDescription
         }
     }
 }

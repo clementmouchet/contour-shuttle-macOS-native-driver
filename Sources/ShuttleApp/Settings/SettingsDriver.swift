@@ -27,6 +27,11 @@ final class SettingsDriver: ObservableObject {
         snapshot?.detectedPID.flatMap { NSRunningApplication(processIdentifier: $0) }
     }
     var accessibilityGranted: Bool { snapshot?.accessibilityGranted ?? false }
+    var accessibilityDriverURL: URL {
+        let runningDriverURL = NSRunningApplication.runningApplications(withBundleIdentifier: SharedDriverSettings.driverIdentifier)
+            .lazy.compactMap(\.bundleURL).first
+        return (runningDriverURL ?? SharedDriverSettings.driverURL(in: Bundle.main.bundleURL)).resolvingSymlinksInPath()
+    }
     var hidError: String? { launchError ?? snapshot?.hidError }
     var deviceErrors: [UInt64: DeviceOpenError] { snapshot?.deviceErrors ?? [:] }
     var shortcutError: String? { snapshot?.shortcutError }
