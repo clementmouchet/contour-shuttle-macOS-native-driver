@@ -11,7 +11,8 @@ The software is provided **as is**, without warranty of any kind. The [MIT Licen
 - Map every button, each jog direction, all seven shuttle positions on either side, and the transitions between them.
 - Send keyboard shortcuts, Unicode text, mouse clicks, scrolling, and macOS volume, brightness, and media controls. Hold modifier keys with a button or shuttle position, or bind a control to open an application.
 - Run imported or custom macros. A macro runs one group of steps on each activation and cycles through multiple groups.
-- Assign mappings per application. Switching apps selects that app’s profile automatically.
+- Assign mappings per application. Switching apps selects that app’s profile automatically. Profile can be renamed, 
+  duplicated and re-assigned to another application. Hide inactive profiles from the list.
 - See which controls are active on the interactive device drawings. Enable launch at login from Settings.
 
 ![Shuttle OSS Settings with the ShuttlePRO v2 diagram, application profiles, and the keyboard shortcut editor for 
