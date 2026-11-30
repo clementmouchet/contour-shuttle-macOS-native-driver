@@ -182,7 +182,11 @@ enum LegacyV4 {
     }
 
     private static func deviceID(for model: ShuttleModel) -> String {
-        model == .express ? "xp" : "sp2"
+        switch model {
+        case .express: "xp"
+        case .proV2: "sp2"
+        case .proV1: "sp"
+        }
     }
 
     private static func controls(for model: ShuttleModel) -> [(id: Int, control: ShuttleControl)] {

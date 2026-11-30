@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Contour ShuttlePRO v1 wheel</title>
+  <defs>
+    <linearGradient id="housing" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#A7AEB4"/>
+      <stop offset=".54" stop-color="#858D94"/>
+      <stop offset="1" stop-color="#626B74"/>
+    </linearGradient>
+    <linearGradient id="housingEdge" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#C3C9CE"/>
+      <stop offset=".45" stop-color="#949DA4"/>
+      <stop offset="1" stop-color="#4E5861"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2=".54" y2="1">
+      <stop stop-color="#848A90"/>
+      <stop offset=".43" stop-color="#43484D"/>
+      <stop offset=".74" stop-color="#282C30"/>
+      <stop offset="1" stop-color="#6D7277"/>
+    </linearGradient>
+    <radialGradient id="ring" cx=".43" cy=".32" r=".74">
+      <stop stop-color="#41464A"/>
+      <stop offset=".72" stop-color="#2B2E32"/>
+      <stop offset="1" stop-color="#151719"/>
+    </radialGradient>
+    <linearGradient id="hubEdge" x1="0" y1="0" x2=".55" y2="1">
+      <stop stop-color="#F8FAFB"/>
+      <stop offset=".45" stop-color="#CFD3D6"/>
+      <stop offset="1" stop-color="#7C8287"/>
+    </linearGradient>
+    <linearGradient id="hub" x1=".18" y1="0" x2=".8" y2="1">
+      <stop stop-color="#F6F8F9"/>
+      <stop offset=".38" stop-color="#DADDE0"/>
+      <stop offset=".68" stop-color="#A6ACB1"/>
+      <stop offset="1" stop-color="#C3C7CA"/>
+    </linearGradient>
+    <linearGradient id="wellLip" x1=".14" y1="0" x2=".72" y2="1">
+      <stop stop-color="#A4AFB6"/>
+      <stop offset=".55" stop-color="#CFD4D8"/>
+      <stop offset="1" stop-color="#F8FAFB"/>
+    </linearGradient>
+    <radialGradient id="well" cx=".45" cy=".68" r=".65">
+      <stop stop-color="#F5F7F8"/>
+      <stop offset=".38" stop-color="#DCE1E4"/>
+      <stop offset=".72" stop-color="#C4CBD0"/>
+      <stop offset="1" stop-color="#9DA7AE"/>
+    </radialGradient>
+    <path id="plate" d="M512 94C269 94 204 94 149 149S94 269 94 512s0 308 55 363 120 55 363 55 308 0 363-55 55-120 55-363 0-308-55-363-120-55-363-55Z"/>
+    <rect id="grip" x="-9" y="-298" width="18" height="45" rx="8"/>
+    <g id="quarter">
+      <use href="#grip"/>
+      <use href="#grip" transform="rotate(10)"/>
+      <use href="#grip" transform="rotate(20)"/>
+      <use href="#grip" transform="rotate(30)"/>
+      <use href="#grip" transform="rotate(40)"/>
+      <use href="#grip" transform="rotate(50)"/>
+      <use href="#grip" transform="rotate(60)"/>
+      <use href="#grip" transform="rotate(70)"/>
+      <use href="#grip" transform="rotate(80)"/>
+    </g>
+  </defs>
+  <use href="#plate" transform="translate(0 12)" fill="#0E1012" opacity=".24"/>
+  <use href="#plate" fill="url(#housing)" stroke="url(#housingEdge)" stroke-width="8"/>
+  <g transform="translate(512 512)">
+    <circle cy="10" r="347" fill="#101214" opacity=".55"/>
+    <circle r="344" fill="#17191B" stroke="#111315" stroke-width="8"/>
+    <circle r="330" fill="url(#ring)" stroke="url(#rim)" stroke-width="15"/>
+    <g fill="#151719" stroke="#555A5F" stroke-width="2.5">
+      <use href="#quarter"/>
+      <use href="#quarter" transform="rotate(90)"/>
+      <use href="#quarter" transform="rotate(180)"/>
+      <use href="#quarter" transform="rotate(270)"/>
+    </g>
+    <circle cy="4" r="232" fill="#131517"/>
+    <circle r="221" fill="url(#hub)" stroke="url(#hubEdge)" stroke-width="9"/>
+    <circle cy="-120" r="64" fill="url(#well)" stroke="url(#wellLip)" stroke-width="6"/>
+  </g>
+</svg>

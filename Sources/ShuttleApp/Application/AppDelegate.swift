@@ -25,9 +25,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         desktop.onOpenDriver = { [weak self] in self?.openInstalledCopy(at: $0, completion: $1) }
 
         desktop.$appIconChoice.combineLatest(driver.$snapshot)
-            .map { choice, snapshot in choice.model(for: snapshot?.devices ?? []) }
+            .map { choice, snapshot in choice.resolved(for: snapshot?.devices ?? []) }
             .removeDuplicates()
-            .sink { NSApp.applicationIconImage = AppIconChoice.image(for: $0) }
+            .sink { NSApp.applicationIconImage = $0.image }
             .store(in: &observations)
 
         driver.$snapshot.sink { [weak self] snapshot in

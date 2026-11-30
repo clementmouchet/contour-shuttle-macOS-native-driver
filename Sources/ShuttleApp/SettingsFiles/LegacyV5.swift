@@ -125,9 +125,18 @@ enum LegacyV5 {
     }
 
     static func encode(_ settings: MappingSettings) throws -> LegacyExport {
-        var omitted = 0
+        // The v5 configuration samples contain no device record for the original ShuttlePRO.
+        let originalKey = ShuttleModel.proV1.rawValue
+        let originalBindings = [settings.defaults[originalKey]] + settings.profiles.map { $0.devices[originalKey] }
+        var omitted = originalBindings.compactMap { $0 }.reduce(0) { count, bindings in
+            let controls = ShuttleControl.standard(for: .proV1) + bindings.assignedTransitions
+            return count + controls.filter { bindings[$0].isAssigned || bindings[$0].note?.isEmpty == false }.count
+        }
         var contextNames = Set<String>()
-        let applicationProfiles = settings.profiles.filter { !$0.bundleID.isEmpty }
+        let supportedProfiles = settings.profiles.filter { profile in
+            profile.devices[originalKey] == nil || deviceModels.keys.contains { profile.devices[$0.rawValue] != nil }
+        }
+        let applicationProfiles = supportedProfiles.filter { !$0.bundleID.isEmpty }
         // The last context for a bundle is its automatic mapping.
         let orderedProfiles = applicationProfiles.filter { $0.targetBundleID != nil }
             + applicationProfiles.filter { $0.targetBundleID == nil }
@@ -141,12 +150,12 @@ enum LegacyV5 {
                                     uniquingKeysWith: { first, _ in first })
         let profilesByID = Dictionary(applications.map { ($0.0.id, $0.1.name) }, uniquingKeysWith: { first, _ in first })
         var groupNames: Set<String> = ["default"]
-        let alternateGroups = settings.profiles.filter(\.bundleID.isEmpty).map {
+        let alternateGroups = supportedProfiles.filter(\.bundleID.isEmpty).map {
             ($0, uniqueName($0.name, names: &groupNames))
         }
 
         let profiles = ShuttleModel.allCases.flatMap { model -> [Profile] in
-            let deviceModel = model == .express ? "shuttlexpress" : "shuttleproV2"
+            guard let deviceModel = deviceModels[model] else { return [] }
             let profileName = "Profile##shuttle#\(deviceModel)#default"
             var profileTargets = profilesByID
             for (profile, group) in alternateGroups {
@@ -659,13 +668,14 @@ enum LegacyV5 {
         return identifier
     }
 
+    private static let deviceModels: [ShuttleModel: String] = [
+        .express: "shuttlexpress",
+        .proV2: "shuttleproV2",
+    ]
+
     private static func shuttleModel(for profile: Profile) -> ShuttleModel? {
         guard profile.deviceType?.lowercased() == "shuttle" || profile.deviceType == nil else { return nil }
-        switch profile.deviceModel.lowercased() {
-        case "shuttlexpress": return .express
-        case "shuttleprov2": return .proV2
-        default: return nil
-        }
+        return deviceModels.first { $0.value.caseInsensitiveCompare(profile.deviceModel) == .orderedSame }?.key
     }
 
     private static func configuredRows(_ rows: [Action]) -> Int {

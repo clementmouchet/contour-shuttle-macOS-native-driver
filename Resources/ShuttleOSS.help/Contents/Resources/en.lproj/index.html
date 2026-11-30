@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="AppleTitle" content="Shuttle OSS Help">
-  <meta name="description" content="Install, configure, and use Shuttle OSS with ShuttleXpress and ShuttlePRO v2.">
+  <meta name="description" content="Install, configure, and use Shuttle OSS with ShuttleXpress, ShuttlePRO v2, and ShuttlePRO v1.">
   <title>Shuttle OSS User Guide</title>
   <style>
     :root {
@@ -67,9 +67,10 @@
     <h2 id="requirements">Requirements</h2>
     <ul>
     <li>An Apple silicon or Intel Mac running macOS 15 Sequoia or later.</li>
-    <li>A USB-connected <strong>Contour</strong> <strong>ShuttleXpress</strong>, <strong>ShuttlePRO v2</strong>, or both. The app keeps separate mappings for each model.</li>
+    <li>A USB-connected <strong>ShuttleXpress</strong>, <strong>ShuttlePRO v2</strong>, or <strong>ShuttlePRO v1</strong> from Contour Design. The app keeps separate mappings for each model.</li>
     <li>Accessibility access for <strong>Shuttle OSS Driver</strong> to send keystrokes, text, mouse events, and system controls. You can configure mappings and view device activity before granting access.</li>
     </ul>
+    <p><strong>ShuttleXpress</strong> and <strong>ShuttlePRO v2</strong> were tested on Intel and Apple silicon Macs. <strong>ShuttlePRO v1</strong> support is included. Testing with a physical v1 device is pending.</p>
     <h2 id="install-and-update">Install and update</h2>
     <p>If you use the official Contour driver, export the profiles you want to keep before switching. See <strong>Import from the official driver</strong> for the file formats. Quit the official software, use its uninstaller if supplied, and follow its restart instructions.</p>
     <ol type="1">
@@ -92,7 +93,7 @@
     <p><strong>Shuttle OSS Driver</strong> runs in the background in your signed-in session. Choose <strong>Shuttle OSS → Settings…</strong> or press <strong>⌘,</strong> to open Driver Settings and enable <strong>Launch at login</strong>. If approval is pending, click <strong>Review Login Items…</strong> and look for Shuttle OSS under <strong>System Settings → General → Login Items &amp; Extensions</strong>. <a href="https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac">Apple’s Login Items &amp; Extensions guide</a></p>
     <p>Closing the Settings window or quitting Settings leaves the driver running. Reopen Settings from the menu bar, Finder, or with <strong>Control–Option–Command–S</strong>. In <strong>Driver Settings…</strong>, you can hide the menu bar icon or change the shortcut. To stop the driver, use <strong>Stop Driver</strong> there or quit from the menu bar.</p>
     <h3 id="dock-and-finder-icons">Dock and Finder icons</h3>
-    <p>Use <strong>Appearance → Dock icon</strong> to choose <strong>ShuttlePRO v2</strong>, <strong>ShuttleXpress</strong>, or <strong>Match Connected Devices</strong> for the Settings app. <strong>Match Connected Devices</strong> prefers ShuttlePRO v2 when both models are connected. Finder displays the packaged Pro v2 icon.</p>
+    <p>Use <strong>Appearance → Dock icon</strong> to choose an icon for the Settings app or select <strong>Match Connected Devices</strong>. Automatic selection prefers ShuttlePRO v2, then ShuttlePRO v1, then the standard ShuttleXpress icon. Choose <strong>ShuttleXpress (Alternate)</strong> for a close-up of the Xpress wheel. The menu bar uses the same symbol for ShuttlePRO v1 and ShuttleXpress. Finder displays the packaged Pro v2 icon.</p>
     <h2 id="use-the-app">Use the app</h2>
     <p>Choose <strong>Help → Shuttle OSS Help</strong> from the macOS menu bar to open this guide offline.</p>
     <p>The screenshots use sample devices and application profiles.</p>
@@ -122,7 +123,7 @@
     <figcaption aria-hidden="true">The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls.</figcaption>
     </figure>
     <h3 id="create-and-switch-profiles">Create and switch profiles</h3>
-    <p>Click <strong>+</strong> next to <strong>Profiles</strong>. Select a running app or use <strong>Choose Application…</strong>. The new profile starts with a copy of <strong>All Applications</strong> for both device models. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.</p>
+    <p>Click <strong>+</strong> next to <strong>Profiles</strong>. Select a running app or use <strong>Choose Application…</strong>. The new profile starts with a copy of <strong>All Applications</strong> for each model. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.</p>
     <p>Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose <strong>Rebind to Application</strong>. Select a profile and press <strong>Command–Delete</strong> to remove it. Use <strong>Profile Filters → Hide Profiles for Missing Apps</strong> to hide profiles whose apps macOS cannot find. Manual profiles stay visible.</p>
     <p>To create an alternate set of mappings for the same app, right-click its profile and choose <strong>Duplicate Profile</strong>. Bind a control to <strong>Switch Profile</strong>, then choose the next or previous profile for the current app, a named profile, or <strong>Automatic Selection</strong>. A switch applies to the device that triggered it.</p>
     <h3 id="use-macros">Use macros</h3>
@@ -163,6 +164,7 @@
     </tr>
     </tbody>
     </table>
+    <p>ShuttlePRO v1 profiles can be imported and exported in the native backup and Contour Shuttle v4 formats. Exporting to v5 skips v1 mappings. Importing v1-specific mappings from official v5 files remains unverified.</p>
     <h3 id="export-or-back-up-configurations">Export or back up configurations</h3>
     <ol type="1">
     <li>In Shuttle OSS Settings, open <strong>Settings Files</strong> in the sidebar.</li>

@@ -142,6 +142,7 @@ h2, h3 { scroll-margin-top: 2rem; }
   list-style: none;
 }
 .compatibility li::before { content: "✓"; margin-right: 0.35rem; color: var(--accent); }
+.compatibility li.pending::before { content: "–"; color: inherit; }
 .hero-image { min-width: 0; }
 .hero-image, .feature .screenshot, .guide-content .screenshot {
   background: radial-gradient(ellipse at center, var(--preview-glow), transparent 73%);

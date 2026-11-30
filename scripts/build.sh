@@ -101,7 +101,9 @@ case "${1:-app}" in
             /usr/bin/hiutil "${index_options[@]}" -f "$help_pages/ShuttleOSS.cshelpindex" "$help_pages"
         done
         cp "$root/Resources/AppIcon.icns" "$root/Resources/AppIconExpress.icns" \
-            "$root/Resources/ShuttleXpress.svg" "$root/Resources/ShuttleProV2.svg" \
+            "$root/Resources/AppIconProV1.icns" "$root/Resources/AppIconExpressAlternate.icns" \
+            "$root/Resources/ShuttleXpress.svg" \
+            "$root/Resources/ShuttleProV1.svg" "$root/Resources/ShuttleProV2.svg" \
             "$root/LICENSE" \
             "$bundle/Contents/Resources/"
         cp "$root/Resources/AppIcon.icns" \

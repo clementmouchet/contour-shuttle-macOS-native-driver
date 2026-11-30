@@ -1,8 +1,7 @@
 enum ShuttleModel: String, CaseIterable, Identifiable, Codable {
     case express
     case proV2
-
-    static let vendorID = 0x0b33
+    case proV1
 
     var id: Self { self }
 
@@ -10,20 +9,30 @@ enum ShuttleModel: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .express: "ShuttleXpress"
         case .proV2: "ShuttlePRO v2"
+        case .proV1: "ShuttlePRO v1"
         }
     }
 
-    var productID: Int {
+    var usbIDs: [(vendorID: Int, productID: Int)] {
         switch self {
-        case .express: 0x0020
-        case .proV2: 0x0030
+        case .express: [(0x0b33, 0x0020)]
+        case .proV2: [(0x0b33, 0x0030)]
+        case .proV1: [(0x0b33, 0x0010), (0x0b33, 0x0011), (0x05f3, 0x0240)]
         }
+    }
+
+    init?(vendorID: Int, productID: Int) {
+        guard let model = Self.allCases.first(where: { model in
+            model.usbIDs.contains { $0.vendorID == vendorID && $0.productID == productID }
+        }) else { return nil }
+        self = model
     }
 
     var buttonCount: Int {
         switch self {
         case .express: 5
         case .proV2: 15
+        case .proV1: 13
         }
     }
 
@@ -57,7 +66,7 @@ struct ShuttleReportDecoder {
     mutating func decode(_ report: UnsafeBufferPointer<UInt8>) -> [ShuttleInput] {
         guard report.count == Self.reportLength else { return [] }
 
-        // Both devices use an unnumbered report. Byte 2 is padding.
+        // Shuttle reports are unnumbered. Byte 2 is padding.
         let shuttle = Int(Int8(bitPattern: report[0]))
         guard (-7...7).contains(shuttle) else { return [] }
         let jog = report[1]

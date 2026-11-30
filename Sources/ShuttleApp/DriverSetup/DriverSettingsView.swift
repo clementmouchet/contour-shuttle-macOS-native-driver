@@ -25,7 +25,7 @@ struct DriverSettingsView: View {
                             .disabled(desktop.isInstalling)
                         }
                     }
-                    Text("An unofficial USB driver for ShuttleXpress and ShuttlePRO v2. This project and its author are unaffiliated with Contour Design, the manufacturer.")
+                    Text("An unofficial USB driver for Contour Shuttle devices. This project and its author are unaffiliated with Contour Design, the manufacturer.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     if let license = Bundle.main.url(forResource: "LICENSE", withExtension: nil) {
@@ -48,8 +48,7 @@ struct DriverSettingsView: View {
                 }
                 Section("Appearance") {
                     HStack(spacing: 10) {
-                        let model = desktop.appIconChoice.model(for: driver.devices)
-                        if let icon = AppIconChoice.image(for: model) {
+                        if let icon = desktop.appIconChoice.resolved(for: driver.devices).image {
                             Image(nsImage: icon)
                                 .resizable()
                                 .scaledToFit()
@@ -58,7 +57,20 @@ struct DriverSettingsView: View {
                         }
                         Picker("Dock icon", selection: Binding(get: { desktop.appIconChoice }, set: desktop.setAppIconChoice)) {
                             ForEach(AppIconChoice.allCases, id: \.self) { choice in
-                                Text(choice.title).tag(choice)
+                                if choice != .automatic, let icon = choice.image {
+                                    Label {
+                                        Text(choice.title)
+                                    } icon: {
+                                        Image(nsImage: icon)
+                                            .renderingMode(.original)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: 18, height: 18)
+                                    }
+                                    .tag(choice)
+                                } else {
+                                    Text(choice.title).tag(choice)
+                                }
                             }
                         }
                         .pickerStyle(.menu)
