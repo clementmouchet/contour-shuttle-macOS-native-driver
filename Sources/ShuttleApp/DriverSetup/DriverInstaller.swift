@@ -102,11 +102,11 @@ struct DriverInstaller {
         var errorDescription: String? {
             switch self {
             case .occupied(let url):
-                "An existing item at \(url.path) cannot be used as this driver. Choose a different location for that item before installing."
+                String(localized: "An existing item at \(url.path) cannot be used as this driver. Choose a different location for that item before installing.")
             case .invalidSignature(let url):
-                "The app at \(url.path) has an invalid code signature."
+                String(localized: "The app at \(url.path) has an invalid code signature.")
             case .missingIdentity:
-                "The app’s code identity could not be verified."
+                String(localized: "The app’s code identity could not be verified.")
             }
         }
     }

@@ -59,27 +59,27 @@ final class AppPreferences: ObservableObject {
     }
 
     func setMenuBarIconVisible(_ visible: Bool) {
-        change(visible, at: \.showsMenuBarIcon, named: "Change Menu Bar Visibility")
+        change(visible, at: \.showsMenuBarIcon, named: String(localized: "Change Menu Bar Visibility"))
     }
 
     func setAppIconChoice(_ choice: AppIconChoice) {
-        change(choice, at: \.appIconChoice, named: "Change Dock Icon")
+        change(choice, at: \.appIconChoice, named: String(localized: "Change Dock Icon"))
     }
 
     func setHidesDisconnectedDevices(_ hidden: Bool) {
-        change(hidden, at: \.hidesDisconnectedDevices, named: "Change Device Filter")
+        change(hidden, at: \.hidesDisconnectedDevices, named: String(localized: "Change Device Filter"))
     }
 
     func setHidesProfilesForMissingApps(_ hidden: Bool) {
-        change(hidden, at: \.hidesProfilesForMissingApps, named: "Change Profile Filter")
+        change(hidden, at: \.hidesProfilesForMissingApps, named: String(localized: "Change Profile Filter"))
     }
 
     func setSidebarWidth(_ width: Double) {
-        change(width, at: \.sidebarWidth, named: "Resize Sidebar")
+        change(width, at: \.sidebarWidth, named: String(localized: "Resize Sidebar"))
     }
 
     func setShowsMappingsAsList(_ asList: Bool) {
-        change(asList, at: \.showsMappingsAsList, named: "Change Mapping View")
+        change(asList, at: \.showsMappingsAsList, named: String(localized: "Change Mapping View"))
     }
 
     private func change<Value: Equatable>(
@@ -95,7 +95,7 @@ final class AppPreferences: ObservableObject {
         let previous = settingsShortcut
         guard previous != shortcut else { return }
         try applySettingsShortcut(shortcut)
-        history?.record("Change Settings Shortcut", from: previous, to: shortcut) { [weak self] in
+        history?.record(String(localized: "Change Settings Shortcut"), from: previous, to: shortcut) { [weak self] in
             try self?.applySettingsShortcut($0)
         }
     }
@@ -122,17 +122,15 @@ final class AppPreferences: ObservableObject {
         let existing = installer.destinationExists
         let alert = NSAlert()
         if existing {
-            alert.messageText = "An installed copy was found"
-            alert.informativeText = "Shuttle OSS found an app at \(installer.destination.path). Open it if it has the same code identity as this build."
-            alert.addButton(withTitle: "Open Installed Copy")
+            alert.messageText = String(localized: "An installed copy was found")
+            alert.informativeText = String(localized: "Shuttle OSS found an app at \(installer.destination.path). Open it if it has the same code identity as this build.")
+            alert.addButton(withTitle: String(localized: "Open Installed Copy"))
         } else {
-            alert.messageText = "Install Shuttle OSS"
-            alert.informativeText = """
-                Install the signed app and its USB driver in your Applications folder. The installed copy will open Settings when it starts.
-                """
-            alert.addButton(withTitle: "Install")
+            alert.messageText = String(localized: "Install Shuttle OSS")
+            alert.informativeText = String(localized: "Install the signed app and its USB driver in your Applications folder. The installed copy will open Settings when it starts.")
+            alert.addButton(withTitle: String(localized: "Install"))
         }
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Cancel"))
         present(alert) { [weak self] response in
             guard response == .alertFirstButtonReturn else { return }
             DispatchQueue.main.async { self?.installOrOpen(existing: existing) }
@@ -167,7 +165,7 @@ final class AppPreferences: ObservableObject {
 
     private func presentInstallationError(_ error: Error) {
         let alert = NSAlert(error: error)
-        alert.messageText = "Couldn’t install or open the driver"
+        alert.messageText = String(localized: "Couldn’t install or open the driver")
         alert.informativeText = error.localizedDescription
         present(alert) { _ in }
     }

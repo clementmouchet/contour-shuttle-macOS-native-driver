@@ -127,7 +127,7 @@ final class Driver: ObservableObject {
         }
         hid.onOpenError = { [weak self] device, result in
             let code = String(format: "0x%08X", UInt32(bitPattern: result))
-            let message = "Couldn’t open \(device.model.name) (\(code))."
+            let message = String(localized: "Couldn’t open \(device.model.name) (\(code)).")
             self?.deviceErrors[device.id] = DeviceOpenError(model: device.model, message: message)
         }
         hid.onInput = { [weak self] device, input in self?.receive(input, from: device) }
@@ -144,7 +144,8 @@ final class Driver: ObservableObject {
         activity.removeAll()
         deviceErrors.removeAll()
         let result = hid.start()
-        hidError = result == 0 ? nil : String(format: "Couldn’t open USB HID devices (0x%08X).", UInt32(bitPattern: result))
+        let code = String(format: "0x%08X", UInt32(bitPattern: result))
+        hidError = result == 0 ? nil : String(localized: "Couldn’t open USB HID devices (\(code)).")
     }
 
     func stop() {
@@ -288,7 +289,7 @@ final class Driver: ObservableObject {
            profile.devices[device.model.rawValue] != nil {
             return profile.name
         }
-        return MappingSettings.fallbackProfileName
+        return MappingSettings.defaultProfileDisplayName
     }
 
     private func activeProfileID(for device: ShuttleDevice, target: NSRunningApplication) -> String? {

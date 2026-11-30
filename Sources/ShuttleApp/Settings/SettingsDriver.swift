@@ -7,8 +7,8 @@ enum ActionTextField: Hashable {
 
     var undoName: String {
         switch self {
-        case .typedText: "Edit Typed Text"
-        case .description: "Edit Description"
+        case .typedText: String(localized: "Edit Typed Text")
+        case .description: String(localized: "Edit Description")
         }
     }
 }
@@ -94,7 +94,7 @@ final class SettingsDriver: ObservableObject {
                 if let application {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
                         guard let self, driverRequested, snapshot == nil, application.isTerminated else { return }
-                        launchError = "Shuttle OSS Driver stopped before it could connect."
+                        launchError = String(localized: "Shuttle OSS Driver stopped before it could connect.")
                     }
                 }
                 completion(error)
@@ -124,7 +124,7 @@ final class SettingsDriver: ObservableObject {
         let previous = loginStatus == .enabled || loginStatus == .requiresApproval
         guard previous != enabled else { return }
         try applyLaunchAtLogin(enabled)
-        history.record("Change Launch at Login", from: previous, to: enabled) { [weak self] in
+        history.record(String(localized: "Change Launch at Login"), from: previous, to: enabled) { [weak self] in
             try self?.applyLaunchAtLogin($0)
         }
     }
@@ -207,7 +207,7 @@ final class SettingsDriver: ObservableObject {
         updated.profiles.append(AppProfile(
             id: id, name: name, devices: devices, targetBundleID: idInUse ? bundleID : nil
         ))
-        replaceMappings(with: updated, undoName: "Add Profile")
+        replaceMappings(with: updated, undoName: String(localized: "Add Profile"))
         return id
     }
 
@@ -219,14 +219,14 @@ final class SettingsDriver: ObservableObject {
         // Switch Profile actions use the profile ID, independent of the app it targets.
         var updated = settings
         updated.profiles[index].targetBundleID = id.caseInsensitiveCompare(bundleID) == .orderedSame ? nil : bundleID
-        replaceMappings(with: updated, undoName: "Rebind Profile")
+        replaceMappings(with: updated, undoName: String(localized: "Rebind Profile"))
         return true
     }
 
     func removeProfile(_ id: String) {
         var updated = settings
         updated.profiles.removeAll { $0.id == id }
-        replaceMappings(with: updated, undoName: "Delete Profile")
+        replaceMappings(with: updated, undoName: String(localized: "Delete Profile"))
     }
 
     func setAction(
@@ -237,7 +237,7 @@ final class SettingsDriver: ObservableObject {
         var updated = settings
         updated.set(action, for: control, model: model, profileID: profileID)
         let key = textField.map { MappingTextEdit(model: model, profileID: profileID, control: control, field: $0) }
-        replaceMappings(with: updated, undoName: textField?.undoName ?? "Change Mapping", coalescingKey: key)
+        replaceMappings(with: updated, undoName: textField?.undoName ?? String(localized: "Change Mapping"), coalescingKey: key)
     }
 
     func replaceMappings(

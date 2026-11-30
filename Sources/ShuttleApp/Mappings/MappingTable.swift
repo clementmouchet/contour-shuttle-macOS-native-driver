@@ -21,14 +21,14 @@ struct MappingTable: View {
             }
             .width(min: 100, ideal: 135)
             TableColumn("Assignment") { row in
-                Text(row.action.isAssigned ? row.action.summary : "Unassigned")
+                Text(verbatim: row.action.isAssigned ? row.action.summary : String(localized: "Unassigned"))
                     .foregroundStyle(row.action.isAssigned ? .primary : .secondary)
                     .lineLimit(1)
             }
             .width(min: 90, ideal: 135)
             TableColumn("Description") { row in
                 if let note = row.action.note {
-                    Text(note).lineLimit(1).help(note)
+                    Text(verbatim: note).lineLimit(1).help(note)
                 }
             }
             .width(min: 75, ideal: 155)
@@ -71,10 +71,11 @@ struct MappingTable: View {
         var name: String {
             switch id {
             case .button: id.title
-            case .jog(let direction): direction < 0 ? "Counterclockwise" : "Clockwise"
+            case .jog(let direction): direction < 0 ? String(localized: "Counterclockwise") : String(localized: "Clockwise")
             case .shuttle(let position): ShuttleControl.positionLabel(position)
             case .shuttleTransition(let from, let to):
-                "\(ShuttleControl.detentLabel(from)) → \(ShuttleControl.detentLabel(to))"
+                String(localized: "\(ShuttleControl.detentLabel(from)) → \(ShuttleControl.detentLabel(to))",
+                       comment: "Shuttle transition from the first position to the second.")
             }
         }
     }

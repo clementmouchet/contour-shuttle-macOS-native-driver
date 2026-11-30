@@ -50,7 +50,7 @@ struct SettingsView: View {
 
     private var selectedProfile: AppProfile? { driver.settings.profile(withID: profileID) }
 
-    private var profileName: String { selectedProfile?.name ?? MappingSettings.fallbackProfileName }
+    private var profileName: String { selectedProfile?.name ?? MappingSettings.defaultProfileDisplayName }
 
     private var deviceBindings: DeviceBindings {
         driver.settings.bindings(for: model, profileID: profileID)
@@ -93,7 +93,7 @@ struct SettingsView: View {
             switch result {
             case .success(let urls):
                 guard let url = urls.first, let bundle = Bundle(url: url), let id = bundle.bundleIdentifier else {
-                    alert = "This application has no bundle identifier."
+                    alert = String(localized: "This application has no bundle identifier.")
                     return
                 }
                 let name = bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
@@ -109,7 +109,7 @@ struct SettingsView: View {
         )) {
             Button("OK", role: .cancel) { alert = nil }
         } message: {
-            Text(alert ?? "")
+            Text(verbatim: alert ?? "")
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
             recorder.stop()
@@ -133,7 +133,7 @@ struct SettingsView: View {
             MacroEditor(macros: driver.settings.macros ?? [], profiles: driver.settings.profiles) { macros in
                 var settings = driver.settings
                 settings.macros = macros.isEmpty ? nil : macros
-                driver.replaceMappings(with: settings, undoName: "Edit Macros")
+                driver.replaceMappings(with: settings, undoName: String(localized: "Edit Macros"))
             }
         }
         .sheet(isPresented: $desktop.showsDriverSettings) {
@@ -248,7 +248,7 @@ struct SettingsView: View {
                     }
                     .padding(.top, 18)
 
-                    SidebarRow(title: MappingSettings.fallbackProfileName, icon: .symbol("square.grid.2x2"), selected: profileID == nil) {
+                    SidebarRow(title: MappingSettings.defaultProfileDisplayName, icon: .symbol("square.grid.2x2"), selected: profileID == nil) {
                         selectProfile(nil)
                     }
                     .contextMenu {
@@ -290,11 +290,11 @@ struct SettingsView: View {
         .background(.regularMaterial)
     }
 
-    private func sectionLabel(_ label: String) -> some View {
+    private func sectionLabel(_ label: LocalizedStringKey) -> some View {
         Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.leading, 8)
     }
 
-    private func filterMenu(_ title: String, toggleTitle: String, isEnabled: Binding<Bool>) -> some View {
+    private func filterMenu(_ title: LocalizedStringKey, toggleTitle: LocalizedStringKey, isEnabled: Binding<Bool>) -> some View {
         Menu {
             Toggle(toggleTitle, isOn: isEnabled)
         } label: {
@@ -341,7 +341,7 @@ struct SettingsView: View {
         recorder.stop()
         guard let window = NSApp.keyWindow else { return }
         let panel = NSOpenPanel()
-        panel.title = "Import \(expectedFormat?.name ?? "Settings")"
+        panel.title = expectedFormat.map { String(localized: "Import \($0.name)") } ?? String(localized: "Import Settings")
         panel.allowedContentTypes = expectedFormat.map { [$0.contentType] } ?? SettingsFormat.allCases.map(\.contentType)
         panel.canChooseDirectories = false
         panel.beginSheetModal(for: window) { response in
@@ -362,14 +362,15 @@ struct SettingsView: View {
     }
 
     private func applyImport(_ merge: SettingsMerge, _ imported: LegacyImport) {
-        driver.replaceMappings(with: merge.settings, undoName: "Import Settings")
+        driver.replaceMappings(with: merge.settings, undoName: String(localized: "Import Settings"))
         if imported.settings.profiles.count == 1, let added = imported.settings.profiles.first,
            let profile = merge.settings.profile(withID: added.id), isVisible(profile) {
             selectProfile(profile.id)
         }
-        let summary = "Imported \(merge.profileCount) profiles, \(merge.defaultCount) default device mappings, and \(merge.macroCount) macros."
-        let omissions = imported.omitted > 0 ? "\n\nThe file contained \(imported.omitted) skipped or simplified vendor entries." : ""
-        importSummary = summary + omissions
+        let summary = String(localized: "Imported \(merge.profileCount) profiles, \(merge.defaultCount) default device mappings, and \(merge.macroCount) macros.")
+        importSummary = imported.omitted > 0
+            ? [summary, String(localized: "The file contained \(imported.omitted) skipped or simplified vendor entries.")].joined(separator: "\n\n")
+            : summary
     }
 
     private func showImportSummary() {
@@ -397,8 +398,8 @@ struct SettingsView: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [format.contentType]
         panel.canCreateDirectories = true
-        let filename = profileOnly ? profileName.replacingOccurrences(of: "/", with: "-") : "Shuttle OSS Settings"
-        panel.nameFieldStringValue = "\(filename).\(format.rawValue)"
+        let filename = profileOnly ? profileName : String(localized: "Shuttle OSS Settings")
+        panel.nameFieldStringValue = "\(filename.replacingOccurrences(of: "/", with: "-")).\(format.rawValue)"
         panel.beginSheetModal(for: window) { response in
             guard response == .OK, let url = panel.url else { return }
             DispatchQueue.main.async {
@@ -408,7 +409,7 @@ struct SettingsView: View {
                     defer { if access { url.stopAccessingSecurityScopedResource() } }
                     try exported.data.write(to: url, options: .atomic)
                     if exported.omitted > 0 {
-                        alert = "Settings exported. The selected format could not represent \(exported.omitted) mappings or options."
+                        alert = String(localized: "Settings exported. The selected format could not represent \(exported.omitted) mappings or options.")
                     }
                 } catch {
                     alert = error.localizedDescription
@@ -422,7 +423,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.name).font(.title2.weight(.semibold))
                 Label {
-                    Text(profileName)
+                    Text(verbatim: profileName)
                 } icon: {
                     ApplicationIcon(image: applicationIcons.icon(for: selectedProfile?.bundleID),
                                     fallback: selectedProfile == nil ? "square.grid.2x2" : "app")
@@ -444,7 +445,7 @@ struct SettingsView: View {
             VStack(alignment: .trailing, spacing: 4) {
                 HStack {
                     Label(
-                        modelDevices.count > 1 ? "\(modelDevices.count) connected" : (modelDevices.isEmpty ? "Disconnected" : "Connected"),
+                        connectionStatus,
                         systemImage: modelDevices.isEmpty ? "circle.dashed" : "circle.fill"
                     )
                     .font(.caption.weight(.medium))
@@ -462,7 +463,7 @@ struct SettingsView: View {
                     .nativeSettingsButton()
                 }
                 if let active = driver.detectedApp, !active.isTerminated {
-                    let name = active.localizedName ?? active.bundleIdentifier ?? "Application"
+                    let name = active.localizedName ?? active.bundleIdentifier ?? String(localized: "Application")
                     Label {
                         Text("Active App: \(name)")
                     } icon: {
@@ -480,6 +481,14 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 15)
+    }
+
+    private var connectionStatus: String {
+        switch modelDevices.count {
+        case 0: String(localized: "Disconnected")
+        case 1: String(localized: "Connected")
+        default: String(localized: "\(modelDevices.count) connected", comment: "Number of connected devices of the selected model.")
+        }
     }
 
     private func hidNotice(_ message: String) -> some View {
@@ -518,12 +527,13 @@ struct SettingsView: View {
             Divider()
             VStack(alignment: .leading, spacing: 9) {
                 HStack(spacing: 6) {
-                    Text("Jog").font(.callout.weight(.semibold)).frame(width: 49, alignment: .leading)
+                    Text("Jog").font(.callout.weight(.semibold)).frame(minWidth: 49, alignment: .leading)
                     controlChip(.jog(-1), icon: "arrow.counterclockwise", label: "Counterclockwise", live: activity.jogDirection < 0)
                     controlChip(.jog(1), icon: "arrow.clockwise", label: "Clockwise", live: activity.jogDirection > 0)
                 }
                 shuttleTrack(activity: activity)
             }
+            .environment(\.layoutDirection, .leftToRight)
             .frame(maxWidth: .infinity)
         }
         .padding(14)
@@ -574,7 +584,7 @@ struct SettingsView: View {
                     ForEach(-7...7, id: \.self) { detent in
                         let live = activity.shuttlePosition == detent && (detent != 0 || activity.shuttleMovement != nil)
                         trackButton(.shuttle(detent), size: positionSize, live: live) {
-                            Text("\(abs(detent))")
+                            Text(abs(detent), format: .number)
                                 .font(.system(.caption, design: .rounded, weight: .semibold))
                                 .monospacedDigit()
                         }
@@ -605,7 +615,7 @@ struct SettingsView: View {
         let isPosition = if case .shuttle = item { true } else { false }
         let description = switch item {
         case .shuttleTransition(let from, let to):
-            "Shuttle transition from \(ShuttleControl.positionLabel(from)) to \(ShuttleControl.positionLabel(to))"
+            String(localized: "Shuttle transition from \(ShuttleControl.positionLabel(from)) to \(ShuttleControl.positionLabel(to))")
         default:
             item.title
         }
@@ -638,10 +648,10 @@ struct SettingsView: View {
     }
 
     private func detentPicker(
-        _ title: String, position: Int, excluding other: Int, onSelect: @escaping (Int) -> Void
+        _ title: LocalizedStringKey, position: Int, excluding other: Int, onSelect: @escaping (Int) -> Void
     ) -> some View {
         HStack(spacing: 7) {
-            Text(title).frame(width: 35, alignment: .leading)
+            Text(title).frame(minWidth: 35, alignment: .leading)
             Picker(title, selection: Binding(get: { position }, set: onSelect)) {
                 ForEach((-7...7).filter { $0 != other }, id: \.self) { detent in
                     Text(ShuttleControl.positionLabel(detent)).tag(detent)
@@ -671,7 +681,7 @@ struct SettingsView: View {
         }
     }
 
-    private func controlChip(_ item: ShuttleControl, icon: String, label: String, live: Bool) -> some View {
+    private func controlChip(_ item: ShuttleControl, icon: String, label: LocalizedStringKey, live: Bool) -> some View {
         Button { selectControl(item) } label: {
             HStack(spacing: 4) {
                 Image(systemName: icon)
@@ -833,9 +843,10 @@ struct SettingsView: View {
         })
         let base = profile?.name ?? MappingSettings.fallbackProfileName
         settings.profiles.append(AppProfile(
-            id: id, name: "\(base) Copy", devices: devices, targetBundleID: profile?.bundleID ?? ""
+            id: id, name: String(localized: "\(base) Copy", comment: "Default name for a duplicate profile."),
+            devices: devices, targetBundleID: profile?.bundleID ?? ""
         ))
-        driver.replaceMappings(with: settings, undoName: "Duplicate Profile")
+        driver.replaceMappings(with: settings, undoName: String(localized: "Duplicate Profile"))
         selectProfile(id)
     }
 
@@ -843,9 +854,9 @@ struct SettingsView: View {
         recorder.stop()
         guard let window = NSApp.keyWindow else { return }
         let dialog = NSAlert()
-        dialog.messageText = "Rename Profile"
-        dialog.addButton(withTitle: "Rename")
-        dialog.addButton(withTitle: "Cancel")
+        dialog.messageText = String(localized: "Rename Profile")
+        dialog.addButton(withTitle: String(localized: "Rename"))
+        dialog.addButton(withTitle: String(localized: "Cancel"))
         let field = NSTextField(string: profile.name)
         field.frame.size = NSSize(width: 260, height: 24)
         dialog.accessoryView = field
@@ -856,7 +867,7 @@ struct SettingsView: View {
             var settings = driver.settings
             guard let index = settings.profiles.firstIndex(where: { $0.id == profile.id }) else { return }
             settings.profiles[index].name = name
-            driver.replaceMappings(with: settings, undoName: "Rename Profile")
+            driver.replaceMappings(with: settings, undoName: String(localized: "Rename Profile"))
         }
     }
 
@@ -922,11 +933,11 @@ private struct SidebarRow: View {
                     .frame(width: 22, height: 22)
                     .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .accessibilityHidden(true)
-                Text(title).lineLimit(1)
+                Text(verbatim: title).lineLimit(1)
                 Spacer(minLength: 2)
                 if let connected {
                     Circle().fill(connected ? Color.green : Color.secondary.opacity(0.3)).frame(width: 6, height: 6)
-                        .accessibilityLabel(connected ? "Connected" : "Disconnected")
+                        .accessibilityLabel(connected ? String(localized: "Connected") : String(localized: "Disconnected"))
                 }
             }
             .padding(.horizontal, 8)

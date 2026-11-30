@@ -24,20 +24,26 @@ struct DeviceIllustration: View {
                 .accessibilityHidden(true)
 
                 ForEach(artwork.buttons) { button in
-                    hotspot(button.path, scale: scale, title: "Button \(button.id)", control: .button(button.id))
+                    let control = ShuttleControl.button(button.id)
+                    hotspot(button.path, scale: scale, title: control.title, control: control)
                 }
                 ForEach([-1, 1], id: \.self) { direction in
-                    let turn = direction < 0 ? "counterclockwise" : "clockwise"
+                    let jogTitle = direction < 0 ? String(localized: "Jog counterclockwise") : String(localized: "Jog clockwise")
+                    let shuttleTitle = direction < 0
+                        ? String(localized: "Shuttle counterclockwise")
+                        : String(localized: "Shuttle clockwise")
                     hotspot(
                         artwork.wheel.half(direction: direction, ring: false),
-                        scale: scale, title: "Jog \(turn)", control: .jog(direction)
+                        scale: scale, title: jogTitle, control: .jog(direction)
                     )
                     hotspot(
                         artwork.wheel.half(direction: direction, ring: true),
-                        scale: scale, title: "Shuttle \(turn)", control: shuttleControl(for: direction)
+                        scale: scale, title: shuttleTitle, control: shuttleControl(for: direction)
                     )
                 }
             }
+            // Keep the drawing and its hotspots aligned with the physical device.
+            .environment(\.layoutDirection, .leftToRight)
             .frame(width: artwork.size.width * scale, height: min(artwork.size.height * scale, geometry.size.height))
             .clipped()
             .frame(maxWidth: .infinity, maxHeight: .infinity)

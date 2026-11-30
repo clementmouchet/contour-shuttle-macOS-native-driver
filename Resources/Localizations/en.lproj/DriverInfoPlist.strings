@@ -1,0 +1,2 @@
+/* The macOS Automation prompt for mapped power actions. */
+"NSAppleEventsUsageDescription" = "Shuttle OSS Driver asks macOS to show the confirmation dialog for a mapped Restart or Shut Down action.";

@@ -19,10 +19,28 @@ enum ShuttleControl: Hashable, Codable {
 
     var title: String {
         switch self {
+        case .button(let number):
+            String(localized: "Button \(number)")
+        case .jog(let direction):
+            direction < 0 ? String(localized: "Jog Counterclockwise") : String(localized: "Jog Clockwise")
+        case .shuttle(let position):
+            String(localized: "Shuttle \(Self.positionLabel(position))")
+        case .shuttleTransition(let from, let to):
+            String(localized: "Shuttle \(Self.detentLabel(from)) → \(Self.detentLabel(to))")
+        }
+    }
+
+    // English names generated from legacy v4 settings become stored macro names.
+    var legacyTitle: String {
+        switch self {
         case .button(let number): "Button \(number)"
         case .jog(let direction): direction < 0 ? "Jog Counterclockwise" : "Jog Clockwise"
-        case .shuttle(let position): "Shuttle \(Self.positionLabel(position))"
-        case .shuttleTransition(let from, let to): "Shuttle \(Self.detentLabel(from)) → \(Self.detentLabel(to))"
+        case .shuttle(let position):
+            if position < 0 { "Shuttle Left \(-position)" }
+            else if position > 0 { "Shuttle Right \(position)" }
+            else { "Shuttle Center" }
+        case .shuttleTransition(let from, let to):
+            "Shuttle \(Self.legacyDetentLabel(from)) → \(Self.legacyDetentLabel(to))"
         }
     }
 
@@ -44,13 +62,20 @@ enum ShuttleControl: Hashable, Codable {
     }
 
     static func detentLabel(_ position: Int) -> String {
+        if position == 0 { return String(localized: "Center") }
+        return position < 0
+            ? String(localized: "L\(-position)", comment: "Abbreviated left shuttle-ring position.")
+            : String(localized: "R\(position)", comment: "Abbreviated right shuttle-ring position.")
+    }
+
+    private static func legacyDetentLabel(_ position: Int) -> String {
         if position == 0 { return "Center" }
         return position < 0 ? "L\(-position)" : "R\(position)"
     }
 
     static func positionLabel(_ position: Int) -> String {
-        if position == 0 { return "Center" }
-        return position < 0 ? "Left \(-position)" : "Right \(position)"
+        if position == 0 { return String(localized: "Center") }
+        return position < 0 ? String(localized: "Left \(-position)") : String(localized: "Right \(position)")
     }
 
     fileprivate init?(transitionKey key: String) {
@@ -118,12 +143,29 @@ struct Shortcut: Codable, Equatable {
         return "Key \(keyCode)"
     }
 
+    var displayKeyLabel: String {
+        if keyLabel == "Key \(keyCode)" { return String(localized: "Key \(keyCode)") }
+        guard Self.specialKeys[Int(keyCode)] == keyLabel else { return keyLabel }
+        return switch Int(keyCode) {
+        case kVK_Escape: String(localized: "Esc", comment: "Abbreviated Escape key label.")
+        case kVK_Return: String(localized: "Return", comment: "Return key label.")
+        case kVK_Tab: String(localized: "Tab", comment: "Tab key label.")
+        case kVK_Space: String(localized: "Space", comment: "Space bar key label.")
+        case kVK_Home: String(localized: "Home", comment: "Home key label.")
+        case kVK_End: String(localized: "End", comment: "End key label.")
+        case kVK_ANSI_KeypadEnter: String(localized: "Enter", comment: "Numeric keypad Enter key label.")
+        case kVK_Help: String(localized: "keyboard.help", defaultValue: "Help", comment: "Help key label.")
+        case kVK_ANSI_KeypadClear: String(localized: "keyboard.clear", defaultValue: "Clear", comment: "Numeric keypad Clear key label.")
+        default: keyLabel
+        }
+    }
+
     var label: String {
         let flags = NSEvent.ModifierFlags(rawValue: UInt(modifiers))
         let symbols: [(NSEvent.ModifierFlags, String)] = [
             (.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘"),
         ]
-        return symbols.filter { flags.contains($0.0) }.map(\.1).joined() + keyLabel
+        return symbols.filter { flags.contains($0.0) }.map(\.1).joined() + displayKeyLabel
     }
 
     static func arrow(_ direction: Int) -> Self {
@@ -141,16 +183,16 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .none: "Unassigned"
-        case .shortcut: "Keyboard Shortcut"
-        case .scroll: "Scroll"
-        case .openApplication: "Open Application"
-        case .mouse: "Mouse Click"
-        case .system: "System Control"
-        case .typeText: "Type Text"
-        case .modifier: "Modifier Keys"
-        case .switchProfile: "Switch Profile"
-        case .macro: "Run Macro"
+        case .none: String(localized: "Unassigned")
+        case .shortcut: String(localized: "Keyboard Shortcut")
+        case .scroll: String(localized: "Scroll")
+        case .openApplication: String(localized: "Open Application")
+        case .mouse: String(localized: "Mouse Click")
+        case .system: String(localized: "System Control")
+        case .typeText: String(localized: "Type Text")
+        case .modifier: String(localized: "Modifier Keys")
+        case .switchProfile: String(localized: "Switch Profile")
+        case .macro: String(localized: "Run Macro")
         }
     }
 }
@@ -162,16 +204,16 @@ enum MouseAction: String, Codable, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .leftClick: "Left Click"
-        case .rightClick: "Right Click"
-        case .middleClick: "Middle Click"
-        case .fourthClick: "Button 4 Click"
-        case .fifthClick: "Button 5 Click"
-        case .doubleClick: "Double Click"
-        case .tripleClick: "Triple Click"
-        case .rightDoubleClick: "Right Double Click"
-        case .clickLock: "Toggle Left Button Hold"
-        case .rightClickLock: "Toggle Right Button Hold"
+        case .leftClick: String(localized: "Left Click")
+        case .rightClick: String(localized: "Right Click")
+        case .middleClick: String(localized: "Middle Click")
+        case .fourthClick: String(localized: "Button 4 Click")
+        case .fifthClick: String(localized: "Button 5 Click")
+        case .doubleClick: String(localized: "Double Click")
+        case .tripleClick: String(localized: "Triple Click")
+        case .rightDoubleClick: String(localized: "Right Double Click")
+        case .clickLock: String(localized: "Toggle Left Button Hold")
+        case .rightClickLock: String(localized: "Toggle Right Button Hold")
         }
     }
 }
@@ -183,15 +225,21 @@ enum SystemAction: String, Codable, CaseIterable, Identifiable {
     case lockComputer, logOut, switchUser
     case sleep, restart, shutDown, energyMode
 
-    enum Category: String, CaseIterable, Identifiable {
-        case audio = "Audio"
-        case media = "Media"
-        case display = "Display"
-        case desktop = "Windows and Desktop"
-        case session = "Session"
-        case power = "Power"
+    enum Category: CaseIterable, Identifiable, Hashable {
+        case audio, media, display, desktop, session, power
 
         var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .audio: String(localized: "Audio")
+            case .media: String(localized: "Media")
+            case .display: String(localized: "Display")
+            case .desktop: String(localized: "Windows and Desktop")
+            case .session: String(localized: "Session")
+            case .power: String(localized: "Power")
+            }
+        }
     }
 
     var id: Self { self }
@@ -218,27 +266,27 @@ enum SystemAction: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .volumeUp: "Volume Up"
-        case .volumeDown: "Volume Down"
-        case .mute: "Mute"
-        case .brightnessUp: "Brightness Up"
-        case .brightnessDown: "Brightness Down"
-        case .playPause: "Play / Pause"
-        case .nextTrack: "Next Track"
-        case .previousTrack: "Previous Track"
-        case .eject: "Eject"
-        case .appExpose: "App Exposé"
-        case .showDesktop: "Show Desktop"
-        case .missionControl: "Mission Control"
-        case .notificationCenter: "Notification Center"
-        case .stageManager: "Toggle Stage Manager"
-        case .lockComputer: "Lock Computer"
-        case .logOut: "Log Out"
-        case .switchUser: "Switch User"
-        case .sleep: "Sleep"
-        case .restart: "Restart"
-        case .shutDown: "Shut Down"
-        case .energyMode: "Energy Mode Settings…"
+        case .volumeUp: String(localized: "Volume Up")
+        case .volumeDown: String(localized: "Volume Down")
+        case .mute: String(localized: "Mute")
+        case .brightnessUp: String(localized: "Brightness Up")
+        case .brightnessDown: String(localized: "Brightness Down")
+        case .playPause: String(localized: "Play / Pause")
+        case .nextTrack: String(localized: "Next Track")
+        case .previousTrack: String(localized: "Previous Track")
+        case .eject: String(localized: "Eject")
+        case .appExpose: String(localized: "App Exposé")
+        case .showDesktop: String(localized: "Show Desktop")
+        case .missionControl: String(localized: "Mission Control")
+        case .notificationCenter: String(localized: "Notification Center")
+        case .stageManager: String(localized: "Toggle Stage Manager")
+        case .lockComputer: String(localized: "Lock Computer")
+        case .logOut: String(localized: "Log Out")
+        case .switchUser: String(localized: "Switch User")
+        case .sleep: String(localized: "Sleep")
+        case .restart: String(localized: "Restart")
+        case .shutDown: String(localized: "Shut Down")
+        case .energyMode: String(localized: "Energy Mode Settings…")
         }
     }
 }
@@ -247,7 +295,14 @@ enum ModifierKey: String, CaseIterable, Identifiable {
     case control, option, shift, command
 
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .control: String(localized: "modifier.control", defaultValue: "Control", comment: "Control modifier key label.")
+        case .option: String(localized: "Option")
+        case .shift: String(localized: "Shift")
+        case .command: String(localized: "Command")
+        }
+    }
     var flag: CGEventFlags {
         switch self {
         case .control: .maskControl
@@ -262,7 +317,14 @@ enum ScrollDirection: String, Codable, CaseIterable, Identifiable {
     case up, down, left, right
 
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .up: String(localized: "Up")
+        case .down: String(localized: "Down")
+        case .left: String(localized: "Left")
+        case .right: String(localized: "Right")
+        }
+    }
 
     var axes: (vertical: Int32, horizontal: Int32) {
         switch self {
@@ -297,16 +359,19 @@ struct BindingAction: Codable, Equatable {
 
     var summary: String {
         switch kind {
-        case .none: "Unassigned"
-        case .shortcut: shortcut?.label ?? "No shortcut recorded"
-        case .scroll: "Scroll \(scrollDirection.rawValue)"
-        case .openApplication: applicationURL?.deletingPathExtension().lastPathComponent ?? "Choose an application"
-        case .mouse: mouseAction?.title ?? "Choose a click"
-        case .system: systemAction?.title ?? "Choose a system control"
-        case .typeText: "Type Text"
-        case .modifier: "Modifier Keys"
-        case .switchProfile: "Switch Profile"
-        case .macro: "Run Macro"
+        case .shortcut: shortcut?.label ?? String(localized: "No shortcut recorded")
+        case .scroll:
+            switch scrollDirection {
+            case .up: String(localized: "Scroll up")
+            case .down: String(localized: "Scroll down")
+            case .left: String(localized: "Scroll left")
+            case .right: String(localized: "Scroll right")
+            }
+        case .openApplication:
+            applicationURL?.deletingPathExtension().lastPathComponent ?? String(localized: "Choose an application")
+        case .mouse: mouseAction?.title ?? String(localized: "Choose a click")
+        case .system: systemAction?.title ?? String(localized: "Choose a system control")
+        case .none, .typeText, .modifier, .switchProfile, .macro: kind.title
         }
     }
 
@@ -449,6 +514,7 @@ struct AppProfile: Codable, Identifiable, Equatable {
 
 struct MappingSettings: Codable, Equatable {
     static let fallbackProfileName = "All Applications"
+    static var defaultProfileDisplayName: String { String(localized: "All Applications") }
 
     var defaults: [ShuttleModel.RawValue: DeviceBindings] = [:]
     var profiles: [AppProfile] = []

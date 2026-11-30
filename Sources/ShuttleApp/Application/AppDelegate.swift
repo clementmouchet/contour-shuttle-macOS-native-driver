@@ -63,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             controller.sizingOptions = [.minSize]
             let window = NSWindow(contentViewController: controller)
             window.identifier = SettingsView.windowIdentifier
-            window.title = "Shuttle OSS Settings"
+            window.title = String(localized: "Shuttle OSS Settings")
             window.setContentSize(NSSize(width: 990, height: 690))
             window.contentMinSize = NSSize(width: 880, height: 610)
             window.isReleasedWhenClosed = false
@@ -90,32 +90,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let bar = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu(title: "Shuttle OSS")
-        appMenu.addItem(withTitle: "About Shuttle OSS", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: String(localized: "About Shuttle OSS"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        let settings = appMenu.addItem(withTitle: "Settings…", action: #selector(showDriverSettings), keyEquivalent: ",")
+        let settings = appMenu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showDriverSettings), keyEquivalent: ",")
         settings.target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Shuttle OSS", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: String(localized: "Quit Shuttle OSS"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         bar.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let editMenu = NSMenu(title: "Edit")
-        let undo = editMenu.addItem(withTitle: "Undo", action: #selector(undoChange), keyEquivalent: "z")
+        let editMenu = NSMenu(title: String(localized: "Edit"))
+        let undo = editMenu.addItem(withTitle: String(localized: "Undo"), action: #selector(undoChange), keyEquivalent: "z")
         undo.target = self
-        let redo = editMenu.addItem(withTitle: "Redo", action: #selector(redoChange), keyEquivalent: "Z")
+        let redo = editMenu.addItem(withTitle: String(localized: "Redo"), action: #selector(redoChange), keyEquivalent: "Z")
         redo.target = self
         editMenu.addItem(.separator())
-        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenu.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = editMenu
         bar.addItem(editItem)
 
         let windowItem = NSMenuItem()
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let windowMenu = NSMenu(title: String(localized: "Window"))
+        windowMenu.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         windowItem.submenu = windowMenu
         bar.addItem(windowItem)
         AppHelp.install(in: bar)
@@ -132,14 +132,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if menuItem.action == #selector(showDriverSettings) { return canShowDriverSettings }
         let undo = menuItem.action == #selector(undoChange)
         guard undo || menuItem.action == #selector(redoChange) else { return true }
+        let plainTitle = undo ? String(localized: "Undo") : String(localized: "Redo")
         if usesSettingsHistory {
             let name = undo ? driver.history.undoName : driver.history.redoName
-            let title = undo ? "Undo" : "Redo"
-            menuItem.title = name.map { "\(title) \($0)" } ?? title
+            menuItem.title = name.map { name in
+                undo
+                    ? String(localized: "Undo \(name)", comment: "Edit menu item. The placeholder is the name of the change.")
+                    : String(localized: "Redo \(name)", comment: "Edit menu item. The placeholder is the name of the change.")
+            } ?? plainTitle
             return name != nil
         }
         let manager = NSApp.keyWindow?.firstResponder?.undoManager
-        menuItem.title = (undo ? manager?.undoMenuItemTitle : manager?.redoMenuItemTitle) ?? (undo ? "Undo" : "Redo")
+        menuItem.title = (undo ? manager?.undoMenuItemTitle : manager?.redoMenuItemTitle) ?? plainTitle
         return (undo ? manager?.canUndo : manager?.canRedo) ?? false
     }
 
