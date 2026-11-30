@@ -2,14 +2,14 @@
   <title>Contour Shuttle Pro v2 wheel</title>
   <defs>
     <linearGradient id="housing" x1="0" y1="0" x2=".65" y2="1">
-      <stop stop-color="#787D82"/>
-      <stop offset=".54" stop-color="#585E64"/>
-      <stop offset="1" stop-color="#3E4348"/>
+      <stop stop-color="#A7AEB4"/>
+      <stop offset=".54" stop-color="#858D94"/>
+      <stop offset="1" stop-color="#626B74"/>
     </linearGradient>
     <linearGradient id="housingEdge" x1="0" y1="0" x2=".6" y2="1">
-      <stop stop-color="#A2A7AB"/>
-      <stop offset=".45" stop-color="#686E73"/>
-      <stop offset="1" stop-color="#31363A"/>
+      <stop stop-color="#C3C9CE"/>
+      <stop offset=".45" stop-color="#949DA4"/>
+      <stop offset="1" stop-color="#4E5861"/>
     </linearGradient>
     <linearGradient id="rim" x1="0" y1="0" x2=".54" y2="1">
       <stop stop-color="#848A90"/>
@@ -32,6 +32,16 @@
       <stop offset=".38" stop-color="#DADDE0"/>
       <stop offset=".68" stop-color="#A6ACB1"/>
       <stop offset="1" stop-color="#C3C7CA"/>
+    </linearGradient>
+    <linearGradient id="recess" x1=".18" y1="0" x2=".74" y2="1">
+      <stop stop-color="#839099" stop-opacity=".34"/>
+      <stop offset=".64" stop-color="#97A2A9" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#D3DADF" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="recessEdge" x1=".12" y1="0" x2=".72" y2="1">
+      <stop stop-color="#7C8891" stop-opacity=".38"/>
+      <stop offset=".54" stop-color="#B9C2C9" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#F8FAFB" stop-opacity=".43"/>
     </linearGradient>
     <linearGradient id="wellLip" x1=".14" y1="0" x2=".72" y2="1">
       <stop stop-color="#A4AFB6"/>
@@ -72,10 +82,14 @@
     </g>
     <circle cy="4" r="232" fill="#131517"/>
     <circle r="221" fill="url(#hub)" stroke="url(#hubEdge)" stroke-width="9"/>
+    <path d="M 69.83 -130.88 A 178.92 178.92 0 0 0 148.26 4.97
+             L 109.12 63 L 78.43 125.92 A 178.92 178.92 0 0 0 -78.43 125.92
+             L -109.12 63 L -148.26 4.97 A 178.92 178.92 0 0 0 -69.83 -130.88 L 0 -126 Z"
+          fill="url(#recess)" stroke="url(#recessEdge)" stroke-width="5" stroke-linejoin="round"/>
     <g fill="url(#well)" stroke="url(#wellLip)" stroke-width="5">
-      <circle cy="-91" r="64"/>
-      <circle cx="-79" cy="46" r="64"/>
-      <circle cx="79" cy="46" r="64"/>
+      <circle cy="-126" r="70"/>
+      <circle cx="-109.12" cy="63" r="70"/>
+      <circle cx="109.12" cy="63" r="70"/>
     </g>
   </g>
 </svg>

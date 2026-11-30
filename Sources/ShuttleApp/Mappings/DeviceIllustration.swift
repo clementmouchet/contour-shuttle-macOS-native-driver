@@ -12,7 +12,7 @@ struct DeviceIllustration: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let artwork = model == .express ? DeviceDrawing.express : DeviceDrawing.proV2
+            let artwork = DeviceDrawing.artwork(for: model)
             let scale = drawingScale(artwork, in: geometry.size)
 
             ZStack(alignment: .topLeading) {
@@ -55,12 +55,12 @@ struct DeviceIllustration: View {
     private func drawingScale(_ artwork: DeviceDrawing, in viewport: CGSize) -> CGFloat {
         let widthScale = viewport.width / artwork.size.width
         let fit = min(widthScale, viewport.height / artwork.size.height)
-        guard model == .proV2 else { return fit }
+        guard model != .express else { return fit }
 
         let express = DeviceDrawing.express
         let expressScale = min(viewport.width / express.size.width, viewport.height / express.size.height)
-        let matchedScale = expressScale * DeviceDrawing.proV2ScaleForExpressWidth
-        let controlsScale = viewport.height / DeviceDrawing.proV2MinimumCropHeight
+        let matchedScale = expressScale * DeviceDrawing.proScaleForExpressWidth
+        let controlsScale = viewport.height / DeviceDrawing.proMinimumCropHeight
         return max(fit, min(widthScale, matchedScale, controlsScale))
     }
 
@@ -168,7 +168,7 @@ struct DeviceSidebarIcon: View {
 
     var body: some View {
         Canvas { context, size in
-            let drawing = model == .express ? DeviceDrawing.express : DeviceDrawing.proV2
+            let drawing = DeviceDrawing.artwork(for: model)
             let bounds = drawing.body.boundingRect
             let scale = min((size.width - 3) / bounds.width, (size.height - 3) / bounds.height)
             let transform = CGAffineTransform(
@@ -181,12 +181,13 @@ struct DeviceSidebarIcon: View {
             let wheel = drawing.wheel
             context.stroke(circle(center: wheel.center, radius: wheel.outerRadius).applying(transform),
                            with: .foreground, lineWidth: 0.95)
-            if model == .express {
+            let singleWell = wheel.wells.count == 1
+            if singleWell {
                 context.stroke(circle(center: wheel.center, radius: wheel.jogRadius).applying(transform),
                                with: .foreground, lineWidth: 0.65)
             }
             for well in wheel.wells {
-                context.fill(circle(center: well.applying(transform), radius: model == .express ? 0.65 : 0.42),
+                context.fill(circle(center: well.applying(transform), radius: singleWell ? 0.65 : 0.42),
                              with: .foreground)
             }
             for button in drawing.buttons {
@@ -208,12 +209,21 @@ private struct DeviceDrawing {
     struct Wheel {
         let center: CGPoint
         let outerRadius: CGFloat
-        let jogRadius: CGFloat
         let gripCount = 36
         let wells: [CGPoint]
         let wellRadius: CGFloat
 
         var gripRadius: CGFloat { outerRadius * (68.0 / 77.0) }
+        var jogRadius: CGFloat { outerRadius * (62.0 / 90.0) }
+
+        func fitted(center newCenter: CGPoint, outerRadius newRadius: CGFloat) -> Self {
+            let scale = newRadius / outerRadius
+            let wells = wells.map {
+                CGPoint(x: newCenter.x + ($0.x - center.x) * scale,
+                        y: newCenter.y + ($0.y - center.y) * scale)
+            }
+            return Self(center: newCenter, outerRadius: newRadius, wells: wells, wellRadius: wellRadius * scale)
+        }
 
         func half(direction: Int, ring: Bool) -> Path {
             let start = Angle.degrees(-90)
@@ -240,9 +250,17 @@ private struct DeviceDrawing {
     let buttons: [FaceButton]
     let wheel: Wheel
 
-    static let proV2ScaleForExpressWidth = express.body.boundingRect.width / proV2.body.boundingRect.width
+    static func artwork(for model: ShuttleModel) -> Self {
+        switch model {
+        case .express: .express
+        case .proV1: .proV1
+        case .proV2: .proV2
+        }
+    }
 
-    static let proV2MinimumCropHeight: CGFloat = {
+    static let proScaleForExpressWidth = express.body.boundingRect.width / proV2.body.boundingRect.width
+
+    static let proMinimumCropHeight: CGFloat = {
         let lastButtonBottom = proV2.buttons.map { $0.path.boundingRect.maxY }.max() ?? 0
         let wheelBottom = proV2.wheel.center.y + proV2.wheel.outerRadius
         return max(lastButtonBottom, wheelBottom) + 6
@@ -293,7 +311,7 @@ private struct DeviceDrawing {
             buttons: [left, upperLeft, top, upperLeft.applying(mirror), left.applying(mirror)].enumerated().map {
                 FaceButton(id: $0.offset + 1, path: $0.element)
             },
-            wheel: Wheel(center: CGPoint(x: 195, y: 259), outerRadius: 90, jogRadius: 62,
+            wheel: Wheel(center: CGPoint(x: 195, y: 259), outerRadius: 90,
                          wells: [CGPoint(x: 195, y: 224)], wellRadius: 18)
         )
     }()
@@ -367,11 +385,19 @@ private struct DeviceDrawing {
             body: body,
             cable: usbCable(x: 160, top: 12, bottom: 44),
             buttons: upperButtons + lowerButtons + sideButtons,
-            wheel: Wheel(center: wheelCenter, outerRadius: 77, jogRadius: 50,
-                         wells: [CGPoint(x: 158, y: 230), CGPoint(x: 141, y: 260), CGPoint(x: 176, y: 260)],
+            wheel: Wheel(center: wheelCenter, outerRadius: 77,
+                         wells: [CGPoint(x: 158, y: 220), CGPoint(x: 132, y: 265), CGPoint(x: 184, y: 265)],
                          wellRadius: 15.5)
         )
     }()
+
+    static let proV1 = Self(
+        size: proV2.size,
+        body: proV2.body,
+        cable: proV2.cable,
+        buttons: proV2.buttons.filter { $0.id <= ShuttleModel.proV1.buttonCount },
+        wheel: express.wheel.fitted(center: proV2.wheel.center, outerRadius: proV2.wheel.outerRadius)
+    )
 }
 
 private func roundedKey(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, radius: CGFloat, angle: CGFloat) -> Path {

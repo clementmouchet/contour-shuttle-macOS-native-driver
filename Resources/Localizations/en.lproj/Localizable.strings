@@ -26,7 +26,7 @@
 "Allow Accessibility to send keyboard and mouse input." = "Allow Accessibility to send keyboard and mouse input.";
 "An existing item at %@ cannot be used as this driver. Choose a different location for that item before installing." = "An existing item at %@ cannot be used as this driver. Choose a different location for that item before installing.";
 "An installed copy was found" = "An installed copy was found";
-"An unofficial USB driver for ShuttleXpress and ShuttlePRO v2. This project and its author are unaffiliated with Contour Design, the manufacturer." = "An unofficial USB driver for ShuttleXpress and ShuttlePRO v2. This project and its author are unaffiliated with Contour Design, the manufacturer.";
+"An unofficial USB driver for Contour Shuttle devices. This project and its author are unaffiliated with Contour Design, the manufacturer." = "An unofficial USB driver for Contour Shuttle devices. This project and its author are unaffiliated with Contour Design, the manufacturer.";
 "Any Supported Format…" = "Any Supported Format…";
 "App Exposé" = "App Exposé";
 "Appearance" = "Appearance";
@@ -301,6 +301,7 @@
 "Shuttle counterclockwise" = "Shuttle counterclockwise";
 "Shuttle moved from %@ to %@" = "Shuttle moved from %@ to %@";
 "Shuttle transition from %@ to %@" = "Shuttle transition from %@ to %@";
+"ShuttleXpress (Alternate)" = "ShuttleXpress (Alternate)";
 "Sleep" = "Sleep";
 "Slower Repeats" = "Slower Repeats";
 "Smooth Scroll" = "Smooth Scroll";

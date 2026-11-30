@@ -37,8 +37,8 @@ final class ShuttleHID {
         // Open and schedule each device separately so one failing open cannot
         // prevent the other device from working.
         let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOHIDManagerOptions.independentDevices.rawValue)
-        let matching = ShuttleModel.allCases.map { model in
-            [kIOHIDVendorIDKey: ShuttleModel.vendorID, kIOHIDProductIDKey: model.productID]
+        let matching = ShuttleModel.allCases.flatMap(\.usbIDs).map { usbID in
+            [kIOHIDVendorIDKey: usbID.vendorID, kIOHIDProductIDKey: usbID.productID]
         }
         IOHIDManagerSetDeviceMatchingMultiple(manager, matching as CFArray)
 
@@ -79,8 +79,9 @@ final class ShuttleHID {
 
     private func connect(_ hidDevice: IOHIDDevice) {
         guard manager != nil, let id = Self.registryID(of: hidDevice), connections[id] == nil,
+              let vendorID = IOHIDDeviceGetProperty(hidDevice, kIOHIDVendorIDKey as CFString) as? Int,
               let productID = IOHIDDeviceGetProperty(hidDevice, kIOHIDProductIDKey as CFString) as? Int,
-              let model = ShuttleModel.allCases.first(where: { $0.productID == productID }) else { return }
+              let model = ShuttleModel(vendorID: vendorID, productID: productID) else { return }
 
         let device = ShuttleDevice(id: id, model: model)
         let connection = Connection(device: device, hidDevice: hidDevice)

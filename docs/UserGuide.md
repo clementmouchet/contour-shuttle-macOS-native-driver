@@ -1,14 +1,16 @@
 # Shuttle OSS User Guide
 
-> Shuttle OSS is an independent, unofficial driver for hardware manufactured by [Contour Design](https://www.contourdesign.eu/).
+> Shuttle OSS[^oss] is an independent, unofficial driver for hardware manufactured by [Contour Design](https://www.contourdesign.eu/).
 > The author of this project is not affiliated with Contour Design.
 > The software is provided **as is**, without warranty of any kind, under the MIT License.
 
 ## Requirements
 
 - An Apple silicon or Intel Mac running macOS 15 Sequoia or later.
-- A USB-connected **Contour** **ShuttleXpress**, **ShuttlePRO v2**, or both. The app keeps separate mappings for each model.
+- A USB-connected **ShuttleXpress**, **ShuttlePRO v2**, or **ShuttlePRO v1** from Contour Design. The app keeps separate mappings for each model.
 - Accessibility access for **Shuttle OSS Driver** to send keystrokes, text, mouse events, and system controls. You can configure mappings and view device activity before granting access.
+
+**ShuttleXpress** and **ShuttlePRO v2** were tested on Intel and Apple silicon Macs. **ShuttlePRO v1** support is included. Testing with a physical v1 device is pending.
 
 ## Install and update
 
@@ -46,7 +48,7 @@ Closing the Settings window or quitting Settings leaves the driver running. Reop
 
 ### Dock and Finder icons
 
-Use **Appearance → Dock icon** to choose **ShuttlePRO v2**, **ShuttleXpress**, or **Match Connected Devices** for the Settings app. **Match Connected Devices** prefers ShuttlePRO v2 when both models are connected. Finder displays the packaged Pro v2 icon.
+Use **Appearance → Dock icon** to choose an icon for the Settings app or select **Match Connected Devices**. Automatic selection prefers ShuttlePRO v2, then ShuttlePRO v1, then the standard ShuttleXpress icon. Choose **ShuttleXpress (Alternate)** for a close-up of the Xpress wheel. The menu bar uses the same symbol for ShuttlePRO v1 and ShuttleXpress. Finder displays the packaged Pro v2 icon.
 
 ## Use the app
 
@@ -81,7 +83,7 @@ Click an arrow between two positions to map a transition. The right arrow select
 
 ### Create and switch profiles
 
-Click **+** next to **Profiles**. Select a running app or use **Choose Application…**. The new profile starts with a copy of **All Applications** for both device models. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.
+Click **+** next to **Profiles**. Select a running app or use **Choose Application…**. The new profile starts with a copy of **All Applications** for each model. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.
 
 Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose **Rebind to Application**. Select a profile and press **Command–Delete** to remove it. Use **Profile Filters → Hide Profiles for Missing Apps** to hide profiles whose apps macOS cannot find. Manual profiles stay visible.
 
@@ -106,6 +108,8 @@ Choose **System Control** to browse **Audio**, **Media**, **Display**, **Windows
 | Shuttle OSS Backup | `.contourshuttle` | Back up or transfer mappings and macros from this app. |
 | Contour Shuttle (v4) | `.shuttleSettings` | Exchange settings with the official legacy app. |
 | Contour Design Multimedia (v5) | `.contourmmcfgm` | Exchange settings with the official current app. |
+
+ShuttlePRO v1 profiles can be imported and exported in the native backup and Contour Shuttle v4 formats. Exporting to v5 skips v1 mappings. Importing v1-specific mappings from official v5 files remains unverified.
 
 ### Export or back up configurations
 
@@ -141,3 +145,5 @@ To erase local preferences, profiles, and macros too, quit the app and run this 
 ```sh
 defaults delete io.github.clementmouchet.shuttle-oss
 ```
+
+[^oss]: OSS stands for **Open Source Software**.

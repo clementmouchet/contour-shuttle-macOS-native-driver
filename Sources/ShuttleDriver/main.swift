@@ -115,7 +115,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func updateMenuBarIcon(for model: ShuttleModel) {
-        let name = model == .express ? "MenuBarIconExpress" : "MenuBarIcon"
+        let name = model == .proV2 ? "MenuBarIcon" : "MenuBarIconExpress"
         let icon = Bundle.main.url(forResource: name, withExtension: "pdf").flatMap(NSImage.init(contentsOf:))
             ?? NSImage(systemSymbolName: "circle.circle", accessibilityDescription: "Shuttle OSS")
         icon?.isTemplate = true
@@ -132,7 +132,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func connectedDeviceItems() -> [NSMenuItem] {
         let devices = driver.devices.sorted {
             if $0.model == $1.model { return $0.id < $1.id }
-            return $0.model.productID > $1.model.productID
+            return $0.model.name.localizedStandardCompare($1.model.name) == .orderedAscending
         }
         guard !devices.isEmpty else {
             let item = NSMenuItem(title: String(localized: "No Shuttles Connected"), action: nil, keyEquivalent: "")

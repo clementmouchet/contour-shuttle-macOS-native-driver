@@ -47,6 +47,27 @@ for format in SettingsFormat.allCases {
 let native = try roundTrip(profileOnly, format: .native)
 expect(native.settings == profileOnly, "Native backup preserves exact settings")
 
+var originalPro = DeviceBindings()
+originalPro[.button(13)] = pro[.button(3)]
+var bothProModels = premiere
+bothProModels.devices[ShuttleModel.proV1.rawValue] = originalPro
+let bothProSettings = MappingSettings(profiles: [bothProModels])
+for format in [SettingsFormat.native, .v4] {
+    let restored = try roundTrip(bothProSettings, format: format).settings
+    expect(restored.bindings(for: .proV1, profileID: premiereID)[.button(13)].shortcut == pro[.button(3)].shortcut,
+           "Keep the original ShuttlePRO profile in \(format.name)")
+    expect(restored.bindings(for: .proV2, profileID: premiereID)[.button(15)].holdsShortcut,
+           "Keep the Pro v2 profile independent in \(format.name)")
+}
+
+let v5BothProModels = try SettingsFormat.v5.encode(bothProSettings)
+let v5SupportedModels = try SettingsFormat.v5.decode(v5BothProModels.data)
+expect(v5BothProModels.omitted == 1, "Report v1-specific v5 export omissions")
+expect(v5SupportedModels.settings.profiles.first?.devices.keys.sorted() == [ShuttleModel.proV2.rawValue],
+       "Do not export the original ShuttlePRO profile as Pro v2")
+expect(!v5SupportedModels.settings.bindings(for: .proV2, profileID: premiereID)[.button(13)].isAssigned,
+       "Export never merges v1 mappings into v2")
+
 let jump = ShuttleControl.shuttleTransition(from: -3, to: 0)
 let reverseJump = ShuttleControl.shuttleTransition(from: 0, to: -3)
 var jumpSettings = MappingSettings()
@@ -403,8 +424,9 @@ if !fixturePaths.isEmpty {
     expect(aeExpress.shortcut?.modifiers == CGEventFlags([.maskCommand, .maskShift]).rawValue, "After Effects v4 modifiers")
     expect(aeExpress.repeatIntervalMilliseconds == 33, "After Effects v4 fast timing")
 
-    for result in fixtures.dropFirst() {
-        for model in ShuttleModel.allCases {
+    for (index, result) in fixtures.dropFirst().enumerated() {
+        let models: [ShuttleModel] = index == 0 ? [.express, .proV1, .proV2] : [.express, .proV2]
+        for model in models {
             let bindings = result.settings.bindings(for: model, profileID: premiereID)
             expect(bindings[negativeReturn].shortcut?.keyCode == 40, "Premiere K on negative return")
             expect(bindings[positiveReturn].shortcut?.keyCode == 40, "Premiere K on positive return")

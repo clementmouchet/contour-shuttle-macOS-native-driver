@@ -14,11 +14,14 @@ if ! command -v pandoc >/dev/null; then
     exit 1
 fi
 
+guide_screenshots=("$root/docs/images/"{pro-v2-mapping,xpress-shortcuts,shuttle-transitions,import-profiles}.png)
+feature_screenshots=("$root/site/images/"{app-profiles,macro-editor}.png)
 image_dimensions=()
-for screenshot in pro-v2-mapping xpress-shortcuts shuttle-transitions import-profiles; do
-    png="$root/docs/images/$screenshot.png"
+for png in "${guide_screenshots[@]}" "${feature_screenshots[@]}"; do
+    screenshot="${png##*/}"
+    screenshot="${screenshot%.png}"
     if [[ ! -s "$png" ]]; then
-        printf 'Missing guide screenshot %s.png. Run ./scripts/capture-screenshots.sh.\n' "$screenshot" >&2
+        printf 'Missing screenshot %s. See ./scripts/capture-screenshots.sh.\n' "$png" >&2
         exit 1
     fi
     # PNG stores its pixel dimensions as two big-endian 32-bit integers here.
@@ -33,9 +36,24 @@ for screenshot in pro-v2-mapping xpress-shortcuts shuttle-transitions import-pro
 done
 
 mkdir -p "$output/assets" "$output/images" "$output/downloads"
-cp "$root/site/site.css" "$output/assets/site.css"
+cp "$root/site/site.css" "$root/site/feature-carousel.js" "$output/assets/"
 cp "$root/Resources/AppIcon.svg" "$output/assets/icon.svg"
-cp "$root"/docs/images/*.png "$output/images/"
+cp "$root"/docs/images/*.png "${feature_screenshots[@]}" "$output/images/"
+for device in ShuttleXpress ShuttleProV2 ShuttleProV1; do
+    # CSS must live inside each SVG when the browser loads it through an img element.
+    awk -v styling="$root/site/device-preview.css" '
+        NR == 1 {
+            print
+            print "  <style>"
+            while ((getline rule < styling) > 0) print rule
+            close(styling)
+            print "  </style>"
+            next
+        }
+        /<path id="(body|cable|button-[0-9]+)"/ { sub(/<path /, "<path pathLength=\"1\" ") }
+        { print }
+    ' "$root/Resources/$device.svg" > "$output/assets/$device.svg"
+done
 rm -f "$output"/downloads/{shuttle-oss.dmg,shuttle-oss-apple-silicon.dmg,shuttle-oss-intel.dmg,user-guide.pdf}
 
 show_actions_link=true

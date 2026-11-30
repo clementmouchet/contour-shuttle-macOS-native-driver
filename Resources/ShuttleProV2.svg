@@ -68,12 +68,12 @@
     <g id="wheel-outlines" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.5">
       <use href="#shuttle-wheel"/>
       <circle id="shuttle-rim" cx="158" cy="250" r="60"/>
-      <circle id="jog-dial" cx="158" cy="250" r="50"/>
+      <circle id="jog-dial" cx="158" cy="250" r="53.044"/>
     </g>
     <g id="jog-wells" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".25" stroke-width="1.2">
-      <circle id="jog-well-1" cx="158" cy="230" r="15.5"/>
-      <circle id="jog-well-2" cx="141" cy="260" r="15.5"/>
-      <circle id="jog-well-3" cx="176" cy="260" r="15.5"/>
+      <circle id="jog-well-1" cx="158" cy="220" r="15.5"/>
+      <circle id="jog-well-2" cx="132" cy="265" r="15.5"/>
+      <circle id="jog-well-3" cx="184" cy="265" r="15.5"/>
     </g>
   </g>
   <g id="button-labels" fill="currentColor" fill-opacity=".64" font-family="ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric: tabular-nums">

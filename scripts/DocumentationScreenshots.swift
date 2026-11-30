@@ -50,7 +50,7 @@ private func demoMappings() -> MappingSettings {
 @MainActor
 private func capture<Content: View>(
     _ content: Content, size: NSSize, title: String, filename: String, in directory: URL,
-    renderer: ScreenshotRenderer
+    renderer: ScreenshotRenderer, prepare: (@MainActor (NSWindow) -> Void)? = nil
 ) throws {
     let controller = NSHostingController(rootView: content
         .environment(\.colorScheme, .light)
@@ -83,6 +83,11 @@ private func capture<Content: View>(
     var frame = controller.view
     while let superview = frame.superview { frame = superview }
     frame.layoutSubtreeIfNeeded()
+    if let prepare {
+        prepare(window)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        frame.layoutSubtreeIfNeeded()
+    }
     window.display()
 
     let bounds = frame.bounds
@@ -186,15 +191,16 @@ private func windowWithShadow(_ image: CGImage) -> NSBitmapImageRep? {
 @MainActor
 private func captureSettings(
     _ model: ShuttleModel, profile: String, control: ShuttleControl, activity: [UInt64: DeviceActivity] = [:],
-    asList: Bool = false, filename: String, in directory: URL, defaults: UserDefaults, renderer: ScreenshotRenderer
+    asList: Bool = false, settings: MappingSettings = demoMappings(), detectedPID: pid_t? = nil,
+    filename: String, in directory: URL, defaults: UserDefaults, renderer: ScreenshotRenderer
 ) throws {
     defaults.set(asList, forKey: "ShowsMappingsAsList")
     let snapshot = DriverSnapshot(
-        devices: devices, activity: activity, detectedPID: nil, accessibilityGranted: true,
+        devices: devices, activity: activity, detectedPID: detectedPID, accessibilityGranted: true,
         hidError: nil, deviceErrors: [:], shortcutError: nil
     )
     let view = SettingsView(
-        driver: SettingsDriver(defaults: defaults, settings: demoMappings(), snapshot: snapshot),
+        driver: SettingsDriver(defaults: defaults, settings: settings, snapshot: snapshot),
         desktop: AppPreferences(defaults: defaults), model: model, profileID: profile, control: control
     )
     .defaultAppStorage(defaults)
@@ -203,7 +209,56 @@ private func captureSettings(
 }
 
 @MainActor
-private func captureScreenshots(in directory: URL, nativeOnly: Bool) throws {
+private func captureSiteScreenshots(in directory: URL, defaults: UserDefaults, renderer: ScreenshotRenderer) throws {
+    let finder = "com.apple.finder"
+    let browsing = "demo:finder-browsing"
+    var finderBindings = DeviceBindings.editingDefaults
+    finderBindings[.button(1)] = shortcut(kVK_ANSI_N, "N", "New Finder window", modifiers: .maskCommand)
+    finderBindings[.button(2)] = shortcut(kVK_Space, "Space", "Quick Look")
+    finderBindings[.button(3)] = shortcut(kVK_ANSI_F, "F", "Find files", modifiers: .maskCommand)
+    finderBindings[.button(4)] = shortcut(kVK_ANSI_D, "D", "Duplicate selection", modifiers: .maskCommand)
+    finderBindings[.button(5)] = BindingAction(kind: .switchProfile, note: "Switch to browsing controls", profileTarget: browsing)
+
+    var settings = demoMappings()
+    settings.profiles += [
+        AppProfile(id: finder, name: "Finder", devices: [ShuttleModel.express.rawValue: finderBindings]),
+        AppProfile(id: browsing, name: "Finder (Browsing)", devices: [ShuttleModel.express.rawValue: .editingDefaults],
+                   targetBundleID: finder),
+        AppProfile(id: "com.apple.Safari", name: "Safari", devices: [ShuttleModel.express.rawValue: .editingDefaults]),
+    ]
+    let finderPID = NSRunningApplication.runningApplications(withBundleIdentifier: finder).first?.processIdentifier
+    try captureSettings(.express, profile: finder, control: .button(5), asList: true, settings: settings,
+                        detectedPID: finderPID, filename: "app-profiles.png", in: directory,
+                        defaults: defaults, renderer: renderer)
+
+    let macros = [
+        VendorMacro(id: "find-invoice", name: "Find an invoice", groups: [[
+            MacroStep(action: shortcut(kVK_ANSI_F, "F", "Open Find", modifiers: .maskCommand)),
+            MacroStep(action: BindingAction(kind: .typeText, text: "Invoice"), delayMilliseconds: 150),
+            MacroStep(action: shortcut(kVK_Return, "Return", "Jump to the match")),
+            MacroStep(action: shortcut(kVK_Escape, "Esc", "Close Find")),
+        ]]),
+        VendorMacro(id: "copy-file-path", name: "Copy file path", groups: [[
+            MacroStep(action: shortcut(kVK_ANSI_C, "C", "Copy Finder path", modifiers: [.maskCommand, .maskAlternate])),
+        ]]),
+    ]
+    let editor = MacroEditor(macros: macros, profiles: settings.profiles) { _ in }
+    try capture(editor, size: NSSize(width: 810, height: 520),
+                title: "Shuttle OSS Macros", filename: "macro-editor.png", in: directory, renderer: renderer) { window in
+        // Select Type Text in the four-step list so its settings appear beside the sequence.
+        @MainActor func selectStep(in view: NSView) -> Bool {
+            if let table = view as? NSTableView, table.numberOfRows == 4 {
+                table.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+                return true
+            }
+            return view.subviews.contains(where: selectStep)
+        }
+        if let content = window.contentView { _ = selectStep(in: content) }
+    }
+}
+
+@MainActor
+private func captureScreenshots(in directory: URL, nativeOnly: Bool, siteOnly: Bool) throws {
     let suite = "io.github.clementmouchet.shuttle-oss.screenshots.\(UUID().uuidString)"
     guard let defaults = UserDefaults(suiteName: suite) else { throw CaptureError.preferences }
     defer { defaults.removePersistentDomain(forName: suite) }
@@ -217,6 +272,11 @@ private func captureScreenshots(in directory: URL, nativeOnly: Bool) throws {
     let renderer: ScreenshotRenderer = nativeOnly ? .native : (canCaptureWindow ? .automatic : .appKit)
     let previousApp = canCaptureWindow ? NSWorkspace.shared.frontmostApplication : nil
     defer { previousApp?.activate() }
+
+    if siteOnly {
+        try captureSiteScreenshots(in: directory, defaults: defaults, renderer: renderer)
+        return
+    }
 
     try captureSettings(.proV2, profile: quickTime, control: .button(3), filename: "pro-v2-mapping.png",
                         in: directory, defaults: defaults, renderer: renderer)
@@ -263,7 +323,8 @@ MainActor.assumeIsolated {
 
     do {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
-        try captureScreenshots(in: directory, nativeOnly: CommandLine.arguments[2] == "native")
+        try captureScreenshots(in: directory, nativeOnly: CommandLine.arguments[2] == "native",
+                               siteOnly: CommandLine.arguments[3] == "site")
     } catch {
         FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8))
         exit(EXIT_FAILURE)

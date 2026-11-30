@@ -1,24 +1,38 @@
 # Shuttle OSS for macOS
 
-A native macOS app and user-space USB driver for **Contour ShuttleXpress** and **ShuttlePRO v2**. It uses `SwiftUI`, `AppKit`, `IOKit`, and `Core Graphics` and runs in the signed-in user’s session. Both models can run together with independent mappings and input state.
+Shuttle OSS[^oss] is a native macOS app and user-space USB driver for Contour Shuttle devices. It uses `SwiftUI`, `AppKit`, `IOKit`, and `Core Graphics` and runs in the signed-in user’s session. Each model has independent mappings, and multiple devices can be connected at once.
 
-**Independent project.** This is an unofficial driver for hardware manufactured by Contour Design. Clément Mouchet and this project are unaffiliated with Contour Design.
-
-The software is provided **as is**, without warranty of any kind. The [MIT License](LICENSE) sets out the full terms, including the limitation of liability.
+> **Independent project.** This is an unofficial driver for hardware manufactured by Contour Design. Clément Mouchet 
+> and this project are unaffiliated with Contour Design.
+> 
+> The names Contour Design, ShuttlePRO, and ShuttleXpress identify compatible hardware. macOS is a trademark of Apple 
+> Inc., registered in the U.S. and other countries and regions. Other trademarks belong to their respective owners.
+> 
+> The software is provided **as is**, without warranty of any kind. The [MIT License](LICENSE) sets out the full terms, including the limitation of liability.
 
 [Project website](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/) · [Illustrated user guide](docs/UserGuide.md)
 
 - Map every button, each jog direction, all seven shuttle positions on either side, and the transitions between them.
 - Send keyboard shortcuts, Unicode text, mouse clicks, scrolling, and macOS volume, brightness, and media controls. Hold modifier keys with a button or shuttle position, or bind a control to open an application.
 - Run imported or custom macros. A macro runs one group of steps on each activation and cycles through multiple groups.
-- Assign mappings per application. Switching apps selects that app’s profile automatically.
+- Assign mappings per application. Switching apps selects that app’s profile automatically. Profile can be renamed, 
+  duplicated and re-assigned to another application. Hide inactive profiles from the list.
 - See which controls are active on the interactive device drawings. Enable launch at login from Settings.
 
-![Shuttle OSS Settings with the ShuttlePRO v2 diagram, application profiles, and the keyboard shortcut editor for Button 3.](docs/images/pro-v2-mapping.png)
+![Shuttle OSS Settings with the ShuttlePRO v2 diagram, application profiles, and the keyboard shortcut editor for 
+Right 2 to Right 3](docs/images/shuttle-transitions.png)
+
+## Device compatibility
+
+| Model | Hardware testing |
+| --- | --- |
+| ShuttleXpress | Tested on Intel and Apple silicon Macs |
+| ShuttlePRO v2 | Tested on Intel and Apple silicon Macs |
+| ShuttlePRO v1 | Support included. Testing with a physical device is pending. |
 
 ## Why a native driver?
 
-The goal is to keep both Shuttle models useful on modern macOS with one small installation. 
+The goal is to keep Shuttle devices useful on modern macOS with one small installation.
 The background driver reads USB reports through macOS’s built-in IOKit HID support, applies per-app mappings, and sends actions through Core Graphics. 
 Settings runs in a separate process when you open it. 
 The driver keeps your mappings and optional menu bar controls active after Settings quits. 
@@ -49,7 +63,9 @@ Contour’s installed Qt frameworks account for 196.02 MiB and its plug-ins for 
 | Contour app and login helper, combined | — | **404.0 MiB** |
 | Contour DriverKit extension, six processes observed separately | 1.53–1.64 MiB each | — |
 
-The Shuttle OSS RAM figures are medians of three idle samples per state from the native 0.5.1 Apple silicon build. The benchmark used an isolated app identity with default settings and Accessibility off. Both Shuttles stayed connected to the same driver process after Settings quit.
+The Shuttle OSS RAM figures are medians of three idle samples per state from the native 0.5.1 Apple silicon build. 
+The benchmark used an isolated app identity with default settings and Accessibility off.
+My ShuttleXpress and ShuttlePRO v2 stayed connected to the same driver process after Settings quit.
 
 The Contour app and helper figures come from an earlier snapshot on the same Mac with Shuttle OSS stopped. Combined footprints use the shared-memory-adjusted total from `footprint`. Memory varies with activity and configuration.
 
@@ -99,13 +115,13 @@ Open **Shuttle OSS** from Applications or choose **Settings…** from its menu b
 
 **Driver Settings…** lets you hide the menu bar icon and change the global **Open Settings** shortcut. The default shortcut is **Control–Option–Command–S**. Closing or quitting Settings leaves the driver running. Use **Stop Driver** in Driver Settings or quit from the menu bar to stop it.
 
-In **Driver Settings… → Appearance**, choose **ShuttlePRO v2**, **ShuttleXpress**, or **Match Connected Devices** for the Settings app’s Dock icon. **Match Connected Devices** and the driver’s menu bar icon prefer the Pro v2 when it is connected and use the Xpress for an Xpress-only connection. Finder displays the packaged Pro v2 icon.
+In **Driver Settings… → Appearance**, choose the Settings app’s Dock icon or select **Match Connected Devices**. Automatic selection prefers ShuttlePRO v2, then ShuttlePRO v1, then the standard ShuttleXpress icon. Choose **ShuttleXpress (Alternate)** for a close-up of the Xpress wheel. The menu bar uses the same symbol for ShuttlePRO v1 and ShuttleXpress. Finder displays the packaged Pro v2 icon.
 
 On the first interactive launch that needs permission, Shuttle OSS opens Accessibility setup. Choose **Request Access…** to request macOS approval for **Shuttle OSS Driver**, or **Set Up Later** to edit mappings first. If the driver is missing from the Accessibility list, use **Copy Driver Folder Path** in setup. Click **+** in the list and use **Shift–Command–G** in the file picker to paste that path and select the driver. You can return from the Settings banner with **Set Up Accessibility…**. If you are upgrading from a single-process version, macOS may ask you to grant access to the new driver process.
 
 The driver checks for a new grant while running, including after you close setup. If the status still shows access as off after you enable it in macOS, use **Relaunch After Enabling Access** in setup.
 
-Both models start with vertical scrolling. The jog moves one line per detent. The shuttle scrolls continuously, speeds up as you turn farther from center, and slows down smoothly as you turn back. It stops at center. Buttons start unassigned. Click a button or wheel in the drawing, use the jog and shuttle selectors, or choose a control from the **Control** menu to edit its mapping. **All Applications** is the fallback profile. A new application profile copies the current fallback mappings for both models.
+The default mappings scroll vertically. The jog moves one line per detent. The shuttle scrolls continuously, speeds up as you turn farther from center, and slows down smoothly as you turn back. It stops at center. Buttons start unassigned. Click a button or wheel in the drawing, use the jog and shuttle selectors, or choose a control from the **Control** menu to edit its mapping. **All Applications** is the fallback profile. A new application profile copies the current fallback mappings for each model.
 
 Switch between **Diagram** and **List** above the mappings. List shows each control’s assignment and description. Select a row to edit it in the inspector. For a keyboard shortcut, toggle the modifiers and choose a special key from the keyboard menu, or click the displayed key to record a chord. Use **Repetition** to choose how a supported control repeats while held.
 
@@ -128,6 +144,8 @@ Open **Settings Files** in the settings sidebar. Under **Import Settings**, choo
 | Shuttle OSS Backup | `.contourshuttle` | Preserve all mappings available in this app |
 | Contour Shuttle (v4) | `.shuttleSettings` | Exchange binary plist settings with the official legacy app |
 | Contour Design Multimedia (v5) | `.contourmmcfgm` | Exchange JSON settings with the official current app |
+
+ShuttlePRO v1 profiles can be imported and exported in the native backup and Contour Shuttle v4 formats. Exporting to v5 skips v1 mappings. Importing v1-specific mappings from official v5 files remains unverified.
 
 After opening a file, use **Import Everything** to load the full file or choose profiles and use **Import Selected**. Selected profiles bring their referenced macros. You can also include the file’s **All Applications** mappings. Settings asks before replacing existing mappings or macros and keeps alternate named profiles for the same application. When migrating a full v5 backup and a preferred v4 profile for the same application, import the full backup first and the preferred profile second.
 
@@ -157,7 +175,9 @@ The capture keeps full 2× window detail and transparent shadows. It uses macOS 
 
 After editing `docs/UserGuide.md`, run `./scripts/update-help.sh` to refresh the offline Help book bundled with the app. Commit the rendered HTML along with the Markdown changes.
 
-On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. The published site and PDF use the screenshots committed in `docs/images`.
+Run `./scripts/capture-screenshots.sh --site --native` to refresh the website’s profile and macro screenshots in `site/images`.
+
+On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. Published builds use the committed screenshots.
 
 ## Localize Shuttle OSS
 
@@ -167,12 +187,12 @@ The build includes these resources in the app and background driver. To translat
 
 When changing user-facing text in Swift, use SwiftUI's localizable labels or `String(localized:)` for values passed to AppKit. Run `./scripts/update-localizations.sh` to regenerate the English string table with the Swift command line tools and Python 3.
 
-## Test with both devices
+## Test connected devices
 
-1. Uninstall the official Contour driver with its vendor uninstaller and follow its restart instructions. Connect both devices and launch **Shuttle OSS**.
-2. Check that **ShuttleXpress** and **ShuttlePRO v2** both show **Connected**. In each diagram, test every button, both jog directions, and the outer ring. If the first movement after plug-in is a jog detent, it may establish the wheel’s counter baseline. The next detent should register.
-3. Give **Shuttle OSS Driver** Accessibility permission. Focus a scrollable document and verify that the jog scrolls a line at a time. Hold the shuttle away from center and move it through several positions to check that speed rises, falls smoothly, and stops at center. Assign different shortcuts to the two devices to check that their mappings remain independent.
-4. Unplug and reconnect one device while using the other. The disconnected device should stop sending events and reappear automatically when plugged back in.
+1. Uninstall the official Contour driver with its vendor uninstaller and follow its restart instructions. Connect your Shuttle devices and launch **Shuttle OSS**.
+2. Check that each connected model shows **Connected**. In each diagram, test every button, both jog directions, and the outer ring. If the first movement after plug-in is a jog detent, it may establish the wheel’s counter baseline. The next detent should register.
+3. Give **Shuttle OSS Driver** Accessibility permission. Focus a scrollable document and verify that the jog scrolls a line at a time. Hold the shuttle away from center and move it through several positions to check that speed rises, falls smoothly, and stops at center. With multiple models connected, assign different shortcuts to check that their mappings remain independent.
+4. Unplug and reconnect a device. It should stop sending events and reappear automatically when plugged back in. If you have another device connected, check that it continues working.
 
 To inspect input without sending actions, use the standalone probe. It prints control changes decoded from USB HID reports.
 
@@ -187,4 +207,6 @@ The app opens the physical USB interfaces in shared mode. If macOS reports a dev
 
 ## References
 
-The USB report format and button bits were cross-checked against the attached devices’ HID descriptors and community drivers. [OpenContourShuttle](https://github.com/EMATech/OpenContourShuttle), [shuttle_pro_v2_driver](https://github.com/Twix166/shuttle_pro_v2_driver), [LinuxCNC shuttle driver](https://github.com/LinuxCNC/linuxcnc/blob/master/src/hal/user_comps/shuttle.c)
+The ShuttleXpress and ShuttlePRO v2 report format and button bits were cross-checked against hardware HID descriptors and community drivers. ShuttlePRO v1 support uses the five-byte report format documented by LinuxCNC and the USB IDs listed by Kdenlive. [OpenContourShuttle](https://github.com/EMATech/OpenContourShuttle), [shuttle_pro_v2_driver](https://github.com/Twix166/shuttle_pro_v2_driver), [LinuxCNC shuttle driver](https://github.com/LinuxCNC/linuxcnc/blob/master/src/hal/user_comps/shuttle.c), [Kdenlive device table](https://github.com/KDE/kdenlive/blob/master/src/lib/external/media_ctrl/mediactrl.c#L237-L245)
+
+[^oss]: OSS stands for **Open Source Software**.
