@@ -27,7 +27,7 @@ struct AccessibilitySetupView: View {
                         .foregroundStyle(.secondary)
                 }
                 if let relaunchError {
-                    Text(relaunchError).foregroundStyle(.secondary)
+                    Text(verbatim: relaunchError).foregroundStyle(.secondary)
                 }
             }
 

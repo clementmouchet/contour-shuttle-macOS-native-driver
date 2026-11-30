@@ -22,7 +22,7 @@ struct MacroEditor: View {
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     List(macros, selection: $selectedID) { macro in
-                        Text(macro.name).tag(macro.id)
+                        Text(verbatim: macro.name).tag(macro.id)
                     }
                     HStack {
                         Button(action: addMacro) { Image(systemName: "plus") }
@@ -138,7 +138,7 @@ struct MacroEditor: View {
     }
 
     private func addMacro() {
-        let macro = VendorMacro(id: UUID().uuidString, name: "Untitled Macro", groups: [[]])
+        let macro = VendorMacro(id: UUID().uuidString, name: String(localized: "Untitled Macro"), groups: [[]])
         macros.append(macro)
         selectedID = macro.id
     }

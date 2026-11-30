@@ -159,6 +159,14 @@ After editing `docs/UserGuide.md`, run `./scripts/update-help.sh` to refresh the
 
 On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. The published site and PDF use the screenshots committed in `docs/images`.
 
+## Localize Shuttle OSS
+
+Copy `Resources/Localizations/en.lproj` to a directory named for your language, such as `fr.lproj`. Translate the values in `Localizable.strings` and `DriverInfoPlist.strings`, and adapt the plural forms in `Localizable.stringsdict`. Keep the keys and the types of placeholders such as `%@` and `%lld`. Use positional placeholders such as `%2$@` when your language needs a different word order.
+
+The build includes these resources in the app and background driver. To translate the offline guide, add an `index.html` in the corresponding `.lproj` directory under `Resources/ShuttleOSS.help/Contents/Resources`. The build indexes each guide and makes the existing screenshots available to it.
+
+When changing user-facing text in Swift, use SwiftUI's localizable labels or `String(localized:)` for values passed to AppKit. Run `./scripts/update-localizations.sh` to regenerate the English string table with the Swift command line tools and Python 3.
+
 ## Test with both devices
 
 1. Uninstall the official Contour driver with its vendor uninstaller and follow its restart instructions. Connect both devices and launch **Shuttle OSS**.

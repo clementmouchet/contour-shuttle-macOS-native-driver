@@ -70,7 +70,7 @@ struct DriverSettingsView: View {
                         HStack(spacing: 8) {
                             Text(desktop.settingsShortcut.label)
                                 .font(.system(.body, design: .monospaced))
-                            Button(recorder.isRecording ? "Cancel Recording" : "Change…") {
+                            Button(recorder.isRecording ? String(localized: "Cancel Recording") : String(localized: "Change…")) {
                                 if recorder.isRecording { recorder.stop() }
                                 else { recorder.start { shortcut in perform { try desktop.setSettingsShortcut(shortcut) } } }
                             }
@@ -114,7 +114,7 @@ struct DriverSettingsView: View {
         )) {
             Button("OK", role: .cancel) { error = nil }
         } message: {
-            Text(error ?? "")
+            Text(verbatim: error ?? "")
         }
     }
 

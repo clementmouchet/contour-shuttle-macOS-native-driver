@@ -72,7 +72,7 @@ final class DriverIPCServer {
         do {
             response = handler(try decoder.decode(DriverCommand.self, from: data))
         } catch {
-            response = DriverResponse(error: "The driver couldn’t read the request.")
+            response = DriverResponse(error: String(localized: "The driver couldn’t read the request."))
         }
         return try? encoder.encode(response)
     }
@@ -115,8 +115,8 @@ final class DriverIPCClient {
 
         var errorDescription: String? {
             switch self {
-            case .unavailable: "Shuttle OSS Driver isn’t running."
-            case .noReply: "Shuttle OSS Driver didn’t respond."
+            case .unavailable: String(localized: "Shuttle OSS Driver isn’t running.")
+            case .noReply: String(localized: "Shuttle OSS Driver didn’t respond.")
             }
         }
     }

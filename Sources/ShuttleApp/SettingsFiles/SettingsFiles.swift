@@ -28,9 +28,11 @@ enum SettingsFileError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unknownExtension: "Choose a settings file ending in .contourshuttle, .shuttleSettings, or .contourmmcfgm."
-        case .invalidFormat: "The file does not match the selected settings format."
-        case .noSupportedMappings: "The file contains no supported Shuttle settings."
+        case .unknownExtension:
+            String(localized: "Choose a settings file ending in .contourshuttle, .shuttleSettings, or .contourmmcfgm.",
+                   comment: "Keep the three file extensions unchanged.")
+        case .invalidFormat: String(localized: "The file does not match the selected settings format.")
+        case .noSupportedMappings: String(localized: "The file contains no supported Shuttle settings.")
         }
     }
 }
@@ -42,9 +44,10 @@ enum SettingsFormat: String, CaseIterable {
 
     var name: String {
         switch self {
-        case .native: "Shuttle OSS Backup"
-        case .v4: "Contour Shuttle (v4)"
-        case .v5: "Contour Design Multimedia (v5)"
+        case .native: String(localized: "Shuttle OSS Backup")
+        case .v4: String(localized: "Contour Shuttle (v4)", comment: "Keep the application name Contour Shuttle unchanged.")
+        case .v5:
+            String(localized: "Contour Design Multimedia (v5)", comment: "Keep the application name Contour Design Multimedia unchanged.")
         }
     }
 

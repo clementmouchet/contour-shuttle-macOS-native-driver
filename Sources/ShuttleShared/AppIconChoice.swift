@@ -5,7 +5,7 @@ enum AppIconChoice: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .automatic: "Match Connected Devices"
+        case .automatic: String(localized: "Match Connected Devices")
         case .proV2: ShuttleModel.proV2.name
         case .express: ShuttleModel.express.name
         }

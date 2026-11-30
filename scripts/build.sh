@@ -68,12 +68,13 @@ case "${1:-app}" in
         cp "$root/Resources/Info.plist" "$bundle/Contents/Info.plist"
         cp "$root/Resources/DriverInfo.plist" "$driver_bundle/Contents/Info.plist"
         help_bundle="$bundle/Contents/Resources/ShuttleOSS.help"
-        help_pages="$help_bundle/Contents/Resources/en.lproj"
+        help_resources="$help_bundle/Contents/Resources"
+        help_images="$help_resources/en.lproj/images"
         cp -R "$root/Resources/ShuttleOSS.help" "$help_bundle"
-        mkdir -p "$help_pages/images"
+        mkdir -p "$help_images"
         for image in "$root"/docs/images/*.png; do
             # Keep Retina detail at the Help page's maximum 48rem content width.
-            preview="$help_pages/images/${image##*/}"
+            preview="$help_images/${image##*/}"
             width="$(/usr/bin/sips -g pixelWidth "$image" | awk '/pixelWidth:/ {print $2}')"
             if [[ "$width" -gt 1536 ]]; then
                 /usr/bin/sips --resampleWidth 1536 "$image" --out "$preview" >/dev/null
@@ -86,8 +87,19 @@ case "${1:-app}" in
             plutil -insert "$key" -string "$version" "$driver_bundle/Contents/Info.plist"
             plutil -insert "$key" -string "$version" "$help_bundle/Contents/Info.plist"
         done
-        /usr/bin/hiutil -I corespotlight -C -a -s en -l en \
-            -f "$help_pages/ShuttleOSS.cshelpindex" "$help_pages"
+        for help_pages in "$help_resources"/*.lproj; do
+            [[ -f "$help_pages/index.html" ]] || continue
+            help_locale="${help_pages##*/}"
+            help_locale="${help_locale%.lproj}"
+            if [[ ! -e "$help_pages/images" ]]; then
+                ln -s ../en.lproj/images "$help_pages/images"
+            fi
+            index_options=(-I corespotlight -C -a -l "$help_locale")
+            case "${help_locale%%-*}" in
+                en|es|de|fr|sv|hu|it) index_options+=(-s "${help_locale%%-*}") ;;
+            esac
+            /usr/bin/hiutil "${index_options[@]}" -f "$help_pages/ShuttleOSS.cshelpindex" "$help_pages"
+        done
         cp "$root/Resources/AppIcon.icns" "$root/Resources/AppIconExpress.icns" \
             "$root/Resources/ShuttleXpress.svg" "$root/Resources/ShuttleProV2.svg" \
             "$root/LICENSE" \
@@ -95,12 +107,22 @@ case "${1:-app}" in
         cp "$root/Resources/AppIcon.icns" \
             "$root/Resources/MenuBarIcon.pdf" "$root/Resources/MenuBarIconExpress.pdf" \
             "$driver_bundle/Contents/Resources/"
-        driver_sources=("${core_sources[@]}" "${shared_sources[@]}")
-        while IFS= read -r -d '' source; do
-            driver_sources+=("$source")
-        done < <(/usr/bin/find -s "$root/Sources/ShuttleDriver" -type f -name '*.swift' -print0)
+        for localization in "$root"/Resources/Localizations/*.lproj; do
+            app_locale="$bundle/Contents/Resources/${localization##*/}"
+            driver_locale="$driver_bundle/Contents/Resources/${localization##*/}"
+            mkdir -p "$app_locale" "$driver_locale"
+            for table in "$localization"/*.strings "$localization"/*.stringsdict; do
+                [[ -f "$table" ]] || continue
+                plutil -lint "$table" >/dev/null
+                case "${table##*/}" in
+                    InfoPlist.strings) cp "$table" "$app_locale/InfoPlist.strings" ;;
+                    DriverInfoPlist.strings) cp "$table" "$driver_locale/InfoPlist.strings" ;;
+                    *) cp "$table" "$app_locale/"; cp "$table" "$driver_locale/" ;;
+                esac
+            done
+        done
         build_binary "$bundle/Contents/MacOS/ContourShuttle" ContourShuttle "$architecture" \
-            "${settings_sources[@]}" "$settings_root"/Application/*.swift "$settings_root/main.swift"
+            "${application_sources[@]}"
         build_binary "$driver_bundle/Contents/MacOS/ShuttleDriver" ShuttleDriver "$architecture" \
             "${driver_sources[@]}"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$driver_bundle"

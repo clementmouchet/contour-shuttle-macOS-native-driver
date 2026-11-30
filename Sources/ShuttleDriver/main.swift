@@ -14,7 +14,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let server = DriverIPCServer(handler: { [weak self] command in
-            self?.handle(command) ?? DriverResponse(error: "The driver is quitting.")
+            self?.handle(command) ?? DriverResponse(error: String(localized: "The driver is quitting."))
         }) else {
             // Another copy already owns the driver's connection for this session.
             NSApp.terminate(nil)
@@ -48,7 +48,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func handle(_ command: DriverCommand) -> DriverResponse {
-        guard !stopping else { return DriverResponse(error: "The driver is quitting.") }
+        guard !stopping else { return DriverResponse(error: String(localized: "The driver is quitting.")) }
         switch command {
         case .status:
             return DriverResponse(snapshot: DriverSnapshot(
@@ -100,13 +100,13 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.toolTip = "Shuttle OSS"
         let menu = NSMenu()
         menu.delegate = self
-        menu.addItem(.sectionHeader(title: "Connected Devices"))
+        menu.addItem(.sectionHeader(title: String(localized: "Connected Devices")))
         menu.addItem(.separator())
-        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        let settings = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit Driver", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: String(localized: "Quit Driver"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.target = NSApp
         menu.addItem(quit)
         item.menu = menu
@@ -135,7 +135,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return $0.model.productID > $1.model.productID
         }
         guard !devices.isEmpty else {
-            let item = NSMenuItem(title: "No Shuttles Connected", action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: String(localized: "No Shuttles Connected"), action: nil, keyEquivalent: "")
             item.isEnabled = false
             return [item]
         }
@@ -147,9 +147,13 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return devices.map { device in
             let model = device.model
             indices[model, default: 0] += 1
-            let suffix = (counts[model] ?? 0) > 1 ? " \(indices[model, default: 1])" : ""
-            let item = NSMenuItem(title: model.name + suffix, action: nil, keyEquivalent: "")
-            item.subtitle = "Profile: \(driver.activeProfileName(for: device, target: target))"
+            let title = (counts[model] ?? 0) > 1
+                ? String(localized: "\(model.name) \(indices[model, default: 1])",
+                         comment: "Numbered device name when several devices share a model.")
+                : model.name
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let profile = driver.activeProfileName(for: device, target: target)
+            item.subtitle = String(localized: "Profile: \(profile)")
             item.isEnabled = false
             return item
         }

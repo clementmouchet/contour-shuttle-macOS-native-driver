@@ -77,10 +77,10 @@ final class SettingsHotKey {
         var errorDescription: String? {
             switch self {
             case .modifierRequired:
-                "Include Command, Control, or Option in the shortcut."
+                String(localized: "Include Command, Control, or Option in the shortcut.")
             case .registrationFailed(let status):
-                if status == eventHotKeyExistsErr { "This shortcut is already in use. Choose another one." }
-                else { "The settings shortcut could not be registered (\(status))." }
+                if status == eventHotKeyExistsErr { String(localized: "This shortcut is already in use. Choose another one.") }
+                else { String(localized: "The settings shortcut could not be registered (\(status)).") }
             }
         }
     }

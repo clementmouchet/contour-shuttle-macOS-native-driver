@@ -6,13 +6,23 @@ struct ShortcutEditor: View {
     @ObservedObject var recorder: ShortcutRecorder
 
     private static let specialKeys: [(name: String, code: Int)] = [
-        ("Escape", kVK_Escape), ("Delete", kVK_Delete), ("Forward Delete", kVK_ForwardDelete),
-        ("Return", kVK_Return), ("Enter", kVK_ANSI_KeypadEnter), ("Tab", kVK_Tab),
-        ("Space", kVK_Space), ("Home", kVK_Home), ("End", kVK_End),
-        ("Page Up", kVK_PageUp), ("Page Down", kVK_PageDown),
-        ("Left Arrow", kVK_LeftArrow), ("Right Arrow", kVK_RightArrow),
-        ("Up Arrow", kVK_UpArrow), ("Down Arrow", kVK_DownArrow),
-        ("Help", kVK_Help), ("Clear", kVK_ANSI_KeypadClear),
+        (String(localized: "Escape"), kVK_Escape),
+        (String(localized: "Delete", comment: "Keyboard key name."), kVK_Delete),
+        (String(localized: "Forward Delete"), kVK_ForwardDelete),
+        (String(localized: "Return"), kVK_Return),
+        (String(localized: "Enter"), kVK_ANSI_KeypadEnter),
+        (String(localized: "Tab"), kVK_Tab),
+        (String(localized: "Space"), kVK_Space),
+        (String(localized: "Home"), kVK_Home),
+        (String(localized: "End"), kVK_End),
+        (String(localized: "Page Up"), kVK_PageUp),
+        (String(localized: "Page Down"), kVK_PageDown),
+        (String(localized: "Left Arrow"), kVK_LeftArrow),
+        (String(localized: "Right Arrow"), kVK_RightArrow),
+        (String(localized: "Up Arrow"), kVK_UpArrow),
+        (String(localized: "Down Arrow"), kVK_DownArrow),
+        (String(localized: "keyboard.help", defaultValue: "Help", comment: "Help key label."), kVK_Help),
+        (String(localized: "keyboard.clear", defaultValue: "Clear", comment: "Numeric keypad Clear key label."), kVK_ANSI_KeypadClear),
     ]
 
     private static let functionKeys = [
@@ -21,6 +31,10 @@ struct ShortcutEditor: View {
     ]
 
     private var modifiers: UInt64 { action.shortcut?.modifiers ?? action.modifierFlags ?? 0 }
+
+    private var recordingHint: String {
+        recorder.isRecording ? String(localized: "Cancel Recording") : String(localized: "Record Shortcut…")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -36,13 +50,13 @@ struct ShortcutEditor: View {
 
             HStack(spacing: 6) {
                 Button(action: recordShortcut) {
-                    Label(recorder.isRecording ? "Cancel Recording" : action.shortcut?.keyLabel ?? "Record Shortcut…",
+                    Label(recorder.isRecording ? recordingHint : action.shortcut?.displayKeyLabel ?? recordingHint,
                           systemImage: "record.circle")
                         .frame(maxWidth: .infinity)
                 }
-                .accessibilityLabel(recorder.isRecording ? "Cancel Recording" : "Record Shortcut")
-                .accessibilityValue(action.shortcut?.keyLabel ?? "No Key")
-                .help(recorder.isRecording ? "Cancel Recording" : "Record Shortcut…")
+                .accessibilityLabel(recorder.isRecording ? recordingHint : String(localized: "Record Shortcut"))
+                .accessibilityValue(action.shortcut?.displayKeyLabel ?? String(localized: "No Key"))
+                .help(recordingHint)
 
                 Menu {
                     Button("No Key") { selectKey(nil) }

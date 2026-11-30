@@ -234,7 +234,7 @@ enum LegacyV4 {
                     action.macroID = macroID
                     action.repeatsWhileHeld = false
                     if !macros.contains(where: { $0.id == macroID }) {
-                        macros.append(VendorMacro(id: macroID, name: entry.note ?? control.title, groups: groups))
+                        macros.append(VendorMacro(id: macroID, name: entry.note ?? control.legacyTitle, groups: groups))
                     }
                 }
                 bindings[control] = action

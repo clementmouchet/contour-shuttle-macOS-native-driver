@@ -46,7 +46,7 @@ struct ActionFields: View {
             modifierFields
         case .openApplication:
             HStack {
-                Text(action.applicationURL?.lastPathComponent ?? "No application selected")
+                Text(verbatim: action.applicationURL?.lastPathComponent ?? String(localized: "No application selected"))
                     .lineLimit(1)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 4)
@@ -63,7 +63,7 @@ struct ActionFields: View {
             Picker("Control", selection: $action.systemAction) {
                 Text("Choose a control").tag(nil as SystemAction?)
                 ForEach(SystemAction.Category.allCases) { category in
-                    Section(category.rawValue) {
+                    Section(category.title) {
                         ForEach(SystemAction.allCases.filter { $0.category == category }) {
                             Text($0.title).tag(Optional($0))
                         }
@@ -97,7 +97,7 @@ struct ActionFields: View {
                 Text("Next for Current App").tag(ProfileChoice.next)
                 Text("Previous for Current App").tag(ProfileChoice.previous)
                 Text("Automatic Selection").tag(ProfileChoice.automatic)
-                ForEach(profiles) { Text($0.name).tag(ProfileChoice.profile($0.id)) }
+                ForEach(profiles) { Text(verbatim: $0.name).tag(ProfileChoice.profile($0.id)) }
                 if case .profile(let id) = profileChoice, !profiles.contains(where: { $0.id == id }) {
                     Text("Missing Profile").tag(profileChoice)
                 }
@@ -105,7 +105,7 @@ struct ActionFields: View {
         case .macro:
             Picker("Macro", selection: $action.macroID) {
                 Text("Choose a macro").tag(nil as String?)
-                ForEach(macros) { Text($0.name).tag(Optional($0.id)) }
+                ForEach(macros) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 if let id = action.macroID, !macros.contains(where: { $0.id == id }) {
                     Text("Missing Macro").tag(Optional(id))
                 }
@@ -165,7 +165,9 @@ struct ActionFields: View {
                 }
                 Section("Slower Repeats") {
                     ForEach(Self.repeatSeconds, id: \.self) { seconds in
-                        Text(seconds == 1 ? "Every second" : "Every \(seconds) seconds")
+                        Text(verbatim: seconds == 1
+                            ? String(localized: "Every second")
+                            : String(localized: "Every \(seconds) seconds"))
                             .tag(RepeatChoice.interval(1_000 * seconds))
                     }
                 }

@@ -52,11 +52,11 @@ struct SettingsImportView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Import \(request.format.name)").font(.headline)
-                Text(request.filename).foregroundStyle(.secondary).lineLimit(1)
+                Text(verbatim: request.filename).foregroundStyle(.secondary).lineLimit(1)
             }
             if !settings.profiles.isEmpty { profileList }
             if !settings.defaults.isEmpty {
-                Toggle("Include \(MappingSettings.fallbackProfileName) mappings", isOn: $includeDefaults)
+                Toggle("Include \(MappingSettings.defaultProfileDisplayName) mappings", isOn: $includeDefaults)
             }
             if let macros = settings.macros, !macros.isEmpty {
                 Text("Import Everything includes all \(macros.count) macros. Import Selected includes the macros used by your selection.")
@@ -87,7 +87,7 @@ struct SettingsImportView: View {
             Button("Cancel", role: .cancel) { confirmation = nil }
             Button("Import") { apply(pending) }
         } message: { pending in
-            Text(confirmationMessage(for: pending.merge))
+            Text(verbatim: confirmationMessage(for: pending.merge))
         }
     }
 
@@ -108,8 +108,8 @@ struct SettingsImportView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(profile.name)
-                        Text(profile.bundleID).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: profile.name)
+                        Text(verbatim: profile.bundleID).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .toggleStyle(.checkbox)
@@ -138,12 +138,16 @@ struct SettingsImportView: View {
 
     private func confirmationMessage(for merge: SettingsMerge) -> String {
         var changes = merge.profileTargetChanges.map { change in
-            let oldApp = change.oldBundleID.isEmpty ? "manual selection" : change.oldBundleID
-            let newApp = change.newBundleID.isEmpty ? "manual selection" : change.newBundleID
-            return "“\(change.name)” will change from \(oldApp) to \(newApp)."
+            let manualSelection = String(localized: "manual selection", comment: "A profile with no target application.")
+            let oldApp = change.oldBundleID.isEmpty ? manualSelection : change.oldBundleID
+            let newApp = change.newBundleID.isEmpty ? manualSelection : change.newBundleID
+            return String(localized: "“\(change.name)” will change from \(oldApp) to \(newApp).",
+                          comment: "The profile name, old target application, and new target application.")
         }
         if merge.replacementCount > 0 {
-            changes.insert("Import will replace \(merge.replacementCount) matching device mappings or macros.", at: 0)
+            changes.insert(
+                String(localized: "Import will replace \(merge.replacementCount) matching device mappings or macros."), at: 0
+            )
         }
         return changes.joined(separator: "\n")
     }
