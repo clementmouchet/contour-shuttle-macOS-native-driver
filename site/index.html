@@ -9,6 +9,7 @@
   <title>Shuttle OSS for macOS</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/feature-carousel.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,7 +30,7 @@
   <main id="main" tabindex="-1">
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Shuttle OSS for macOS</h1>
+        <h1 id="hero-title">Shuttle OSS<sup class="hero-footnote"><a href="#oss-note" id="oss-note-ref" role="doc-noteref" aria-label="OSS footnote">1</a></sup> for macOS</h1>
         <p class="lead">An open-source driver for <strong>Contour ShuttleXpress</strong>, <strong>ShuttlePRO v2</strong>, and <strong>ShuttlePRO v1</strong>. Map your buttons, jog dial, and shuttle ring to the tools you use.</p>
         <div class="actions">
           $if(has-apple-silicon)$
@@ -49,49 +50,127 @@
           <li class="pending">ShuttlePRO v1 hardware testing pending</li>
         </ul>
       </div>
-      <figure class="hero-image">
-        <a class="screenshot" href="images/pro-v2-mapping.png">
-          <img src="images/pro-v2-mapping.png" width="$pro-v2-mapping-width$" height="$pro-v2-mapping-height$" alt="Shuttle OSS Settings showing the ShuttlePRO v2 device diagram and a keyboard shortcut assigned to a button." fetchpriority="high">
-        </a>
-        <figcaption>Map a physical control directly from the ShuttlePRO v2 diagram.</figcaption>
-      </figure>
+      <div class="feature-showcase" role="region" aria-roledescription="carousel" aria-label="Shuttle OSS feature previews">
+        <div class="showcase-tabs" role="tablist" aria-label="Feature previews" hidden>
+          <button type="button" id="tab-devices" role="tab" aria-selected="true" aria-controls="showcase-devices">Devices</button>
+          <button type="button" id="tab-mappings" role="tab" aria-selected="false" aria-controls="showcase-mappings" tabindex="-1">Mappings</button>
+          <button type="button" id="tab-shuttle" role="tab" aria-selected="false" aria-controls="showcase-shuttle" tabindex="-1">Shuttle</button>
+          <button type="button" id="tab-profiles" role="tab" aria-selected="false" aria-controls="showcase-profiles" tabindex="-1">Profiles</button>
+        </div>
+        <section class="showcase-slide" id="showcase-devices" role="tabpanel" aria-labelledby="tab-devices" tabindex="0">
+          <div class="showcase-media device-lineup">
+            <figure class="showcase-device">
+              <img src="assets/ShuttleXpress.svg" width="390" height="452" alt="" fetchpriority="high">
+              <figcaption>Shuttle<wbr>Xpress</figcaption>
+            </figure>
+            <figure class="showcase-device">
+              <img src="assets/ShuttleProV2.svg" width="320" height="580" alt="" fetchpriority="high">
+              <figcaption>ShuttlePRO v2</figcaption>
+            </figure>
+            <figure class="showcase-device">
+              <img src="assets/ShuttleProV1.svg" width="320" height="580" alt="" fetchpriority="high">
+              <figcaption>ShuttlePRO v1</figcaption>
+            </figure>
+          </div>
+          <div class="showcase-caption">
+            <h2>Supports all three Shuttle models</h2>
+            <p>Connect multiple devices and give each its own mappings.</p>
+          </div>
+        </section>
+        <section class="showcase-slide" id="showcase-mappings" role="tabpanel" aria-labelledby="tab-mappings" tabindex="0" hidden>
+          <a class="showcase-media screenshot" href="images/pro-v2-mapping.png">
+            <img src="images/pro-v2-mapping.png" width="$pro-v2-mapping-width$" height="$pro-v2-mapping-height$" alt="Pro v2 diagram with button 3 selected and assigned to the space bar." loading="lazy">
+          </a>
+          <div class="showcase-caption">
+            <h2>Map controls on the diagram</h2>
+            <p>Select a button, the jog, or the ring directly on the device diagram.</p>
+          </div>
+        </section>
+        <section class="showcase-slide" id="showcase-shuttle" role="tabpanel" aria-labelledby="tab-shuttle" tabindex="0" hidden>
+          <a class="showcase-media screenshot" href="images/shuttle-transitions.png">
+            <img src="images/shuttle-transitions.png" width="$shuttle-transitions-width$" height="$shuttle-transitions-height$" alt="Shuttle position track with a transition selected between positions 2 and 3." loading="lazy">
+          </a>
+          <div class="showcase-caption">
+            <h2>Map detents and transitions</h2>
+            <p>Map positions and transitions or scroll faster as you turn the ring.</p>
+          </div>
+        </section>
+        <section class="showcase-slide" id="showcase-profiles" role="tabpanel" aria-labelledby="tab-profiles" tabindex="0" hidden>
+          <a class="showcase-media screenshot" href="images/app-profiles.png">
+            <img src="images/app-profiles.png" width="$app-profiles-width$" height="$app-profiles-height$" alt="Settings sidebar with profiles and their matching macOS app icons." loading="lazy">
+          </a>
+          <div class="showcase-caption">
+            <h2>Switch profiles automatically</h2>
+            <p>Keep separate shortcuts for Finder, Preview, and your editing apps.</p>
+          </div>
+        </section>
+      </div>
     </section>
 
     <section class="feature-section" id="features" aria-labelledby="feature-title">
       <div class="shell">
         <div class="section-heading">
-          <h2 id="feature-title">Customize each control</h2>
-          <p>Give each app its own profile, then switch automatically as you work. Connect multiple Shuttle devices to use independent mappings.</p>
+          <h2 id="feature-title">Features</h2>
         </div>
         <div class="feature-grid">
           <article class="feature">
-            <a class="screenshot" href="images/xpress-shortcuts.png">
-              <img src="images/xpress-shortcuts.png" width="$xpress-shortcuts-width$" height="$xpress-shortcuts-height$" alt="ShuttleXpress list view showing button assignments and the keyboard shortcut editor." loading="lazy">
+            <a class="screenshot" href="images/pro-v2-mapping.png">
+              <img src="images/pro-v2-mapping.png" width="$pro-v2-mapping-width$" height="$pro-v2-mapping-height$" alt="ShuttlePRO v2 diagram with button 3 selected and its playback shortcut open in the inspector." loading="lazy">
             </a>
             <div class="feature-copy">
-              <h3>Shortcuts and macros</h3>
-              <p>Record chords, hold modifiers, type text, open apps, or run a sequence of actions.</p>
-              <a class="text-link" href="guide.html#map-a-control">Map a control <span aria-hidden="true">→</span></a>
+              <h3>Visual control mapping</h3>
+              <p>Click a button, jog dial, or shuttle ring to edit its assignment. Live highlights show which controls are sending input as you test.</p>
+              <a class="text-link" href="guide.html#map-a-control">Map a control</a>
+            </div>
+          </article>
+          <article class="feature">
+            <a class="screenshot" href="images/xpress-shortcuts.png">
+              <img src="images/xpress-shortcuts.png" width="$xpress-shortcuts-width$" height="$xpress-shortcuts-height$" alt="ShuttleXpress assignments in List view with a shortcut, modifiers, and repetition settings in the inspector." loading="lazy">
+            </a>
+            <div class="feature-copy">
+              <h3>Shortcuts and system actions</h3>
+              <p>Record a keyboard shortcut and set its repeat rate. Assign text, mouse clicks, app launches, or system actions like Mission Control.</p>
+              <a class="text-link" href="guide.html#use-system-controls">See system controls</a>
             </div>
           </article>
           <article class="feature">
             <a class="screenshot" href="images/shuttle-transitions.png">
-              <img src="images/shuttle-transitions.png" width="$shuttle-transitions-width$" height="$shuttle-transitions-height$" alt="The shuttle ring editor showing detent positions, directional arrows, and transition settings." loading="lazy">
+              <img src="images/shuttle-transitions.png" width="$shuttle-transitions-width$" height="$shuttle-transitions-height$" alt="Shuttle ring track with the transition between Right 2 and Right 3 selected." loading="lazy">
             </a>
             <div class="feature-copy">
-              <h3>Shuttle positions and transitions</h3>
-              <p>Set an action at a detent or between two positions. Use the ring’s position to dial in scroll speed.</p>
-              <a class="text-link" href="guide.html#map-the-shuttle-ring">Map the shuttle ring <span aria-hidden="true">→</span></a>
+              <h3>Smooth scrolling and transitions</h3>
+              <p>Turn the ring farther from center to scroll faster. Assign actions to individual detents or run an action when the ring moves between two positions.</p>
+              <a class="text-link" href="guide.html#map-the-shuttle-ring">Map the shuttle ring</a>
+            </div>
+          </article>
+          <article class="feature">
+            <a class="screenshot" href="images/app-profiles.png">
+              <img src="images/app-profiles.png" width="$app-profiles-width$" height="$app-profiles-height$" alt="Application profiles in the Settings sidebar with a selected profile and its device mappings." loading="lazy">
+            </a>
+            <div class="feature-copy">
+              <h3>Profiles that follow your apps</h3>
+              <p>Set up playback controls for QuickTime and page navigation for Preview. Profiles switch as you change apps, and each Shuttle keeps its own mappings. Rename or duplicate a profile, or rebind it to another app.</p>
+              <a class="text-link" href="guide.html#create-and-switch-profiles">Create and switch profiles</a>
+            </div>
+          </article>
+          <article class="feature">
+            <a class="screenshot" href="images/macro-editor.png">
+              <img src="images/macro-editor.png" width="$macro-editor-width$" height="$macro-editor-height$" alt="Shuttle OSS macro editor showing a selected macro and its editable steps." loading="lazy">
+            </a>
+            <div class="feature-copy">
+              <h3>Multi-step macros</h3>
+              <p>Chain shortcuts, text, and mouse actions with delays between steps. Group steps into separate sequences to cycle through them on successive presses.</p>
+              <a class="text-link" href="guide.html#use-macros">Build a macro</a>
             </div>
           </article>
           <article class="feature">
             <a class="screenshot" href="images/import-profiles.png">
-              <img src="images/import-profiles.png" width="$import-profiles-width$" height="$import-profiles-height$" alt="Shuttle OSS import preview showing a list of profiles with checkboxes for selective import." loading="lazy">
+              <img src="images/import-profiles.png" width="$import-profiles-width$" height="$import-profiles-height$" alt="Import preview with checkboxes for selecting profiles from a Contour configuration." loading="lazy">
             </a>
             <div class="feature-copy">
-              <h3>Bring your existing profiles</h3>
-              <p>Import profiles from the official Contour v4 and v5 drivers. Export a native backup to transfer your setup.</p>
-              <a class="text-link" href="guide.html#import-and-export-configurations">Import or export settings <span aria-hidden="true">→</span></a>
+              <h3>Profile import and backups</h3>
+              <p>Choose which profiles to bring over from Contour v4 or v5, along with their macros. Export your full setup or an individual profile as a native backup.</p>
+              <a class="text-link" href="guide.html#import-and-export-configurations">Import or export settings</a>
             </div>
           </article>
         </div>
@@ -114,7 +193,11 @@
 
   <footer class="footer">
     <div class="shell footer-inner">
-      <p>Shuttle OSS is an independent, unofficial project by Clément Mouchet, unaffiliated with Contour Design.</p>
+      <div class="footer-notices">
+        <p id="oss-note" role="doc-footnote"><sup>1</sup> OSS stands for <strong>Open Source Software</strong>. <a href="#oss-note-ref" role="doc-backlink" aria-label="Back to the OSS footnote reference">↩</a></p>
+        <p>Shuttle OSS is an independent, unofficial project by Clément Mouchet, unaffiliated with Contour Design.</p>
+        <p>The names Contour Design, ShuttlePRO, and ShuttleXpress identify compatible hardware. macOS is a trademark of Apple Inc., registered in the U.S. and other countries and regions. Other trademarks belong to their respective owners.</p>
+      </div>
       <a href="https://github.com/clementmouchet/contour-shuttle-macOS-native-driver/blob/main/LICENSE">MIT License</a>
     </div>
   </footer>

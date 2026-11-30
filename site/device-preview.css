@@ -1,0 +1,20 @@
+:root { color: #2b405d; }
+#body { stroke-opacity: 0.5; }
+#cable { stroke-opacity: 0.5; }
+#buttons { stroke-opacity: 0.46; }
+
+@media (prefers-color-scheme: dark) {
+  :root { color: #d5e0f4; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #body, #cable, #buttons path {
+    stroke-dasharray: 1;
+    animation: draw-outline 0.95s ease-out both;
+  }
+  #buttons path { animation-delay: 0.22s; }
+  #wheel, #button-labels { animation: reveal-detail 0.46s ease-out 0.52s both; }
+
+  @keyframes draw-outline { from { stroke-dashoffset: 1; fill-opacity: 0; } }
+  @keyframes reveal-detail { from { opacity: 0; } }
+}

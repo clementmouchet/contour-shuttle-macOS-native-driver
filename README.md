@@ -1,10 +1,14 @@
 # Shuttle OSS for macOS
 
-A native macOS app and user-space USB driver for Contour Shuttle devices. It uses `SwiftUI`, `AppKit`, `IOKit`, and `Core Graphics` and runs in the signed-in user’s session. Each model has independent mappings, and multiple devices can be connected at once.
+Shuttle OSS[^oss] is a native macOS app and user-space USB driver for Contour Shuttle devices. It uses `SwiftUI`, `AppKit`, `IOKit`, and `Core Graphics` and runs in the signed-in user’s session. Each model has independent mappings, and multiple devices can be connected at once.
 
-**Independent project.** This is an unofficial driver for hardware manufactured by Contour Design. Clément Mouchet and this project are unaffiliated with Contour Design.
-
-The software is provided **as is**, without warranty of any kind. The [MIT License](LICENSE) sets out the full terms, including the limitation of liability.
+> **Independent project.** This is an unofficial driver for hardware manufactured by Contour Design. Clément Mouchet 
+> and this project are unaffiliated with Contour Design.
+> 
+> The names Contour Design, ShuttlePRO, and ShuttleXpress identify compatible hardware. macOS is a trademark of Apple 
+> Inc., registered in the U.S. and other countries and regions. Other trademarks belong to their respective owners.
+> 
+> The software is provided **as is**, without warranty of any kind. The [MIT License](LICENSE) sets out the full terms, including the limitation of liability.
 
 [Project website](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/) · [Illustrated user guide](docs/UserGuide.md)
 
@@ -171,7 +175,9 @@ The capture keeps full 2× window detail and transparent shadows. It uses macOS 
 
 After editing `docs/UserGuide.md`, run `./scripts/update-help.sh` to refresh the offline Help book bundled with the app. Commit the rendered HTML along with the Markdown changes.
 
-On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. The published site and PDF use the screenshots committed in `docs/images`.
+Run `./scripts/capture-screenshots.sh --site --native` to refresh the website’s profile and macro screenshots in `site/images`.
+
+On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. Published builds use the committed screenshots.
 
 ## Localize Shuttle OSS
 
@@ -202,3 +208,5 @@ The app opens the physical USB interfaces in shared mode. If macOS reports a dev
 ## References
 
 The ShuttleXpress and ShuttlePRO v2 report format and button bits were cross-checked against hardware HID descriptors and community drivers. ShuttlePRO v1 support uses the five-byte report format documented by LinuxCNC and the USB IDs listed by Kdenlive. [OpenContourShuttle](https://github.com/EMATech/OpenContourShuttle), [shuttle_pro_v2_driver](https://github.com/Twix166/shuttle_pro_v2_driver), [LinuxCNC shuttle driver](https://github.com/LinuxCNC/linuxcnc/blob/master/src/hal/user_comps/shuttle.c), [Kdenlive device table](https://github.com/KDE/kdenlive/blob/master/src/lib/external/media_ctrl/mediactrl.c#L237-L245)
+
+[^oss]: OSS stands for **Open Source Software**.

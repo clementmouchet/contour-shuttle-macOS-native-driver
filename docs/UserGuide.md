@@ -1,6 +1,6 @@
 # Shuttle OSS User Guide
 
-> Shuttle OSS is an independent, unofficial driver for hardware manufactured by [Contour Design](https://www.contourdesign.eu/).
+> Shuttle OSS[^oss] is an independent, unofficial driver for hardware manufactured by [Contour Design](https://www.contourdesign.eu/).
 > The author of this project is not affiliated with Contour Design.
 > The software is provided **as is**, without warranty of any kind, under the MIT License.
 
@@ -145,3 +145,5 @@ To erase local preferences, profiles, and macros too, quit the app and run this 
 ```sh
 defaults delete io.github.clementmouchet.shuttle-oss
 ```
+
+[^oss]: OSS stands for **Open Source Software**.
