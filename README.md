@@ -14,7 +14,8 @@ The software is provided **as is**, without warranty of any kind. The [MIT Licen
 - Assign mappings per application. Switching apps selects that app’s profile automatically.
 - See which controls are active on the interactive device drawings. Enable launch at login from Settings.
 
-![Shuttle OSS Settings with the ShuttlePRO v2 diagram, application profiles, and the keyboard shortcut editor for Button 3.](docs/images/pro-v2-mapping.png)
+![Shuttle OSS Settings with the ShuttlePRO v2 diagram, application profiles, and the keyboard shortcut editor for 
+Right 2 to Right 3](docs/images/shuttle-transitions.png)
 
 ## Device compatibility
 
