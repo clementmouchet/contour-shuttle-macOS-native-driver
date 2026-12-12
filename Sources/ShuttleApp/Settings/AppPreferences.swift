@@ -1,11 +1,21 @@
 import AppKit
 import Combine
 
+enum MappingViewMode: String {
+    case diagram, preview, list
+}
+
 final class AppPreferences: ObservableObject {
-    @Published private(set) var showsMenuBarIcon: Bool {
+    @Published private(set) var menuBarVisibility: MenuBarVisibility {
         didSet {
-            defaults.set(showsMenuBarIcon, forKey: SharedDriverSettings.menuBarKey)
-            onMenuBarVisibilityChanged?(showsMenuBarIcon)
+            defaults.set(menuBarVisibility.rawValue, forKey: SharedDriverSettings.menuBarVisibilityKey)
+            onMenuBarVisibilityChanged?(menuBarVisibility)
+        }
+    }
+    @Published private(set) var showsProfileSwitchOverlay: Bool {
+        didSet {
+            defaults.set(showsProfileSwitchOverlay, forKey: SharedDriverSettings.profileSwitchOverlayKey)
+            onProfileSwitchOverlayChanged?(showsProfileSwitchOverlay)
         }
     }
     @Published private(set) var appIconChoice: AppIconChoice {
@@ -20,27 +30,32 @@ final class AppPreferences: ObservableObject {
     @Published private(set) var sidebarWidth: Double {
         didSet { defaults.set(sidebarWidth, forKey: Self.sidebarWidthKey) }
     }
-    @Published private(set) var showsMappingsAsList: Bool {
-        didSet { defaults.set(showsMappingsAsList, forKey: Self.mappingViewKey) }
+    @Published private(set) var mappingViewMode: MappingViewMode {
+        didSet {
+            defaults.set(mappingViewMode.rawValue, forKey: Self.mappingViewModeKey)
+            defaults.set(mappingViewMode == .list, forKey: Self.legacyMappingViewKey)
+        }
     }
     @Published private(set) var settingsShortcut: Shortcut
     @Published private(set) var isInstalling = false
     @Published var showsDriverSettings = false
     @Published var showsAccessibilitySetup = false
+    @Published private(set) var hasOfferedAccessibilitySetup = false
+    @Published var pendingImportURLs: [URL] = []
 
-    var onMenuBarVisibilityChanged: ((Bool) -> Void)?
+    var onMenuBarVisibilityChanged: ((MenuBarVisibility) -> Void)?
+    var onProfileSwitchOverlayChanged: ((Bool) -> Void)?
     var onRegisterShortcut: ((Shortcut) throws -> Void)?
     var onOpenDriver: ((URL, @escaping (Error?) -> Void) -> Void)?
 
     var isDriverInstalled: Bool { installer.isRunningFromApplications }
-    var hasOfferedAccessibilitySetup: Bool { defaults.bool(forKey: Self.accessibilitySetupKey) }
 
     private static let appIconKey = "AppIconChoice"
-    private static let accessibilitySetupKey = "HasOfferedDriverAccessibilitySetup"
     private static let deviceFilterKey = "HidesDisconnectedDevices"
     private static let profileFilterKey = "HidesProfilesForMissingApps"
     private static let sidebarWidthKey = "ProfileSidebarWidth"
-    private static let mappingViewKey = "ShowsMappingsAsList"
+    private static let mappingViewModeKey = "MappingViewMode"
+    private static let legacyMappingViewKey = "ShowsMappingsAsList"
     private let defaults: UserDefaults
     private let installer: DriverInstaller
     private let history: SettingsHistory?
@@ -49,17 +64,29 @@ final class AppPreferences: ObservableObject {
         self.defaults = defaults
         self.history = history
         installer = DriverInstaller(source: bundleURL)
-        showsMenuBarIcon = SharedDriverSettings.showsMenuBarIcon(in: defaults)
+        menuBarVisibility = SharedDriverSettings.menuBarVisibility(in: defaults)
+        showsProfileSwitchOverlay = defaults.bool(forKey: SharedDriverSettings.profileSwitchOverlayKey)
         appIconChoice = defaults.string(forKey: Self.appIconKey).flatMap(AppIconChoice.init(rawValue:)) ?? .automatic
-        hidesDisconnectedDevices = defaults.bool(forKey: Self.deviceFilterKey)
+        hidesDisconnectedDevices = defaults.object(forKey: Self.deviceFilterKey) as? Bool ?? true
         hidesProfilesForMissingApps = defaults.bool(forKey: Self.profileFilterKey)
         sidebarWidth = defaults.object(forKey: Self.sidebarWidthKey) == nil ? 215 : defaults.double(forKey: Self.sidebarWidthKey)
-        showsMappingsAsList = defaults.bool(forKey: Self.mappingViewKey)
+        let savedMappingView = defaults.string(forKey: Self.mappingViewModeKey)
+        if savedMappingView == "notes" {
+            mappingViewMode = .preview
+            defaults.set(MappingViewMode.preview.rawValue, forKey: Self.mappingViewModeKey)
+        } else {
+            mappingViewMode = savedMappingView.flatMap(MappingViewMode.init(rawValue:))
+                ?? (defaults.bool(forKey: Self.legacyMappingViewKey) ? .list : .diagram)
+        }
         settingsShortcut = SharedDriverSettings.shortcut(in: defaults)
     }
 
-    func setMenuBarIconVisible(_ visible: Bool) {
-        change(visible, at: \.showsMenuBarIcon, named: String(localized: "Change Menu Bar Visibility"))
+    func setMenuBarVisibility(_ visibility: MenuBarVisibility) {
+        change(visibility, at: \.menuBarVisibility, named: String(localized: "Change Menu Bar Visibility"))
+    }
+
+    func setShowsProfileSwitchOverlay(_ show: Bool) {
+        change(show, at: \.showsProfileSwitchOverlay, named: String(localized: "Change Profile Switch Overlay"))
     }
 
     func setAppIconChoice(_ choice: AppIconChoice) {
@@ -78,8 +105,8 @@ final class AppPreferences: ObservableObject {
         change(width, at: \.sidebarWidth, named: String(localized: "Resize Sidebar"))
     }
 
-    func setShowsMappingsAsList(_ asList: Bool) {
-        change(asList, at: \.showsMappingsAsList, named: String(localized: "Change Mapping View"))
+    func setMappingViewMode(_ mode: MappingViewMode) {
+        change(mode, at: \.mappingViewMode, named: String(localized: "Change Mapping View"))
     }
 
     private func change<Value: Equatable>(
@@ -112,8 +139,11 @@ final class AppPreferences: ObservableObject {
     }
 
     func presentAccessibilitySetup() {
-        defaults.set(true, forKey: Self.accessibilitySetupKey)
         showsAccessibilitySetup = true
+    }
+
+    func recordAccessibilitySetupOffer() {
+        hasOfferedAccessibilitySetup = true
     }
 
     func offerDriverInstallation() {

@@ -25,9 +25,9 @@ struct MacroEditor: View {
                         Text(verbatim: macro.name).tag(macro.id)
                     }
                     HStack {
-                        Button(action: addMacro) { Image(systemName: "plus") }
+                        Button(action: addMacro) { macroListIcon(adding: true) }
                             .accessibilityLabel("Add macro")
-                        Button(action: removeMacro) { Image(systemName: "minus") }
+                        Button(action: removeMacro) { macroListIcon(adding: false) }
                             .disabled(selectedID == nil)
                             .accessibilityLabel("Remove macro")
                         Spacer()
@@ -54,6 +54,7 @@ struct MacroEditor: View {
             }
             .padding(12)
         }
+        .nativeSettingsButton(fallback: .automatic)
         .frame(width: 810, height: 520)
         .onChange(of: selectedID) { selectGroup(0) }
         .onDisappear { recorder.stop() }
@@ -63,7 +64,7 @@ struct MacroEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("Name", text: macro.name)
             HStack {
-                Picker("Group", selection: Binding(get: { groupIndex }, set: selectGroup)) {
+                NativeSettingsPicker("Group", selection: Binding(get: { groupIndex }, set: selectGroup)) {
                     ForEach(macro.wrappedValue.groups.indices, id: \.self) { index in
                         Text("Group \(index + 1)").tag(index)
                     }
@@ -105,7 +106,7 @@ struct MacroEditor: View {
                             steps.wrappedValue.remove(at: stepIndex)
                             selectStep(nil)
                         }
-                    } label: { Image(systemName: "minus") }
+                    } label: { macroListIcon(adding: false) }
                     .help("Remove step")
                     .accessibilityLabel("Remove step")
                     .disabled(stepIndex == nil)
@@ -135,6 +136,17 @@ struct MacroEditor: View {
                 }
             }
         }
+    }
+
+    private func macroListIcon(adding: Bool) -> some View {
+        ZStack {
+            Capsule().frame(width: 11, height: 1.5)
+            if adding {
+                Capsule().frame(width: 1.5, height: 11)
+            }
+        }
+        .frame(width: 18, height: 18)
+        .accessibilityHidden(true)
     }
 
     private func addMacro() {

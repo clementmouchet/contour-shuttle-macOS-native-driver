@@ -12,6 +12,17 @@ enum DriverCommand: Codable {
     case stop
     case setShortcut(Shortcut)
     case setMenuBarVisible(Bool)
+    case setAlwaysShowMenuBarIcon(Bool)
+    case setMenuBarVisibility(MenuBarVisibility)
+    case setProfileSwitchOverlay(Bool)
+    case setCombinationCapture(token: UUID?, model: ShuttleModel?)
+    case appMenuShortcuts(bundleID: String)
+}
+
+struct RecordedShuttleCombination: Codable, Equatable {
+    let token: UUID
+    let combination: ShuttleCombination
+    let model: ShuttleModel
 }
 
 struct DriverSnapshot: Codable, Equatable {
@@ -22,35 +33,82 @@ struct DriverSnapshot: Codable, Equatable {
     let hidError: String?
     let deviceErrors: [UInt64: DeviceOpenError]
     let shortcutError: String?
+    var recordedCombination: RecordedShuttleCombination? = nil
+    var activeProfileIDsByDevice: [UInt64: String]? = nil
 }
 
 struct DriverResponse: Codable {
     var snapshot: DriverSnapshot? = nil
     var error: String? = nil
+    var appMenuShortcuts: [AppShortcutMatch]? = nil
 }
 
 private enum DriverIPC {
     static let portName = "\(SharedDriverSettings.appIdentifier).ipc.v1.\(getuid())"
+    static let menuPortName = "\(SharedDriverSettings.appIdentifier).menus.v1.\(getuid())"
     static let messageID: Int32 = 1
 }
 
 final class DriverIPCServer {
-    private let handler: (DriverCommand) -> DriverResponse
-    private let decoder = JSONDecoder()
-    private let encoder = JSONEncoder()
+    private final class Receiver {
+        let handler: (DriverCommand) -> DriverResponse
+        let decoder = JSONDecoder()
+        let encoder = JSONEncoder()
+
+        init(handler: @escaping (DriverCommand) -> DriverResponse) {
+            self.handler = handler
+        }
+
+        func reply(to data: Data) -> Data? {
+            let response: DriverResponse
+            do {
+                response = handler(try decoder.decode(DriverCommand.self, from: data))
+            } catch {
+                response = DriverResponse(error: String(localized: "The driver couldn’t read the request."))
+            }
+            return try? encoder.encode(response)
+        }
+    }
+
     private var port: CFMessagePort?
     private var source: CFRunLoopSource?
 
-    init?(name: String = DriverIPC.portName, handler: @escaping (DriverCommand) -> DriverResponse) {
-        self.handler = handler
+    static func menuShortcuts(handler: @escaping (String) -> DriverResponse) -> DriverIPCServer? {
+        DriverIPCServer(name: DriverIPC.menuPortName, queue: DispatchQueue(label: DriverIPC.menuPortName, qos: .userInitiated)) { command in
+            guard case .appMenuShortcuts(let bundleID) = command else {
+                return DriverResponse(error: String(localized: "This connection only reads app menu shortcuts."))
+            }
+            return handler(bundleID)
+        }
+    }
+
+    init?(
+        name: String = DriverIPC.portName, queue: DispatchQueue? = nil,
+        handler: @escaping (DriverCommand) -> DriverResponse
+    ) {
+        let receiver = Receiver(handler: handler)
         var context = CFMessagePortContext(
-            version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
-            retain: nil, release: nil, copyDescription: nil
+            version: 0, info: Unmanaged.passUnretained(receiver).toOpaque(),
+            retain: { pointer in
+                guard let pointer else { return nil }
+                return UnsafeRawPointer(Unmanaged<Receiver>.fromOpaque(pointer).retain().toOpaque())
+            },
+            release: { pointer in
+                if let pointer { Unmanaged<Receiver>.fromOpaque(pointer).release() }
+            },
+            copyDescription: nil
         )
         var existing = DarwinBoolean(false)
-        guard let port = CFMessagePortCreateLocal(kCFAllocatorDefault, name as CFString, Self.receive, &context, &existing),
+        let newPort = withExtendedLifetime(receiver) {
+            CFMessagePortCreateLocal(kCFAllocatorDefault, name as CFString, Self.receive, &context, &existing)
+        }
+        guard let port = newPort,
               !existing.boolValue else { return nil }
         self.port = port
+        if let queue {
+            CFMessagePortSetDispatchQueue(port, queue)
+            return
+        }
         guard let source = CFMessagePortCreateRunLoopSource(kCFAllocatorDefault, port, 0) else { return nil }
         self.source = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
@@ -63,18 +121,8 @@ final class DriverIPCServer {
 
     private static let receive: CFMessagePortCallBack = { _, messageID, data, info in
         guard messageID == DriverIPC.messageID, let data, let info else { return nil }
-        let server = Unmanaged<DriverIPCServer>.fromOpaque(info).takeUnretainedValue()
-        return server.reply(to: data as Data).map { Unmanaged.passRetained($0 as CFData) }
-    }
-
-    private func reply(to data: Data) -> Data? {
-        let response: DriverResponse
-        do {
-            response = handler(try decoder.decode(DriverCommand.self, from: data))
-        } catch {
-            response = DriverResponse(error: String(localized: "The driver couldn’t read the request."))
-        }
-        return try? encoder.encode(response)
+        let receiver = Unmanaged<Receiver>.fromOpaque(info).takeUnretainedValue()
+        return receiver.reply(to: data as Data).map { Unmanaged.passRetained($0 as CFData) }
     }
 }
 
@@ -90,22 +138,32 @@ final class DriverIPCClient {
     }
 
     func send(_ command: DriverCommand) throws -> DriverResponse {
+        if case .appMenuShortcuts = command {
+            let menuPort = CFMessagePortCreateRemote(kCFAllocatorDefault, DriverIPC.menuPortName as CFString)
+            return try send(command, through: menuPort, timeout: 3)
+        }
         if port == nil || !CFMessagePortIsValid(port) {
             port = CFMessagePortCreateRemote(kCFAllocatorDefault, name as CFString)
         }
+        do {
+            return try send(command, through: port, timeout: 0.4)
+        } catch Failure.noReply {
+            port = nil
+            throw Failure.noReply
+        }
+    }
+
+    private func send(_ command: DriverCommand, through port: CFMessagePort?, timeout: TimeInterval) throws -> DriverResponse {
         guard let port else { throw Failure.unavailable }
 
         let data = try encoder.encode(command)
         var result: Unmanaged<CFData>?
         let status = CFMessagePortSendRequest(
-            port, DriverIPC.messageID, data as CFData, 0.2, 0.4,
+            port, DriverIPC.messageID, data as CFData, 0.2, timeout,
             "ShuttleOSSDriverReply" as CFString, &result
         )
         let reply = result?.takeRetainedValue()
-        guard status == kCFMessagePortSuccess, let reply else {
-            self.port = nil
-            throw Failure.noReply
-        }
+        guard status == kCFMessagePortSuccess, let reply else { throw Failure.noReply }
         return try decoder.decode(DriverResponse.self, from: reply as Data)
     }
 

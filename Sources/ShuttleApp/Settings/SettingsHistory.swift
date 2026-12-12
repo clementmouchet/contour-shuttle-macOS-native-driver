@@ -45,6 +45,10 @@ final class SettingsHistory {
         past[past.count - 1].coalescingKey = nil
     }
 
+    func discardRedo() {
+        future.removeAll()
+    }
+
     func undo() throws {
         finishCoalescing()
         guard let change = past.last else { return }

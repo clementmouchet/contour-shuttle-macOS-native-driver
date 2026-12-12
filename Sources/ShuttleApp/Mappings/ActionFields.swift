@@ -14,7 +14,7 @@ struct ActionFields: View {
 
     var body: some View {
         Group {
-            Picker("Action", selection: Binding(get: { action.kind }, set: changeKind)) {
+            NativeSettingsPicker("Action", selection: Binding(get: { action.kind }, set: changeKind)) {
                 ForEach(ActionKind.allCases.filter { control != nil || $0 != .macro }) { item in
                     Text(item.title).tag(item)
                 }
@@ -37,7 +37,7 @@ struct ActionFields: View {
         case .shortcut:
             ShortcutEditor(action: $action, recorder: recorder)
         case .scroll:
-            Picker("Direction", selection: $action.scrollDirection) {
+            NativeSettingsPicker("Direction", selection: $action.scrollDirection) {
                 ForEach(ScrollDirection.allCases) { Text($0.title).tag($0) }
             }
             if !action.usesSmoothShuttleScroll {
@@ -53,14 +53,21 @@ struct ActionFields: View {
                 Button("Choose…", action: chooseApplication)
                     .accessibilityLabel("Choose application to open")
             }
+        case .openWebsite:
+            TextField("Website URL", text: textBinding(\.websiteAddress, field: .websiteAddress))
+                .focused($focusedText, equals: .websiteAddress)
+            if action.websiteAddress != nil, action.websiteURL == nil {
+                Text("Enter an HTTP or HTTPS URL.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         case .mouse:
-            Picker("Click", selection: $action.mouseAction) {
+            NativeSettingsPicker("Click", selection: $action.mouseAction) {
                 Text("Choose a click").tag(nil as MouseAction?)
                 ForEach(MouseAction.allCases) { Text($0.title).tag(Optional($0)) }
             }
             modifierFields
         case .system:
-            Picker("Control", selection: $action.systemAction) {
+            NativeSettingsPicker("Control", selection: $action.systemAction, fallback: .menu) {
                 Text("Choose a control").tag(nil as SystemAction?)
                 ForEach(SystemAction.Category.allCases) { category in
                     Section(category.title) {
@@ -70,7 +77,6 @@ struct ActionFields: View {
                     }
                 }
             }
-            .pickerStyle(.menu)
             if action.systemAction == .energyMode {
                 Text("Opens macOS settings where you can choose an energy mode.")
                     .font(.caption)
@@ -93,7 +99,7 @@ struct ActionFields: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         case .switchProfile:
-            Picker("Profile", selection: Binding(get: { profileChoice }, set: setProfileChoice)) {
+            NativeSettingsPicker("Profile", selection: Binding(get: { profileChoice }, set: setProfileChoice)) {
                 Text("Next for Current App").tag(ProfileChoice.next)
                 Text("Previous for Current App").tag(ProfileChoice.previous)
                 Text("Automatic Selection").tag(ProfileChoice.automatic)
@@ -103,7 +109,7 @@ struct ActionFields: View {
                 }
             }
         case .macro:
-            Picker("Macro", selection: $action.macroID) {
+            NativeSettingsPicker("Macro", selection: $action.macroID) {
                 Text("Choose a macro").tag(nil as String?)
                 ForEach(macros) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 if let id = action.macroID, !macros.contains(where: { $0.id == id }) {
@@ -146,9 +152,9 @@ struct ActionFields: View {
     private var timingFields: some View {
         if let control, control.supportsHold, action.canRepeat {
             let selection = repeatChoice(for: control)
-            Picker("Repetition", selection: Binding(get: { selection }, set: { choice in
+            NativeSettingsPicker("Repetition", selection: Binding(get: { selection }, set: { choice in
                 if choice != selection { setRepeatChoice(choice) }
-            })) {
+            }), fallback: .menu) {
                 Text("Once Only").tag(RepeatChoice.once)
                 if action.kind == .shortcut {
                     Text("Hold Key Down").tag(RepeatChoice.hold)
@@ -173,7 +179,6 @@ struct ActionFields: View {
                 }
                 Text("Custom Interval…").tag(RepeatChoice.custom)
             }
-            .pickerStyle(.menu)
             if selection == .custom {
                 TextField("Repeat interval (ms)", value: Binding(
                     get: { action.repeatIntervalMilliseconds ?? 250 },

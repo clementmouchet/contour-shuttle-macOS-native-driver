@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AccessibilitySetupView: View {
     @ObservedObject var driver: SettingsDriver
+    let desktop: AppPreferences
     @Environment(\.dismiss) private var dismiss
     @ViewState private var requestedAccess = false
     @ViewState private var requestingAccess = false
@@ -12,7 +13,7 @@ struct AccessibilitySetupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("Set Up Accessibility", systemImage: "hand.raised")
+            Label("Set Up Accessibility", systemImage: "accessibility")
                 .font(.title2.weight(.semibold))
 
             if driver.accessibilityGranted {
@@ -30,9 +31,9 @@ struct AccessibilitySetupView: View {
                             Label("Copy Driver Folder Path", systemImage: "doc.on.doc")
                         }
                     }
-                    .buttonStyle(.link)
+                    .nativeSettingsButton(fallback: .link)
                     Button("Relaunch After Enabling Access", action: relaunch)
-                        .buttonStyle(.link)
+                        .nativeSettingsButton(fallback: .link)
                 } else {
                     Text("You can edit your mappings and enable access later.")
                         .foregroundStyle(.secondary)
@@ -40,7 +41,7 @@ struct AccessibilitySetupView: View {
                 if let setupError {
                     Text(verbatim: setupError).foregroundStyle(.secondary)
                     Button("Request Access Again…", action: requestAccess)
-                        .buttonStyle(.link)
+                        .nativeSettingsButton(fallback: .link)
                 }
             }
 
@@ -52,24 +53,28 @@ struct AccessibilitySetupView: View {
                         .keyboardShortcut(.cancelAction)
                 }
                 Spacer()
-                if driver.accessibilityGranted {
-                    Button("Done") { dismiss() }
-                        .keyboardShortcut(.defaultAction)
-                        .nativeSettingsButton(prominent: true)
-                } else if requestedAccess {
-                    Button("Open Accessibility…") { driver.openAccessibilitySettings() }
-                        .keyboardShortcut(.defaultAction)
-                        .nativeSettingsButton(prominent: true)
-                } else {
-                    Button("Request Access…", action: requestAccess)
-                        .keyboardShortcut(.defaultAction)
-                        .nativeSettingsButton(prominent: true)
-                }
+                primaryAction
             }
         }
+        .nativeSettingsButton(fallback: .automatic)
         .disabled(requestingAccess || relaunching)
         .padding(22)
         .frame(width: 430, alignment: .leading)
+        .onAppear(perform: desktop.recordAccessibilitySetupOffer)
+    }
+
+    private var primaryAction: some View {
+        Group {
+            if driver.accessibilityGranted {
+                Button("Done") { dismiss() }
+            } else if requestedAccess {
+                Button("Open Accessibility…") { driver.openAccessibilitySettings() }
+            } else {
+                Button("Request Access…", action: requestAccess)
+            }
+        }
+        .keyboardShortcut(.defaultAction)
+        .nativeSettingsButton(prominent: true)
     }
 
     private func requestAccess() {
@@ -86,14 +91,15 @@ struct AccessibilitySetupView: View {
     private func copyDriverFolderPath() {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        copiedDriverFolder = pasteboard.setString(driver.accessibilityDriverURL.deletingLastPathComponent().path, forType: .string)
+        copiedDriverFolder = pasteboard.setString(driver.accessibilityDriverURL.deletingLastPathComponent().path,
+                                                  forType: .string)
     }
 
     private func relaunch() {
         guard !relaunching, !driver.accessibilityGranted else { return }
         relaunching = true
         setupError = nil
-        driver.restart { error in
+        driver.restartForAccessibility { error in
             relaunching = false
             setupError = error?.localizedDescription
         }

@@ -74,6 +74,7 @@ struct ShortcutEditor: View {
                 } label: {
                     Image(systemName: "keyboard")
                 }
+                .nativeSettingsMenu()
                 .fixedSize()
                 .accessibilityLabel("Choose Special Key")
                 .help("Choose Special Key")

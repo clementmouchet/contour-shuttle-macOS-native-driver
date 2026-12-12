@@ -6,6 +6,7 @@ final class ShuttleHID {
     var onConnect: ((ShuttleDevice) -> Void)?
     var onDisconnect: ((ShuttleDevice) -> Void)?
     var onInput: ((ShuttleDevice, ShuttleInput) -> Void)?
+    var onReport: ((ShuttleDevice, ShuttleInputReport) -> Void)?
     var onOpenError: ((ShuttleDevice, IOReturn) -> Void)?
 
     private final class Connection {
@@ -100,8 +101,11 @@ final class ShuttleHID {
                   length == ShuttleReportDecoder.reportLength, let context else { return }
             let connection = Unmanaged<Connection>.fromOpaque(context).takeUnretainedValue()
             let report = UnsafeBufferPointer(start: report, count: length)
-            let events = connection.decoder.decode(report)
-            for event in events { connection.owner?.onInput?(connection.device, event) }
+            guard let decoded = connection.decoder.decodeReport(report) else { return }
+            connection.owner?.onReport?(connection.device, decoded)
+            if let onInput = connection.owner?.onInput {
+                for event in decoded.inputs { onInput(connection.device, event) }
+            }
         }, Unmanaged.passUnretained(connection).toOpaque())
         IOHIDDeviceScheduleWithRunLoop(hidDevice, CFRunLoopGetMain(), Self.runLoopMode)
         onConnect?(device)

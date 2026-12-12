@@ -34,7 +34,7 @@ To replace an older independent **Contour Shuttle** build, turn off its **Launch
 
 Choose **Request Access…** in setup, then open **Accessibility** and turn on **Shuttle OSS Driver**. If the driver is missing, choose **Copy Driver Folder Path** in setup and use **Open Accessibility…**. In the Accessibility list, click **+**, press **Shift–Command–G**, and paste the copied folder path. Select **Shuttle OSS Driver**, click **Open**, then turn it on. [Apple’s Accessibility permissions guide](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac)
 
-The driver picks up the grant while running. If the status still shows access as off after enabling it, use **Relaunch After Enabling Access**. **Set Up Later** defers setup, and **Set Up Accessibility…** in Settings resumes it.
+The driver picks up the grant while running. If the status still shows access as off after enabling it, choose **Relaunch After Enabling Access**, then click **Done** when access is enabled. Choose **Set Up Later** to keep editing mappings. To resume, use **Set Up…** in the Settings banner or **Driver Settings… → Set Up Accessibility…**.
 
 ### Input Monitoring
 
@@ -44,7 +44,7 @@ If macOS requests Input Monitoring for the USB device, enable **Shuttle OSS Driv
 
 **Shuttle OSS Driver** runs in the background in your signed-in session. Choose **Shuttle OSS → Settings…** or press **⌘,** to open Driver Settings and enable **Launch at login**. If approval is pending, click **Review Login Items…** and look for Shuttle OSS under **System Settings → General → Login Items & Extensions**. [Apple’s Login Items & Extensions guide](https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac)
 
-Closing the Settings window or quitting Settings leaves the driver running. Reopen Settings from the menu bar, Finder, or with **Control–Option–Command–S**. In **Driver Settings…**, you can hide the menu bar icon or change the shortcut. To stop the driver, use **Stop Driver** there or quit from the menu bar.
+Closing the Settings window or quitting Settings leaves the driver running. In **Driver Settings…**, set **Show menu bar icon** to **When Connected**, **Always**, or **Never**. **When Connected** is the default and shows the icon while at least one Shuttle is connected. Reopen Settings from the menu bar when visible, from Finder, or with **Control–Option–Command–S**. To change the shortcut or stop the driver, open **Driver Settings…**.
 
 ### Dock and Finder icons
 
@@ -61,9 +61,11 @@ The screenshots use sample devices and application profiles.
 ### Map a control
 
 1. Select your model under **Devices**. Use **Device Filters → Hide Disconnected Devices** to show detected models. Pick **All Applications** to edit fallback mappings, or select an app profile.
-2. Use **Diagram** to click a physical control or **List** to select a row and see its assignment and description. You can also choose a control from the inspector’s **Control** menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.
+2. Use **Diagram** to click a physical control or **List** to select a row and see its assignment and description. Use **Left** or **Right** in the **Jog** row, or choose **Jog Counterclockwise** or **Jog Clockwise** from the inspector’s **Control** menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.
 3. Choose an **Action** and fill in its options. For **Keyboard Shortcut**, toggle the modifiers and choose a special key from the keyboard menu. To record a whole chord, click the key display or **Record Shortcut…** and press the combination. For **Open Application**, use **Choose…** to pick an app. Select **Unassigned** to clear a mapping.
-4. Bring the target app to the front and try the control. On a new setup, the jog scrolls one line per detent. The shuttle scrolls continuously and speeds up as you turn farther from center. Turn back toward center to slow down, or release the ring to stop. Counterclockwise scrolls up and clockwise scrolls down. Buttons start unassigned.
+4. Bring the target app to the front and try the control. On a new setup, **Jog Counterclockwise** scrolls up one line per detent and **Jog Clockwise** scrolls down. Turn the outer shuttle ring counterclockwise to scroll up continuously or clockwise to scroll down. Turning farther from Center increases the speed. Turn back toward Center to slow down, or release the ring to stop. Buttons start unassigned.
+
+Choose **Preview** to see button assignments beside the device diagram and scroll through the wheel and combination assignments below it. Button labels show their descriptions when available. Operate a connected Shuttle to highlight its active controls and scroll their rows into view. Select a wheel or combination mapping to highlight its controls on the diagram.
 
 Choose **Edit → Undo** or press **⌘Z** to revert a saved change. Choose **Edit → Redo** or press **⇧⌘Z** to reapply it. Shuttle OSS keeps the most recent 100 changes until you quit Settings. An import or saved macro edit counts as one change.
 
@@ -77,17 +79,60 @@ Click a numbered position on the horizontal track to map what happens when the r
 
 For **Scroll** actions on a position away from center, choose **Repetition → Smooth Scroll** to control continuous scroll speed with the ring. Choose **Shuttle Zone Interval** for discrete scroll steps at the position’s default interval.
 
-Click an arrow between two positions to map a transition. The right arrow selects movement toward the right of the track. The left arrow selects the reverse movement. The **Control** menu groups positions and transitions by direction. Select a transition and use **From** and **To** to choose any distinct positions, including **Center**. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.
+Click an arrow between two positions to map a transition. The right arrow selects clockwise movement. The left arrow selects counterclockwise movement. Find **Clockwise Transitions** and **Counterclockwise Transitions** in the **Control** menu. Select a transition and use **From** and **To** to choose any distinct positions, including **Center**. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.
 
 ![The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls.](images/shuttle-transitions.png)
 
 ### Create and switch profiles
 
-Click **+** next to **Profiles**. Select a running app or use **Choose Application…**. The new profile starts with a copy of **All Applications** for each model. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.
+The sidebar shows **All Applications** first, then groups profiles A–Z by name. Names that begin with a number or fall outside A–Z appear under **#**.
 
-Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose **Rebind to Application**. Select a profile and press **Command–Delete** to remove it. Use **Profile Filters → Hide Profiles for Missing Apps** to hide profiles whose apps macOS cannot find. Manual profiles stay visible.
+Click **+** next to **Profiles**. Select a running app, use **Choose Application…**, or choose **New Manual Profile…**. Choose **Blank Preset** or **Inherit All Applications**. Application profiles take the app’s name. Enter a name for a manual profile. Inheriting copies the current button and wheel mappings and inherits shared combinations. Select the same app again to create another profile for it. The driver loads the app’s automatic profile when the app comes to the front. The menu bar menu shows each connected device and its active profile.
 
-To create an alternate set of mappings for the same app, right-click its profile and choose **Duplicate Profile**. Bind a control to **Switch Profile**, then choose the next or previous profile for the current app, a named profile, or **Automatic Selection**. A switch applies to the device that triggered it.
+To use a manual profile, open the **Shuttle OSS** menu bar icon, open the connected device’s submenu, then choose a profile under **Manual Profiles**. The selection stays active as you switch apps. Choose **Resume Automatic Selection** in the same submenu to follow the frontmost app again.
+
+When the active app has more than one profile for a connected Shuttle, open the **Shuttle OSS** menu bar icon, then open that device’s submenu and choose a profile. A checkmark shows the current choice. This switch applies to that device for the current app, and automatic selection resumes when you switch apps.
+
+Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose **Rebind to Application**. Use **Profile Filters → Hide Profiles for Missing Apps** to hide profiles whose apps macOS cannot find. Manual profiles stay visible.
+
+Shift-click to select a range of profiles, or Command-click to add or remove individual profiles from the selection. Press **Command–Delete** to delete the selection. For a multi-profile selection, right-click a selected row and choose **Delete Selected Profiles**. **Command–Z** restores the deleted profiles together.
+
+To start with an existing profile’s mappings, right-click it and choose **Duplicate Profile**. When an app has several profiles, right-click the one you want to use on activation and choose **Set as Automatic Default**. A star identifies the automatic default. If it has no mappings for the connected model, the driver uses the first matching profile with mappings for that model.
+
+Bind a control to **Switch Profile**, then choose the next or previous profile for the current app, a named profile, or **Automatic Selection** to return to the automatic default. A switch applies to the device that triggered it and lasts until the frontmost app changes. To cycle with a single button, assign that button to **Switch Profile → Next for Current App** in every profile in the cycle.
+
+Enable **Show profile switch overlay** under **Driver Settings… → Profile Switching** to briefly show the new profile when you switch within the current app. The overlay dismisses automatically and stays out of Notification Center.
+
+### Combine device controls
+
+Select **All Applications** or a profile, choose your Shuttle model, and open **Combinations…** in the mapping inspector. The diagram offers buttons **1–5** on the ShuttleXpress, **1–13** on the ShuttlePRO v1, and **1–15** on the ShuttlePRO v2. Choose buttons on one device and at most one wheel input, then assign a shortcut, macro, or another action. Profiles can inherit, override, or disable combinations from **All Applications**.
+
+| Model | Buttons only | Buttons + wheel | Total assignable combinations |
+| --- | ---: | ---: | ---: |
+| ShuttleXpress | 26 | 7,037 | **7,063** |
+| ShuttlePRO v1 | 8,178 | 1,859,357 | **1,867,535** |
+| ShuttlePRO v2 | 32,752 | 7,438,109 | **7,470,861** |
+
+The button-only column counts sets of two or more buttons once, regardless of press order. Each nonempty button set can also pair with one of 227 wheel inputs. These include two jog directions, 15 ring zones including Center, and 210 directed transitions. Each transition starts in one of 15 positions and ends in one of the 14 others. The totals describe what Settings can assign. Whether you can trigger a given combination depends on the simultaneous inputs your Shuttle reports.
+
+For the wheel examples, hold **Button 1** on ShuttleXpress, **Button 10** on ShuttlePRO v1, or **Button 14** on ShuttlePRO v2 with your thumb. Move the wheel with your index or middle finger. In the corresponding app profile, choose **Keyboard Shortcut** for each action.
+
+| Combination | One-handed example |
+| --- | --- |
+| Two or more buttons | Press adjacent **Button 1 + Button 2** to add a marker (`M`) in Premiere Pro. Either button can go down first. |
+| One or more held buttons + an inner jog turn | In Lightroom Classic, hold the thumb button and jog counterclockwise for the previous Filmstrip photo (`Left Arrow`) or clockwise for the next photo (`Right Arrow`). Save each direction as its own combination. |
+| One or more held buttons + an outer-ring zone | In Lightroom Classic, assign `Right Arrow` to the thumb button + **Right 1** combination and set **Repetition** to **5 per second**. Hold both to browse the Filmstrip. Move the ring out of the zone or lift your thumb to stop. |
+| One or more held buttons + a directed outer-ring transition | In Premiere Pro, map the thumb button with **Center → Right 1** to play forward (`L`) and with **Right 1 → Center** to stop (`K`). Keep the thumb button held as you let the ring return to center. |
+
+Adobe’s default shortcuts are listed in the [Premiere Pro shortcut reference](https://helpx.adobe.com/premiere/desktop/get-started/keyboard-shortcuts/default-keyboard-shortcuts.html), [Premiere Pro playback guide](https://helpx.adobe.com/premiere/desktop/render-and-export/render-sequences-for-playback/play-active-sequence-in-program-monitor.html), and [Lightroom Classic shortcut reference](https://helpx.adobe.com/lightroom-classic/desktop/introduction-to-lightroom-classic/keyboard-shortcuts.html).
+
+In an After Effects profile, use the same thumb-and-jog gesture with `Page Up` counterclockwise and `Page Down` clockwise to step one frame at a time. [Adobe’s After Effects preview guide](https://helpx.adobe.com/after-effects/desktop/view-and-preview/preview-video-and-audio/previewing.html)
+
+To record from a connected device, choose **Record Combination…**. Hold the buttons together and release one, or turn the jog wheel while holding them. For the outer ring, set **Record Ring As** to **Ring Zone** or **Ring Transition**. Move the ring while holding the buttons, then release a button at the destination. You can refine the selection on the diagram or with the position pickers.
+
+The held buttons must match the saved set. Holding an extra button requires a separate mapping for the larger set. A matching combination takes priority over the standalone action for that input. A participating button’s standalone action waits for release, so a hold or repeat mapping sends one press.
+
+When the ring jumps several positions in one report, the driver uses a matching transition for the reported start and end positions. If there is no direct match, it checks the crossed adjacent transitions in order. A transition combination can run alongside a separate action for the destination zone. Save a **Shuttle OSS Backup** to carry combinations to another Mac.
 
 ### Use macros
 
@@ -97,9 +142,133 @@ If a device disconnects, plug it back in. If the app reports a USB open error, c
 
 ### Use system controls
 
-Choose **System Control** to browse **Audio**, **Media**, **Display**, **Windows and Desktop**, **Session**, and **Power**. Use **Windows and Desktop** for App Exposé, Show Desktop, Mission Control, Notification Center, and Stage Manager. **Switch User** opens macOS user selection where available and keeps your current session running.
+Choose **System Control → Windows and Desktop** for **Switch Space Left** or **Switch Space Right**. These actions use Control–Left Arrow and Control–Right Arrow. Enable **Move left a space** and **Move right a space** in **System Settings → Keyboard → Keyboard Shortcuts → Mission Control** if needed. [Apple’s Spaces guide](https://support.apple.com/en-sg/guide/mac-help/-mh14112/mac)
+
+Use **Window Tiling** to fill, center, tile, arrange, or restore windows. **System Tools** includes Spotlight, Control Center, and screenshots. **Accessibility** includes keyboard focus and input source switching. The shortcut-based actions use macOS’s standard bindings. [Apple’s keyboard shortcuts](https://support.apple.com/en-us/102650)
+
+**Switch User** opens macOS user selection where available and keeps your current session running.
 
 **Log Out**, **Restart**, and **Shut Down** use macOS confirmation dialogs. macOS may also ask for Automation permission the first time the driver requests restart or shutdown. **Energy Mode Settings…** opens Battery or Energy settings, where you can choose from the modes your Mac supports. [Apple’s Power Modes guide](https://support.apple.com/en-us/101613)
+
+## Draft with Apple Intelligence
+
+On an Apple silicon Mac running macOS 26 or later, turn on Apple Intelligence in System Settings. Shuttle OSS uses the on-device model for preset drafting. [Apple Intelligence requirements](https://support.apple.com/en-us/121115)
+
+1. Select a profile and open **Preview**. Use the sparkle button to show the Agents and Apple Intelligence sidebar. **Settings Files → Agents and Apple Intelligence…** opens the same sidebar.
+2. Use **Shuttle Models** to select one or more devices. The model in Preview is selected initially. Keep the selected profile or choose **New Profile**, then set **Start With** to **Blank Preset** or **Inherit All Applications**. Use **Choose Application…** to link the new preset and name it after the app, or enter a name for a manual profile.
+3. Describe the changes and click **Send**. You can select an example in the empty chat to fill in the message field, then edit it before sending. You can also click a control in Preview and refer to it in your request. Name the app command, such as “Split Layer,” or supply the keys you want.
+4. Follow the activity as the assistant checks requested shortcuts and prepares the draft. Expand **Drafting steps** above a reply to see what ran. Refine the draft in the same chat. To change a single model, name it in your reply.
+5. Switch between models in the main sidebar to inspect their proposed mappings. Choose **Apply Draft** to save the changes together or **Discard Draft** to return to the saved mappings. Use **Start Over** to choose a different set of models.
+
+When you ask for the same binding across models, the assistant uses matching positions around the wheel. For example, the left-side button is 1 on ShuttleXpress, 5 on ShuttlePRO v1, and 14 on ShuttlePRO v2. Name each model and button number when you want a different placement.
+
+Shortcut lookup checks the selected app's live menus when the app is running and the driver has Accessibility access. It can also read the app's bundled Help. Preview shows the source beside the proposed binding. When multiple shortcuts match, specify the command or context you want.
+
+Ask “What shortcuts does this app have?” to see verified commands before drafting. You can name a command or refer to its option number, such as “Option 2 on Button 3.” Shuttle OSS checks the shortcut again before preparing the draft. To update a selected control while keeping its description, ask “F7 on that selected button instead. Keep the label.”
+
+When you already know the keys, give the control and shortcut directly, such as “Map Button 3 to Command+K.” These assignments skip app lookup. Copy, move, and swap preserve the existing action, note, and compatible repeat settings. For example, “Swap Button 2 and Button 4” uses the bindings in the current draft. If the control or action is unclear, the assistant asks for the missing detail before proposing a change.
+
+<a name="agent-edit-setup"></a>
+
+## Apply approved preset edits
+
+Shuttle OSS bundles the `shuttle-oss-agent` command. Use it to copy or rename saved presets and change button, jog, shuttle ring, and combination bindings. You can review and approve a batch in an Agent Client Protocol (ACP) client, or prepare and apply it with the local command.
+
+For ACP drafting, enable Apple Intelligence on an eligible Apple silicon Mac running macOS 26 or later. The local command accepts JSON batches on macOS 15 or later. The examples assume Shuttle OSS is installed in `/Applications`. If you installed it elsewhere, use the full path to `Contents/MacOS/shuttle-oss-agent` inside that copy. [Apple Intelligence requirements](https://support.apple.com/en-us/121115)
+
+Choose your client. [JetBrains AI Chat](#agent-jetbrains) · [Zed](#agent-zed) · [Local Codex or Claude Code](#agent-local-command)
+
+### JetBrains AI Chat {#agent-jetbrains}
+
+1. In the **AI Chat** tool window, open the agents menu and choose **Add Custom Agent**. This opens `~/.jetbrains/acp.json`. [JetBrains custom agent setup](https://www.jetbrains.com/help/ai-assistant/acp.html#add-a-custom-agent)
+2. For an empty file, paste the configuration below. In an existing configuration, add the **Shuttle OSS** entry to `agent_servers` or add the whole `agent_servers` object if needed.
+
+    ```json
+    {
+      "agent_servers": {
+        "Shuttle OSS": {
+          "command": "/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent",
+          "args": ["acp"]
+        }
+      }
+    }
+    ```
+
+3. Save the file, select **Shuttle OSS** in AI Chat, and send an edit request. Follow the review steps below.
+
+### Zed {#agent-zed}
+
+1. In a local project, open **Agent Settings → External Agents → Add Agent → Add Custom Agent**. Zed opens the settings file. [Zed custom agent setup](https://zed.dev/docs/ai/external-agents#custom-agents)
+2. Replace the placeholder agent entry inside `agent_servers` with **Shuttle OSS**, using the fields below. Keep your other settings and save the file.
+
+    ```json
+    {
+      "agent_servers": {
+        "Shuttle OSS": {
+          "type": "custom",
+          "command": "/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent",
+          "args": ["acp"]
+        }
+      }
+    }
+    ```
+
+3. Use the agent selector in the **Agent Panel** to start a new thread with **Shuttle OSS**. Follow the review steps below.
+
+### Review and approve in ACP {#agent-review}
+
+1. Name an existing preset and describe the intended edit. For example, ask “In my Firefox preset, set Pro v2 Button 14 to Command+L and label it Focus Address Bar.” For edits across devices, name the models or ask for the equivalent control on all models.
+2. Follow progress in the client as Shuttle OSS drafts and reviews the changes. Verify the before-and-after list, including the profile and device for each change.
+3. Choose **Apply once** if the review is correct. Approval follows your client's permission settings. If the affected settings changed while you reviewed the batch, check the revised review before approving again. [ACP permission requests](https://agentclientprotocol.com/protocol/v1/tool-calls#requesting-permission)
+
+To build a new variant, ask “Make a copy of my calibre preset for library and book browsing.” The agent uses the same preset and shortcut search as the MCP tools. Review the new profile and its proposed bindings together. The copy uses the source's app association, and the source remains available with its existing bindings.
+
+### Local Codex or Claude Code {#agent-local-command}
+
+1. Start a local session on the Mac that has Shuttle OSS installed. In the ChatGPT desktop app, choose **Codex** and **Local**. In Claude Desktop, open the **Code** tab and choose a **Local** environment. The flow also works with their command-line clients. [Codex environments](https://learn.chatgpt.com/docs/environments/modes) · [Claude Code desktop environments](https://code.claude.com/docs/en/desktop#environment-configuration)
+2. Find the existing preset's ID with the MCP `list_presets` tool. You can also export the current profile as a Shuttle OSS Backup and read its `id` under `mappings.profiles`. Ask the assistant to save the requested edits as `changes.json`. Replace the sample ID with the ID from your preset.
+
+    ```json
+    {
+      "version": 1,
+      "operations": [
+        {
+          "kind": "renameProfile",
+          "profileID": "org.mozilla.firefox",
+          "name": "Firefox Browser"
+        },
+        {
+          "kind": "binding",
+          "profileID": "org.mozilla.firefox",
+          "model": "proV2",
+          "trigger": "button-14",
+          "action": "shortcut",
+          "value": "Command+L",
+          "note": "Focus Address Bar"
+        }
+      ]
+    }
+    ```
+
+    Add one binding operation per device using `express`, `proV1`, or `proV2` as the model. The `jog-left` control is the counterclockwise jog. The `14|jog-right` combination holds Button 14 while turning the jog clockwise. For `copy`, `move`, and `swap`, put the source control ID in `value` and the destination in `trigger`.
+
+    To duplicate a preset, use `"kind": "duplicateProfile"` with the source `profileID`, a `name` for the copy, and a new UUID string in `newProfileID`. Use that UUID as the `profileID` in any bindings you want to change on the copy in the same batch.
+
+3. Ask the assistant to run this command and show the review. The JSON output includes the review `id` and the before-and-after rows.
+
+    ```sh
+    '/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent' prepare changes.json
+    ```
+
+4. When the review is correct, ask the assistant to run `apply` with the returned `id`. The local session's command permissions apply. To abandon a review, run `discard` with the same ID. If the settings have changed or the review is no longer staged, run `prepare` again and check the new review.
+
+    ```sh
+    '/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent' apply 'REVIEW-ID'
+    ```
+
+### Undo a batch {#agent-undo}
+
+Open Shuttle OSS Settings and choose **Edit → Undo Approved Preset Edits** when it is the next Undo action. All changes in the approved batch revert together. Approved edits can be undone after restarting Shuttle OSS. If a later change conflicts with the batch, Shuttle OSS stops Undo before reverting any of it.
 
 ## Import and export configurations
 
@@ -123,7 +292,7 @@ In **Contour Shuttle** (v4), choose **Export Settings…** or **Export All Setti
 
 In the official current **Contour Design Multimedia** (v5) app, export a `.contourmmcfgm` configuration. The v4 scroll-wheel mode and v5 continuous scrolling zones import as **Smooth Scroll**.
 
-1. Open **Settings Files → Import Settings**. Choose the source format or **Any Supported Format…**, then select the file. The preview names the detected format.
+1. Open the file in Finder with Shuttle OSS to see its import review. If Finder uses another app for that extension, choose **Open With → Shuttle OSS**. You can also select the file from **Settings Files → Import Settings**. The preview names the detected format.
 2. Choose **Import Everything** for the full file. To import a subset, check the profiles you want and click **Import Selected**. Their referenced macros are included. Use **Include All Applications mappings** to bring in the fallback mappings from the file as well.
 3. If **Replace existing settings?** appears, review the matching device mappings or macros that will be replaced and any changes to a profile’s target app. Choose **Import** or **Cancel**. The import merges supported settings and keeps other profiles.
 4. Review the import summary. Check reported skipped or simplified actions and test the imported profiles in their target apps. If an imported **Open Application** action points to a different path on your Mac, choose the local app in its mapping.
@@ -131,6 +300,121 @@ In the official current **Contour Design Multimedia** (v5) app, export a `.conto
 Import a full v5 export before a preferred v4 profile for the same app. Make a native backup of any mappings you want to keep.
 
 ![Contour Design Multimedia import preview with two profiles selected.](images/import-profiles.png)
+
+### Import a Ulanzi Studio preset
+
+1. Export a single-layout D100H preset as an `.ulanziDeckProfile` or `.zip` file. [Ulanzi Studio preset instructions](https://bbs.ulanzistudio.com/thread-159-1-1.html)
+2. In Shuttle OSS, choose **Settings Files → Import Settings → Ulanzi Studio Preset…**. Pick a Shuttle model and click either device diagram or a mapping row to see the source and destination together. Review the skipped actions before importing. For an app-specific profile, open **Manual Profile → Choose Application…** before importing.
+3. Choose **Import Profile**. This adds a profile for the selected model and its referenced macros in one undoable edit.
+
+The top three D100H buttons map across the upper button area of the Shuttle. On ShuttleXpress, the outer buttons take the lower D100H side actions, or the corresponding upper side actions when the lower ones are empty. If a side has both actions, select the one to keep in the preview. The center button can take **Dial Click** when the D100H top-middle button is unassigned. ShuttlePRO v1 and v2 have space for both side pairs, and **Dial Click** maps to a button just above the jog wheel.
+
+**Turn Counterclockwise** and **Turn Clockwise** map to **Jog Counterclockwise** and **Jog Clockwise** on the inner wheel. **Press and Turn Counterclockwise** and **Press and Turn Clockwise** fire once when the outer ring moves from Center to Left 1 or Right 1, respectively. The preview reports actions that do not fit, including D100H double presses, long presses, button-and-turn gestures, and unsupported plug-in actions. Review character shortcuts if you use a non-US keyboard layout.
+
+<a name="mcp-setup"></a>
+
+## Connect an MCP harness
+
+The Shuttle OSS app includes the MCP server and the `shuttle-presets` Agent Skill. The server runs on the same Mac as the assistant's local session. The installed copy of Shuttle OSS has everything it needs to run the server.
+
+The `lookup_app_shortcuts` tool takes a command query and either a preset ID (`profile_id` from `list_presets`) or an app bundle ID (`bundle_id`). It returns native shortcut fields with their sources. For example, send `{"bundle_id":"com.adobe.AfterEffects.application","query":"Split Layer"}`.
+
+Use `search_app_shortcuts` to find commands for a workflow. Supply a preset or app ID and one to eight `terms`. For example, send `{"bundle_id":"net.kovidgoyal.calibre","terms":["view","book details","cover grid"]}` to find browsing commands and their shortcut sources.
+
+Both tools check live menus and bundled Help. The `documentation_urls` field lists Help, documentation, support, or website URLs declared by the installed app, even when no local shortcuts match. The harness decides whether to open those links or use its own research tools to find the publisher's shortcut guide.
+
+The `edit_proposal` section from `describe_preset_schema` describes the JSON accepted by the local command and includes an example that duplicates a preset and edits a binding on the copy. Prepare the proposal and review its changes before applying it. [Local command setup](#agent-local-command)
+
+When creating a new preset, the bundled skill asks you to choose a starting point if you haven’t already specified one. The `get_preset_starting_point` tool returns the native starting maps for `blank` or `all_applications`.
+
+1. In Shuttle OSS, choose **Help → Copy MCP Configuration**. Paste it into a plain-text note if you need to see the `command` value. The examples below assume you installed the app in `/Applications`. Use the copied path if your app is elsewhere, and update the client configuration if you move it.
+2. Choose **Help → Show Preset Skill in Finder**. When a step asks you to copy the skill, copy the whole `shuttle-presets` folder so that it contains both `SKILL.md` and `references`. In Finder, use **Go → Go to Folder** (Shift–Command–G) to open a destination that begins with `~`.
+
+Choose your client. [Claude Desktop](#mcp-claude-desktop) · [Claude Code](#mcp-claude-code) · [Codex](#mcp-codex) · [VS Code with GitHub Copilot](#mcp-copilot) · [Grok Build (Cursor)](#mcp-cursor)
+
+### Claude Desktop {#mcp-claude-desktop}
+
+1. Open Claude Desktop. If your version shows **Settings → Developer → Edit Config**, use it to open the configuration file. You can also open it in TextEdit with these commands in macOS Terminal.
+
+    ```sh
+    mkdir -p "$HOME/Library/Application Support/Claude"
+    touch "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+    open -e "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+    ```
+
+2. For an empty file or `{}`, paste the full JSON copied from Shuttle OSS. If the file already has an `mcpServers` object, add the `shuttle-oss` entry inside it. If the file has other settings only, add the copied `mcpServers` object alongside them.
+3. Save the file, quit Claude Desktop with Command–Q, and reopen it. In a new desktop chat, open **+ → Connectors** and look for `shuttle-oss`. [Claude Desktop connection check](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) · [Local configuration file](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
+4. Copy the revealed skill folder to Downloads. In Finder, right-click that copy and choose **Compress “shuttle-presets”**. In Claude, go to **Customize → Skills → + → Create skill → Upload a skill**. Upload the ZIP and enable the skill. If Skills is hidden, check that code execution and file creation are enabled in **Settings → Capabilities**. [Claude skill installation](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+### Claude Code {#mcp-claude-code}
+
+1. In Terminal, register the helper and create the personal skill directory.
+
+    ```sh
+    claude mcp add --transport stdio --scope user shuttle-oss -- \
+      '/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp'
+    mkdir -p ~/.claude/skills
+    ```
+
+2. In Finder, copy the skill folder into `~/.claude/skills/`. Open a new local Claude Code session. Run `/mcp` to check that `shuttle-oss` is connected, then start your preset request with `/shuttle-presets`. [Claude Code MCP setup](https://code.claude.com/docs/en/mcp) · [Claude Code skill locations](https://code.claude.com/docs/en/skills)
+
+### Codex {#mcp-codex}
+
+1. In the ChatGPT desktop app, open **Settings → MCP servers → Add server**. Set the name to `shuttle-oss`, choose **STDIO**, and paste the executable path from `command` into the command field. Leave arguments empty. Save and select **Restart**. If you use Codex CLI, run this command in Terminal to register the server instead. [OpenAI MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+    ```sh
+    codex mcp add shuttle-oss -- \
+      '/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp'
+    ```
+
+2. Run `mkdir -p ~/.agents/skills` in Terminal if needed. In Finder, copy the skill folder into `~/.agents/skills/`.
+3. Open a new local Codex session and use `/mcp` to check the connection. Select `shuttle-presets` by typing `@` in the desktop composer or `$` in the CLI. [OpenAI skill locations and invocation](https://learn.chatgpt.com/docs/build-skills)
+
+### VS Code with GitHub Copilot {#mcp-copilot}
+
+1. Sign in to GitHub Copilot, open a local folder in VS Code, and select **Copilot** in Chat's **Session Target** menu. You can create an empty folder to work on presets.
+2. Open the Command Palette (Shift–Command–P) and run **MCP: Add Server**. Choose **Command (stdio)** and enter the executable path in double quotes so that spaces in the path stay together.
+
+    ```text
+    "/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp"
+    ```
+
+3. Enter `shuttle-oss` as the server ID. Choose **Global → Copilot Global**. Review the trust prompt and approve the server if it shows the Shuttle OSS command you entered. [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers#add-a-server-by-url-or-command)
+4. Run `mkdir -p ~/.copilot/skills` in Terminal if needed. In Finder, copy the skill folder into `~/.copilot/skills/`. Open a fresh Copilot chat and select `/shuttle-presets` for your preset request. [Copilot skill setup](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+
+### Grok Build (formerly Cursor) {#mcp-cursor}
+
+1. In Terminal, open the global MCP configuration file in TextEdit.
+
+    ```sh
+    mkdir -p ~/.cursor/skills
+    touch ~/.cursor/mcp.json
+    open -e ~/.cursor/mcp.json
+    ```
+
+2. Use the JSON below for an empty file. If the file already has an `mcpServers` object, add the `shuttle-oss` entry inside it. Use the command path copied from Shuttle OSS and save the file.
+
+    ```json
+    {
+      "mcpServers": {
+        "shuttle-oss": {
+          "type": "stdio",
+          "command": "/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp"
+        }
+      }
+    }
+    ```
+
+3. In Finder, copy the skill folder into `~/.cursor/skills/`. Quit and reopen Grok Build, then check that `shuttle-oss` is enabled under **Customize**. Start a local Agent chat and type `/` to select `shuttle-presets`. [Grok Build MCP setup](https://docs.grok.com/build/agents-window/mcp) · [Grok Build skill setup](https://docs.grok.com/build/agents-window/skills)
+
+### Test the connection and make a preset {#mcp-try-a-preset}
+
+1. Ask your assistant “Use the Shuttle OSS tools to list my saved presets and show which wheel combinations I can map on ShuttlePRO v2.” Look for calls to `list_presets` and `describe_preset_schema`.
+2. Try a specific request, such as “Create a ShuttlePRO v2 preset for Affinity. Make the shuttle ring scroll vertically. While I hold Button 14, make it scroll horizontally. Save it as a `.contourshuttle` file.”
+3. Save or download the file to your Mac. In Finder, select it and press Option–Command–C to copy its absolute path. Give that path to the assistant and ask it to run `validate_backup` and `preview_import`.
+4. Review the preview, then use **Settings Files → Import Settings → Shuttle OSS Backup** in Shuttle OSS when you're ready to apply the preset.
+
+For another local client, add a stdio server named `shuttle-oss` using the copied command path and leave its arguments empty. Use the client's skill loader or provide the two bundled Markdown files as instructions.
 
 ## Uninstall
 

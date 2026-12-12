@@ -6,6 +6,9 @@ struct DeviceIllustration: View {
     let pressedButtons: Set<Int>
     let shuttlePosition: Int
     let jogDirection: Int
+    var compact = false
+    var mapped: Set<ShuttleControl> = []
+    var selectedButtons: Set<Int> = []
     let onSelect: (ShuttleControl) -> Void
 
     private var highlight: Color { .accentColor }
@@ -19,7 +22,7 @@ struct DeviceIllustration: View {
                 Canvas { context, _ in
                     var context = context
                     context.scaleBy(x: scale, y: scale)
-                    draw(artwork, in: context)
+                    draw(artwork, in: context, scale: scale)
                 }
                 .accessibilityHidden(true)
 
@@ -28,13 +31,13 @@ struct DeviceIllustration: View {
                     hotspot(button.path, scale: scale, title: control.title, control: control)
                 }
                 ForEach([-1, 1], id: \.self) { direction in
-                    let jogTitle = direction < 0 ? String(localized: "Jog counterclockwise") : String(localized: "Jog clockwise")
+                    let jog = ShuttleControl.jog(direction)
                     let shuttleTitle = direction < 0
-                        ? String(localized: "Shuttle counterclockwise")
-                        : String(localized: "Shuttle clockwise")
+                        ? String(localized: "Shuttle Counterclockwise")
+                        : String(localized: "Shuttle Clockwise")
                     hotspot(
                         artwork.wheel.half(direction: direction, ring: false),
-                        scale: scale, title: jogTitle, control: .jog(direction)
+                        scale: scale, title: jog.title, control: jog
                     )
                     hotspot(
                         artwork.wheel.half(direction: direction, ring: true),
@@ -88,29 +91,38 @@ struct DeviceIllustration: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
-        .accessibilityAddTraits(selected == control ? .isSelected : [])
+        .accessibilityAddTraits(isSelected(control) ? .isSelected : [])
+        .accessibilityValue(mapped.contains(control) ? String(localized: "Mapped") : "")
         .help(title)
         .position(x: bounds.midX * scale, y: bounds.midY * scale)
     }
 
-    private func draw(_ artwork: DeviceDrawing, in context: GraphicsContext) {
+    private func isSelected(_ control: ShuttleControl) -> Bool {
+        if case .button(let number) = control, selectedButtons.contains(number) { return true }
+        return selected == control
+    }
+
+    private func draw(_ artwork: DeviceDrawing, in context: GraphicsContext, scale: CGFloat) {
         context.stroke(artwork.cable, with: .color(.primary.opacity(0.22)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         context.fill(artwork.body, with: .color(.primary.opacity(0.045)))
         context.stroke(artwork.body, with: .color(.primary.opacity(0.30)), lineWidth: 1.8)
 
         for button in artwork.buttons {
             let pressed = pressedButtons.contains(button.id)
-            let editing = selected == .button(button.id)
-            let tint = pressed || editing ? highlight : Color.primary
-            context.fill(button.path, with: .color(tint.opacity(pressed ? 0.40 : editing ? 0.19 : 0.065)))
+            let editing = isSelected(.button(button.id))
+            let hasMapping = mapped.contains(.button(button.id))
+            let tint = pressed || editing || hasMapping ? highlight : Color.primary
+            let fill = editing && compact ? 0.30 : editing ? 0.19 : hasMapping ? 0.10 : 0.065
+            context.fill(button.path, with: .color(tint.opacity(pressed ? 0.40 : fill)))
             context.stroke(button.path, with: .color(tint.opacity(pressed || editing ? 0.92 : 0.31)), lineWidth: 1.6)
-            let labelCenter = button.labelCenter ?? button.path.boundingRect.center
+            let labelCenter = button.numberPosition
             var labelContext = context
             labelContext.translateBy(x: labelCenter.x, y: labelCenter.y)
             labelContext.rotate(by: button.labelAngle)
             labelContext.draw(
                 Text(button.id.formatted())
-                    .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.system(size: compact && scale > 0 ? max(15, 8.5 / scale) : 15,
+                                  weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(pressed || editing ? highlight : Color.secondary),
                 at: .zero
             )
@@ -123,20 +135,24 @@ struct DeviceIllustration: View {
         context.fill(outer, with: .color(.primary.opacity(0.085)))
 
         for direction in [-1, 1] {
+            let ring = shuttleControl(for: direction)
             let ringActive = shuttlePosition.signum() == direction
-            let ringSelected = selected == shuttleControl(for: direction)
-            if ringActive || ringSelected {
-                context.fill(wheel.half(direction: direction, ring: true), with: .color(highlight.opacity(ringActive ? 0.30 : 0.17)))
+            let ringSelected = selected == ring
+            if ringActive || ringSelected || mapped.contains(ring) {
+                let opacity = ringActive ? 0.30 : ringSelected ? (compact ? 0.28 : 0.17) : 0.10
+                context.fill(wheel.half(direction: direction, ring: true), with: .color(highlight.opacity(opacity)))
             }
 
             let jogActive = jogDirection == direction
-            if jogActive || selected == .jog(direction) {
-                context.fill(wheel.half(direction: direction, ring: false), with: .color(highlight.opacity(jogActive ? 0.34 : 0.17)))
+            let jogSelected = selected == .jog(direction)
+            if jogActive || jogSelected || mapped.contains(.jog(direction)) {
+                let opacity = jogActive ? 0.34 : jogSelected ? (compact ? 0.28 : 0.17) : 0.10
+                context.fill(wheel.half(direction: direction, ring: false), with: .color(highlight.opacity(opacity)))
             }
         }
 
         for index in 0..<wheel.gripCount {
-            let angle = 2 * CGFloat.pi * CGFloat(index) / CGFloat(wheel.gripCount)
+            let angle = wheel.gripAngle(for: index)
             let detent = index <= wheel.gripCount / 2 ? index : index - wheel.gripCount
             let active = shuttlePosition != 0 &&
                 (detent == 0 || detent.signum() == shuttlePosition.signum()) &&
@@ -198,12 +214,63 @@ struct DeviceSidebarIcon: View {
     }
 }
 
+extension DeviceIllustration {
+    static func annotationSize(for model: ShuttleModel) -> CGSize {
+        DeviceDrawing.artwork(for: model).size
+    }
+
+    static func annotationWheelCenter(for model: ShuttleModel) -> CGPoint {
+        DeviceDrawing.artwork(for: model).wheel.center
+    }
+
+    static func annotationAnchors(for controls: [ShuttleControl], model: ShuttleModel) -> [CGPoint] {
+        let drawing = DeviceDrawing.artwork(for: model)
+        let wheel = drawing.wheel
+        func detent(_ position: Int) -> CGPoint {
+            let angle = wheel.gripAngle(for: position)
+            let radius = (wheel.jogRadius + wheel.gripRadius - 6) / 2
+            return CGPoint(x: wheel.center.x + sin(angle) * radius, y: wheel.center.y - cos(angle) * radius)
+        }
+
+        return controls.flatMap { control -> [CGPoint] in
+            switch control {
+            case .button(let number):
+                guard let button = drawing.buttons.first(where: { $0.id == number }) else { return [] }
+                return [button.sideAnchor(onLeft: button.numberPosition.x <= drawing.size.width / 2)]
+            case .jog(let direction):
+                return [CGPoint(x: wheel.center.x + CGFloat(direction) * wheel.jogRadius * 0.52,
+                                y: wheel.center.y + wheel.jogRadius * 0.32)]
+            case .shuttle(let position):
+                return [detent(position)]
+            case .shuttleTransition(let from, let to):
+                return [detent(from), detent(to)]
+            }
+        }
+    }
+}
+
 private struct DeviceDrawing {
     struct FaceButton: Identifiable {
         let id: Int
         let path: Path
         var labelCenter: CGPoint? = nil
         var labelAngle: Angle = .zero
+
+        var numberPosition: CGPoint { labelCenter ?? path.boundingRect.center }
+
+        func sideAnchor(onLeft: Bool) -> CGPoint {
+            let center = numberPosition
+            let bounds = path.boundingRect
+            var inside = center.x
+            var outside = onLeft ? bounds.minX : bounds.maxX
+            // Find the actual outline at the number's height, including curved and rotated keys.
+            for _ in 0..<12 {
+                let x = (inside + outside) / 2
+                if path.contains(CGPoint(x: x, y: center.y)) { inside = x }
+                else { outside = x }
+            }
+            return CGPoint(x: outside, y: center.y)
+        }
     }
 
     struct Wheel {
@@ -215,6 +282,10 @@ private struct DeviceDrawing {
 
         var gripRadius: CGFloat { outerRadius * (68.0 / 77.0) }
         var jogRadius: CGFloat { outerRadius * (62.0 / 90.0) }
+
+        func gripAngle(for detent: Int) -> CGFloat {
+            2 * .pi * CGFloat(detent) / CGFloat(gripCount)
+        }
 
         func fitted(center newCenter: CGPoint, outerRadius newRadius: CGFloat) -> Self {
             let scale = newRadius / outerRadius

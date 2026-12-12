@@ -4,8 +4,9 @@ import Foundation
 
 enum DriverRelaunch {
     private static let helperArgument = "--wait-to-reopen-driver"
+    private static let backgroundArgument = "--background"
 
-    static func scheduleOpen(at url: URL) throws {
+    static func scheduleOpen(at url: URL, inBackground: Bool = false) throws {
         guard let executable = Bundle.main.executableURL else { throw POSIXError(.ENOENT) }
 
         // A login item's job may clean up its process group when the app exits.
@@ -14,7 +15,8 @@ enum DriverRelaunch {
         defer { posix_spawnattr_destroy(&attributes) }
         try check(posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID)))
 
-        let argumentStrings = [executable.path, helperArgument, String(getpid()), url.path]
+        var argumentStrings = [executable.path, helperArgument, String(getpid()), url.path]
+        if inBackground { argumentStrings.append(backgroundArgument) }
         var arguments: [UnsafeMutablePointer<CChar>?] = argumentStrings.map { argument in
             argument.withCString { strdup($0) }
         }
@@ -29,7 +31,10 @@ enum DriverRelaunch {
     static func runHelperIfRequested() {
         let arguments = CommandLine.arguments
         guard arguments.dropFirst().first == helperArgument else { return }
-        guard arguments.count == 4, let parent = pid_t(arguments[2]), parent > 1 else { exit(EXIT_FAILURE) }
+        let inBackground = arguments.count == 5 && arguments.last == backgroundArgument
+        guard arguments.count == 4 || inBackground, let parent = pid_t(arguments[2]), parent > 1 else {
+            exit(EXIT_FAILURE)
+        }
 
         // Wait for reparenting so launch can never overlap with the original app.
         // Bound the wait so a cancelled quit cannot trigger a later relaunch.
@@ -41,7 +46,7 @@ enum DriverRelaunch {
 
         let launch = Process()
         launch.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-        launch.arguments = [arguments[3], "--args", "--show-settings"]
+        launch.arguments = inBackground ? ["-g", arguments[3]] : [arguments[3], "--args", "--show-settings"]
         do {
             try launch.run()
         } catch {

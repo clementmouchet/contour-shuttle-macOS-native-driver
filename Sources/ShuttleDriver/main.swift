@@ -2,11 +2,24 @@ import AppKit
 import Combine
 
 final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private struct ProfileChoice {
+        enum Selection {
+            case automatic
+            case manual(String)
+            case application(String, NSRunningApplication)
+        }
+
+        let device: ShuttleDevice
+        let selection: Selection
+    }
+
     private let driver = Driver()
     private let hotKey = SettingsHotKey()
     private let defaults = SharedDriverSettings.defaults
     private var server: DriverIPCServer?
+    private var menuShortcutServer: DriverIPCServer?
     private var statusItem: NSStatusItem?
+    private lazy var menuBarVisibility = SharedDriverSettings.menuBarVisibility(in: defaults)
     private var iconObservation: AnyCancellable?
     private var deviceStatusItems: [NSMenuItem] = []
     private var shortcutError: String?
@@ -21,11 +34,17 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         self.server = server
+        menuShortcutServer = DriverIPCServer.menuShortcuts(handler: AppMenuShortcuts.read(bundleID:))
         installStatusMenu()
         iconObservation = driver.$devices
-            .map(AppIconChoice.connectedModel(for:))
+            .map { devices -> ShuttleModel? in
+                devices.isEmpty ? nil : AppIconChoice.connectedModel(for: devices)
+            }
             .removeDuplicates()
-            .sink { [weak self] in self?.updateMenuBarIcon(for: $0) }
+            .sink { [weak self] model in
+                self?.updateMenuBarIcon(for: model ?? .proV2)
+                self?.updateMenuBarVisibility(hasConnectedDevice: model != nil)
+            }
         hotKey.onPress = { [weak self] in self?.openSettings() }
         do {
             try hotKey.register(SharedDriverSettings.shortcut(in: defaults))
@@ -37,6 +56,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         guard server != nil else { return }
+        menuShortcutServer = nil
         hotKey.unregister()
         driver.stop()
         server = nil
@@ -56,7 +76,8 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 detectedPID: driver.detectedApp?.processIdentifier,
                 accessibilityGranted: driver.accessibilityGranted,
                 hidError: driver.hidError, deviceErrors: driver.deviceErrors,
-                shortcutError: shortcutError
+                shortcutError: shortcutError, recordedCombination: driver.recordedCombination,
+                activeProfileIDsByDevice: driver.activeProfileIDsByDevice
             ))
         case .updateMappings(let settings):
             driver.replaceMappings(with: settings)
@@ -65,11 +86,11 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .requestAccessibility:
             DispatchQueue.main.async { [weak self] in self?.driver.requestAccessibilityAccess() }
         case .watchAccessibility:
-            driver.watchForAccessibilityGrant()
+            driver.refreshAccessibility()
         case .restart:
             if driver.refreshAccessibility() { return DriverResponse() }
             do {
-                try DriverRelaunch.scheduleOpen(at: Bundle.main.bundleURL)
+                try DriverRelaunch.scheduleOpen(at: Bundle.main.bundleURL, inBackground: true)
                 stopAfterReply()
             } catch {
                 return DriverResponse(error: error.localizedDescription)
@@ -84,7 +105,17 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 return DriverResponse(error: error.localizedDescription)
             }
         case .setMenuBarVisible(let visible):
-            statusItem?.isVisible = visible
+            setMenuBarVisibility(visible ? .always : .never)
+        case .setAlwaysShowMenuBarIcon(let alwaysShow):
+            setMenuBarVisibility(alwaysShow ? .always : .whenConnected)
+        case .setMenuBarVisibility(let visibility):
+            setMenuBarVisibility(visibility)
+        case .setProfileSwitchOverlay(let enabled):
+            driver.setProfileSwitchOverlay(enabled)
+        case .setCombinationCapture(let token, let model):
+            driver.setCombinationCapture(token, model: model)
+        case .appMenuShortcuts:
+            return DriverResponse(error: String(localized: "App menus use a separate driver connection."))
         }
         return DriverResponse()
     }
@@ -110,8 +141,17 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         quit.target = NSApp
         menu.addItem(quit)
         item.menu = menu
-        item.isVisible = SharedDriverSettings.showsMenuBarIcon(in: defaults)
+        item.isVisible = false
         statusItem = item
+    }
+
+    private func setMenuBarVisibility(_ visibility: MenuBarVisibility) {
+        menuBarVisibility = visibility
+        updateMenuBarVisibility(hasConnectedDevice: !driver.devices.isEmpty)
+    }
+
+    private func updateMenuBarVisibility(hasConnectedDevice: Bool) {
+        statusItem?.isVisible = menuBarVisibility.showsIcon(hasConnectedDevice: hasConnectedDevice)
     }
 
     private func updateMenuBarIcon(for model: ShuttleModel) {
@@ -139,9 +179,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.isEnabled = false
             return [item]
         }
-        let target = NSWorkspace.shared.frontmostApplication.flatMap {
-            SharedDriverSettings.owns($0) ? driver.detectedApp : $0
-        }
+        let target = driver.profileMenuTarget
         let counts = Dictionary(grouping: devices, by: \.model).mapValues(\.count)
         var indices: [ShuttleModel: Int] = [:]
         return devices.map { device in
@@ -154,8 +192,62 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             let profile = driver.activeProfileName(for: device, target: target)
             item.subtitle = String(localized: "Profile: \(profile)")
-            item.isEnabled = false
+            let appProfiles = target.map { driver.profiles(for: device, target: $0) } ?? []
+            let manualProfiles = driver.manualProfiles(for: device)
+            let followsAutomatically = driver.followsAutomaticProfiles(for: device, target: target)
+            if !manualProfiles.isEmpty || appProfiles.count > 1 || !followsAutomatically {
+                item.submenu = profileMenu(for: device, target: target, manualProfiles: manualProfiles,
+                                           appProfiles: appProfiles, followsAutomatically: followsAutomatically)
+            }
+            item.isEnabled = item.submenu != nil
             return item
+        }
+    }
+
+    private func profileMenu(for device: ShuttleDevice, target: NSRunningApplication?, manualProfiles: [AppProfile],
+                             appProfiles: [AppProfile], followsAutomatically: Bool) -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(profileItem(String(localized: "Resume Automatic Selection"), for: device,
+                                 selection: .automatic, selected: followsAutomatically))
+        if !manualProfiles.isEmpty {
+            menu.addItem(.separator())
+            menu.addItem(.sectionHeader(title: String(localized: "Manual Profiles")))
+            let selectedID = driver.selectedManualProfileID(for: device)
+            for profile in manualProfiles {
+                menu.addItem(profileItem(profile.name, for: device, selection: .manual(profile.id),
+                                         selected: profile.id == selectedID))
+            }
+        }
+        if let target, appProfiles.count > 1 {
+            menu.addItem(.separator())
+            if let name = target.localizedName { menu.addItem(.sectionHeader(title: name)) }
+            let activeID = driver.activeProfileID(for: device, target: target)
+            for profile in appProfiles {
+                menu.addItem(profileItem(profile.name, for: device, selection: .application(profile.id, target),
+                                         selected: profile.id == activeID))
+            }
+        }
+        return menu
+    }
+
+    private func profileItem(_ title: String, for device: ShuttleDevice, selection: ProfileChoice.Selection,
+                             selected: Bool) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(selectProfile(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = ProfileChoice(device: device, selection: selection)
+        item.state = selected ? .on : .off
+        return item
+    }
+
+    @objc private func selectProfile(_ item: NSMenuItem) {
+        guard let choice = item.representedObject as? ProfileChoice else { return }
+        switch choice.selection {
+        case .automatic:
+            driver.resumeAutomaticProfilesFromMenu(for: choice.device)
+        case .manual(let id):
+            driver.selectManualProfileFromMenu(id, for: choice.device)
+        case .application(let id, let target):
+            driver.selectProfileFromMenu(id, for: choice.device, target: target)
         }
     }
 }

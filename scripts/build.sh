@@ -67,6 +67,11 @@ case "${1:-app}" in
         mkdir -p "$driver_bundle/Contents/MacOS" "$driver_bundle/Contents/Resources"
         cp "$root/Resources/Info.plist" "$bundle/Contents/Info.plist"
         cp "$root/Resources/DriverInfo.plist" "$driver_bundle/Contents/Info.plist"
+        preset_skill="$root/.agents/skills/shuttle-presets"
+        bundled_skill="$bundle/Contents/Resources/AgentSkills/shuttle-presets"
+        mkdir -p "$bundled_skill"
+        cp "$preset_skill/SKILL.md" "$bundled_skill/"
+        cp -R "$preset_skill/references" "$bundled_skill/"
         help_bundle="$bundle/Contents/Resources/ShuttleOSS.help"
         help_resources="$help_bundle/Contents/Resources"
         help_images="$help_resources/en.lproj/images"
@@ -127,7 +132,17 @@ case "${1:-app}" in
             "${application_sources[@]}"
         build_binary "$driver_bundle/Contents/MacOS/ShuttleDriver" ShuttleDriver "$architecture" \
             "${driver_sources[@]}"
+        mcp_helper="$bundle/Contents/MacOS/shuttle-oss-mcp"
+        build_binary "$mcp_helper" ShuttleMCP "$architecture" \
+            "$report_source" "$root"/Sources/ShuttleShared/{Bindings,ShuttleCombinations,SharedDriverSettings,PresetCatalog,PresetEditProtocol}.swift \
+            "${shortcut_sources[@]}" "${settings_format_sources[@]}" "${mcp_sources[@]}" "$root/Sources/ShuttleMCP/main.swift"
+        agent_helper="$bundle/Contents/MacOS/shuttle-oss-agent"
+        build_binary "$agent_helper" ShuttleAgent "$architecture" \
+            "$report_source" "$root"/Sources/ShuttleShared/{Bindings,ShuttleCombinations,SharedDriverSettings,AppShortcut,PresetEditProtocol,PresetEditTransport}.swift \
+            "$root"/Sources/ShuttleAgent/*.swift
         codesign --force --sign "${SIGN_IDENTITY:--}" "$driver_bundle"
+        codesign --force --sign "${SIGN_IDENTITY:--}" "$mcp_helper"
+        codesign --force --sign "${SIGN_IDENTITY:--}" "$agent_helper"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$bundle"
         codesign --verify --deep --strict --all-architectures "$bundle"
         mkdir -p "$destination"
@@ -141,20 +156,71 @@ case "${1:-app}" in
         printf '%s\n' "$output/shuttle-probe"
         ;;
     test)
-        "$swiftc" "${common[@]}" -target "$(uname -m)-apple-macosx$deployment_target" \
-            "$report_source" "$root/Tests/ShuttleCoreTests/main.swift" \
-            -o "$work/test"
-        "$work/test"
         shift
-        "$swiftc" "${common[@]}" -target "$(uname -m)-apple-macosx$deployment_target" \
-            "$report_source" "$root/Sources/ShuttleShared/Bindings.swift" \
-            "$root/Sources/ShuttleApp/Settings/SettingsHistory.swift" \
-            "$root"/Sources/ShuttleApp/SettingsFiles/{SettingsFiles,LegacyV4,LegacyV5}.swift \
-            "$root/Tests/SettingsFilesTests/main.swift" -o "$work/settings-test"
-        "$work/settings-test" "$@"
+        coverage=false
+        if [[ "${1:-}" == --coverage ]]; then
+            coverage=true
+            shift
+        fi
+        source "$root/scripts/test-coverage.sh"
+        if "$coverage"; then prepare_test_coverage; fi
+
+        test_target="$(uname -m)-apple-macosx$deployment_target"
+        bindings_sources=("$report_source" "$root"/Sources/ShuttleShared/{Bindings,ShuttleCombinations}.swift)
+        driver_settings_source="$root/Sources/ShuttleShared/SharedDriverSettings.swift"
+        history_source="$root/Sources/ShuttleApp/Settings/SettingsHistory.swift"
+        suites=()
+
+        compile_test() {
+            local suite="$1"
+            shift
+            "$swiftc" "${common[@]}" -target "$test_target" \
+                "$@" "$root/Tests/TestSupport.swift" "$root/Tests/$suite/"*.swift -o "$work/$suite"
+            suites+=("$suite")
+        }
+
+        compile_test ShuttleCoreTests "$report_source"
+        compile_test ShuttleMotionTests "${bindings_sources[@]}" "$driver_settings_source"
+        compile_test SystemControlsTests "${bindings_sources[@]}" \
+            "$root/Sources/ShuttleDriver/Output/DesktopSystemControls.swift"
+        compile_test ShuttleCombinationTests "${bindings_sources[@]}" "$driver_settings_source" \
+            "$root"/Sources/ShuttleDriver/Runtime/{ShuttleCombinationRecognizer,ShuttleCombinationCapture}.swift
+        compile_test ShuttleMacroTests "${bindings_sources[@]}" \
+            "$root/Sources/ShuttleDriver/Runtime/ShuttleMacroRunner.swift"
+        compile_test SettingsHistoryTests "$history_source"
+        compile_test ProfileSidebarTests "$root/Sources/ShuttleApp/Settings/ProfileSidebarSelection.swift"
+        compile_test SettingsFilesTests "${bindings_sources[@]}" "$history_source" "$driver_settings_source" \
+            "${settings_format_sources[@]}" "$root/Sources/ShuttleApp/Mappings/DiagramPreview.swift" \
+            "$root"/Sources/ShuttleShared/{PresetCatalog,PresetEditProtocol}.swift "${shortcut_sources[@]}" \
+            "$root/Sources/ShuttleApp/Settings/SettingsDriver.swift" \
+            "$root"/Sources/ShuttleApp/SettingsFiles/{AppleIntelligenceDraft,AppleIntelligenceDraftContext,AppleIntelligenceDraftIntent,AppleIntelligenceDraftModel,AppleIntelligenceDraftPlanner,AppleIntelligenceDraftReview,AppleIntelligenceDraftRouting,AppleIntelligenceDraftShortcuts,AssistantRequestSyntax,ShuttleAssistantSpecialistModel,ShuttleAssistantSpecialistProfiles,ShuttleAssistantSpecialists,ShuttleRequestGrounding,PresetEditFocusPlanner,PresetEditPlanner,PresetEditTransaction}.swift
+        compile_test ShuttleMCPTests "${bindings_sources[@]}" "$driver_settings_source" \
+            "$root"/Sources/ShuttleShared/{PresetCatalog,PresetEditProtocol}.swift \
+            "${shortcut_sources[@]}" "${settings_format_sources[@]}" "${mcp_sources[@]}"
+
+        preset_sources=("${bindings_sources[@]}"
+            "$root"/Sources/ShuttleApp/SettingsFiles/{UlanziPresetArchive,UlanziStudioPreset}.swift)
+        compile_test StudioPresetTests "${preset_sources[@]}"
+        compile_test StudioShuttleImportTests "${preset_sources[@]}" "$driver_settings_source" \
+            "$root"/Sources/ShuttleApp/SettingsFiles/{SettingsFiles,LegacyV4,LegacyV5,StudioShuttleImport}.swift
+        compile_test DriverSettingsTests "${bindings_sources[@]}" "$driver_settings_source" "$history_source" \
+            "$root"/Sources/ShuttleShared/{AppIconChoice,AppShortcut,DriverIPC}.swift \
+            "$root/Sources/ShuttleApp/DriverSetup/DriverInstaller.swift" "$root/Sources/ShuttleApp/Settings/AppPreferences.swift" \
+            "$root/Sources/ShuttleApp/Mappings/DiagramPreview.swift"
+
+        result=0
+        for suite in "${suites[@]}"; do
+            if [[ "$suite" == SettingsFilesTests ]]; then
+                run_test_suite "$suite" "$@" || result=1
+            else
+                run_test_suite "$suite" || result=1
+            fi
+        done
+        if "$coverage"; then write_test_coverage || result=1; fi
+        exit "$result"
         ;;
     *)
-        printf 'Usage: %s [app [universal|apple-silicon|intel]|probe|test]\n' "$0" >&2
+        printf 'Usage: %s [app [universal|apple-silicon|intel]|probe|test [--coverage] [fixture ...]]\n' "$0" >&2
         exit 2
         ;;
 esac

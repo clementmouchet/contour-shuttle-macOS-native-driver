@@ -8,42 +8,32 @@ struct DriverSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var recorder = ShortcutRecorder()
     @ViewState private var error: String?
+    @ViewState private var showAccessibilitySetup = false
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
                 Section("USB driver") {
-                    LabeledContent("Installation") {
-                        if desktop.isDriverInstalled {
-                            Label("Installed", systemImage: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
-                        } else {
-                            Button("Install Driver…", systemImage: "square.and.arrow.down") {
-                                desktop.offerDriverInstallation()
-                            }
-                            .nativeSettingsButton(prominent: true)
-                            .disabled(desktop.isInstalling)
-                        }
-                    }
-                    Text("An unofficial USB driver for Contour Shuttle devices. This project and its author are unaffiliated with Contour Design, the manufacturer.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                    if let license = Bundle.main.url(forResource: "LICENSE", withExtension: nil) {
-                        Link("MIT License", destination: license).font(.callout)
-                    }
-                    Toggle("Launch at login", isOn: Binding(
-                        get: { driver.loginStatus == .enabled || driver.loginStatus == .requiresApproval },
-                        set: { enabled in perform { try driver.setLaunchAtLogin(enabled) } }
-                    ))
-                    if driver.loginStatus == .requiresApproval {
-                        Button("Review Login Items…") { SMAppService.openSystemSettingsLoginItems() }
-                    }
                     LabeledContent("Background driver") {
                         if driver.snapshot != nil {
                             Label("Running", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                         } else {
                             Button("Start Driver") { driver.startDriver { error = $0?.localizedDescription } }
                         }
+                    }
+                }
+                Section("macOS") {
+                    LabeledContent("Accessibility", value: driver.accessibilityGranted
+                                   ? String(localized: "Allowed") : String(localized: "Required for system events"))
+                    if !driver.accessibilityGranted {
+                        Button("Set Up Accessibility…") { showAccessibilitySetup = true }
+                    }
+                    Toggle("Launch at login", isOn: Binding(
+                        get: { driver.loginStatus == .enabled || driver.loginStatus == .requiresApproval },
+                        set: { enabled in perform { try driver.setLaunchAtLogin(enabled) } }
+                    ))
+                    if driver.loginStatus == .requiresApproval {
+                        Button("Open Login Items Settings…") { SMAppService.openSystemSettingsLoginItems() }
                     }
                 }
                 Section("Appearance") {
@@ -55,7 +45,7 @@ struct DriverSettingsView: View {
                                 .frame(width: 36, height: 36)
                                 .accessibilityHidden(true)
                         }
-                        Picker("Dock icon", selection: Binding(get: { desktop.appIconChoice }, set: desktop.setAppIconChoice)) {
+                        NativeSettingsPicker("Dock icon", selection: Binding(get: { desktop.appIconChoice }, set: desktop.setAppIconChoice), fallback: .menu) {
                             ForEach(AppIconChoice.allCases, id: \.self) { choice in
                                 if choice != .automatic, let icon = choice.image {
                                     Label {
@@ -73,11 +63,21 @@ struct DriverSettingsView: View {
                                 }
                             }
                         }
-                        .pickerStyle(.menu)
                     }
                 }
+                Section("Profile Switching") {
+                    Toggle("Show profile switch overlay", isOn: Binding(
+                        get: { desktop.showsProfileSwitchOverlay }, set: desktop.setShowsProfileSwitchOverlay
+                    ))
+                }
                 Section("Settings access") {
-                    Toggle("Show in menu bar", isOn: Binding(get: { desktop.showsMenuBarIcon }, set: desktop.setMenuBarIconVisible))
+                    NativeSettingsPicker("Show menu bar icon", selection: Binding(
+                        get: { desktop.menuBarVisibility }, set: desktop.setMenuBarVisibility
+                    ), fallback: .menu) {
+                        ForEach(MenuBarVisibility.allCases, id: \.self) { visibility in
+                            Text(visibility.title).tag(visibility)
+                        }
+                    }
                     LabeledContent("Open Settings shortcut") {
                         HStack(spacing: 8) {
                             Text(desktop.settingsShortcut.label)
@@ -118,9 +118,13 @@ struct DriverSettingsView: View {
             }
             .padding(16)
         }
+        .nativeSettingsButton(fallback: .automatic)
         .frame(width: 530, height: 475)
         .onAppear { driver.refreshPermissions() }
         .onDisappear { recorder.stop() }
+        .sheet(isPresented: $showAccessibilitySetup) {
+            AccessibilitySetupView(driver: driver, desktop: desktop)
+        }
         .alert("Shuttle OSS", isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } }
         )) {

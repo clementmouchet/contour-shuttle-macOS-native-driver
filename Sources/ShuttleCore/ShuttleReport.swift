@@ -51,6 +51,11 @@ enum ShuttleInput: Equatable {
     case shuttle(Int)
 }
 
+struct ShuttleInputReport: Equatable {
+    let buttons: Set<Int>
+    let inputs: [ShuttleInput]
+}
+
 struct ShuttleReportDecoder {
     static let reportLength = 5
 
@@ -64,20 +69,27 @@ struct ShuttleReportDecoder {
     }
 
     mutating func decode(_ report: UnsafeBufferPointer<UInt8>) -> [ShuttleInput] {
-        guard report.count == Self.reportLength else { return [] }
+        decodeReport(report)?.inputs ?? []
+    }
+
+    mutating func decodeReport(_ report: UnsafeBufferPointer<UInt8>) -> ShuttleInputReport? {
+        guard report.count == Self.reportLength else { return nil }
 
         // Shuttle reports are unnumbered. Byte 2 is padding.
         let shuttle = Int(Int8(bitPattern: report[0]))
-        guard (-7...7).contains(shuttle) else { return [] }
+        guard (-7...7).contains(shuttle) else { return nil }
         let jog = report[1]
         let buttons = UInt16(report[3]) | (UInt16(report[4]) << 8)
         let changedButtons = buttons ^ previousButtons
         var events: [ShuttleInput] = []
+        var pressedButtons: Set<Int> = []
 
         for index in 0..<model.buttonCount {
             let mask = UInt16(1) << (model.firstButtonBit + index)
+            let pressed = buttons & mask != 0
+            if pressed { pressedButtons.insert(index + 1) }
             if changedButtons & mask != 0 {
-                events.append(.button(index + 1, pressed: buttons & mask != 0))
+                events.append(.button(index + 1, pressed: pressed))
             }
         }
 
@@ -92,6 +104,6 @@ struct ShuttleReportDecoder {
         previousButtons = buttons
         previousJog = jog
         previousShuttle = shuttle
-        return events
+        return ShuttleInputReport(buttons: pressedButtons, inputs: events)
     }
 }

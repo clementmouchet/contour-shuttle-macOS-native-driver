@@ -8,19 +8,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private lazy var desktop = AppPreferences(history: driver.history)
     private var observations: Set<AnyCancellable> = []
     private var settingsWindow: NSWindow?
+    private var presetEditBroker: PresetEditBroker?
+    private var didFinishLaunching = false
     private var isRelaunching = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        didFinishLaunching = true
         if desktop.isDriverInstalled { driver.migrateLegacyLoginItem() }
         let arguments = ProcessInfo.processInfo.arguments
-        if !arguments.contains("--show-settings") && (arguments.contains("--background") || launchedAsLoginItem) {
+        if desktop.pendingImportURLs.isEmpty, !arguments.contains("--show-settings"),
+           arguments.contains("--background") || launchedAsLoginItem {
             NSApp.setActivationPolicy(.prohibited)
-            driver.startDriver { _ in NSApp.terminate(nil) }
+            driver.startDriver { [weak self] _ in
+                if self?.settingsWindow == nil { NSApp.terminate(nil) }
+            }
             return
         }
 
+        showSettingsApp()
+        driver.startDriver()
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let files = urls.filter(\.isFileURL)
+        guard !files.isEmpty else { return }
+        desktop.pendingImportURLs.append(contentsOf: files)
+        if didFinishLaunching { showSettingsApp() }
+    }
+
+    @MainActor
+    private func showSettingsApp() {
+        guard settingsWindow == nil else {
+            showSettings()
+            return
+        }
+        NSApp.setActivationPolicy(.regular)
+        if presetEditBroker == nil {
+            do { presetEditBroker = try PresetEditBroker(driver: driver) }
+            catch { NSLog("Could not start the Shuttle OSS preset connection: %@", error.localizedDescription) }
+        }
         installApplicationMenu()
-        desktop.onMenuBarVisibilityChanged = { [weak self] in self?.driver.setMenuBarVisible($0) }
+        desktop.onMenuBarVisibilityChanged = { [weak self] in self?.driver.setMenuBarVisibility($0) }
+        desktop.onProfileSwitchOverlayChanged = { [weak self] in self?.driver.setProfileSwitchOverlay($0) }
         desktop.onRegisterShortcut = { [weak self] in try self?.driver.registerShortcut($0) }
         desktop.onOpenDriver = { [weak self] in self?.openInstalledCopy(at: $0, completion: $1) }
 
@@ -30,26 +59,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             .sink { NSApp.applicationIconImage = $0.image }
             .store(in: &observations)
 
-        driver.$snapshot.sink { [weak self] snapshot in
-            guard let self, let snapshot, !snapshot.accessibilityGranted,
-                  !desktop.hasOfferedAccessibilitySetup, settingsWindow?.isVisible == true else { return }
-            desktop.presentAccessibilitySetup()
-        }
-        .store(in: &observations)
-
         showSettings()
         driver.startMonitoring()
-        driver.startDriver()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        presetEditBroker?.stop()
         driver.stopMonitoring()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showSettings()
+        showSettingsApp()
         return false
     }
 
@@ -59,7 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     private func showSettings() {
         if settingsWindow == nil {
-            let controller = NSHostingController(rootView: SettingsView(driver: driver, desktop: desktop))
+            let view = SettingsView(driver: driver, desktop: desktop)
+            let controller = NSHostingController(rootView: view)
             controller.sizingOptions = [.minSize]
             let window = NSWindow(contentViewController: controller)
             window.identifier = SettingsView.windowIdentifier
@@ -86,11 +109,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         desktop.showsDriverSettings = true
     }
 
+    @objc private func installDriver() {
+        desktop.offerDriverInstallation()
+    }
+
     private func installApplicationMenu() {
         let bar = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu(title: "Shuttle OSS")
         appMenu.addItem(withTitle: String(localized: "About Shuttle OSS"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        if !desktop.isDriverInstalled {
+            let install = appMenu.addItem(withTitle: String(localized: "Install Driver…"),
+                                          action: #selector(installDriver), keyEquivalent: "")
+            install.target = self
+        }
         appMenu.addItem(.separator())
         let settings = appMenu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showDriverSettings), keyEquivalent: ",")
         settings.target = self
@@ -130,11 +162,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(showDriverSettings) { return canShowDriverSettings }
+        if menuItem.action == #selector(installDriver) {
+            return settingsWindow?.attachedSheet == nil && !desktop.showsAccessibilitySetup && !desktop.isInstalling
+        }
         let undo = menuItem.action == #selector(undoChange)
         guard undo || menuItem.action == #selector(redoChange) else { return true }
         let plainTitle = undo ? String(localized: "Undo") : String(localized: "Redo")
         if usesSettingsHistory {
-            let name = undo ? driver.history.undoName : driver.history.redoName
+            let name = undo ? driver.settingsUndoName : driver.history.redoName
             menuItem.title = name.map { name in
                 undo
                     ? String(localized: "Undo \(name)", comment: "Edit menu item. The placeholder is the name of the change.")
@@ -153,7 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private func performHistory(undo: Bool) {
         if usesSettingsHistory {
             do {
-                if undo { try driver.history.undo() }
+                if undo { try driver.undoSettingsChange() }
                 else { try driver.history.redo() }
             } catch {
                 NSApp.presentError(error)

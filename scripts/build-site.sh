@@ -15,7 +15,7 @@ if ! command -v pandoc >/dev/null; then
 fi
 
 guide_screenshots=("$root/docs/images/"{pro-v2-mapping,xpress-shortcuts,shuttle-transitions,import-profiles}.png)
-feature_screenshots=("$root/site/images/"{app-profiles,macro-editor}.png)
+feature_screenshots=("$root/site/images/"{app-profiles,macro-editor,shuttle-combinations}.png)
 image_dimensions=()
 for png in "${guide_screenshots[@]}" "${feature_screenshots[@]}"; do
     screenshot="${png##*/}"
