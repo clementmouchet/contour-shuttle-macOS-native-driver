@@ -870,7 +870,7 @@ struct SettingsView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .nativeSettingsGlass(in: RoundedRectangle(cornerRadius: 6),
                                                  tint: showsDraftSidebar ? .accentColor.opacity(0.12) : nil,
-                                                 fallback: showsDraftSidebar ? .accentColor.opacity(0.12) : .clear)
+                                                 fallback: showsDraftSidebar ? Color.accentColor.opacity(0.12) : .clear)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
