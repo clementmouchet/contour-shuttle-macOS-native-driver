@@ -36,10 +36,6 @@ Choose **Request Access…** in setup, then open **Accessibility** and turn on *
 
 The driver picks up the grant while running. If the status still shows access as off after enabling it, choose **Relaunch After Enabling Access**, then click **Done** when access is enabled. Choose **Set Up Later** to keep editing mappings. To resume, use **Set Up…** in the Settings banner or **Driver Settings… → Set Up Accessibility…**.
 
-### Input Monitoring
-
-If macOS requests Input Monitoring for the USB device, enable **Shuttle OSS Driver** under **System Settings → Privacy & Security → Input Monitoring**. Stop the driver in **Driver Settings…**, then reopen Shuttle OSS. [Apple’s Input Monitoring guide](https://support.apple.com/guide/mac-help/mchl4cedafb6/mac)
-
 ### Launch at login
 
 **Shuttle OSS Driver** runs in the background in your signed-in session. Choose **Shuttle OSS → Settings…** or press **⌘,** to open Driver Settings and enable **Launch at login**. If approval is pending, click **Review Login Items…** and look for Shuttle OSS under **System Settings → General → Login Items & Extensions**. [Apple’s Login Items & Extensions guide](https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac)
