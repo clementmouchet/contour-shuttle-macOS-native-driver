@@ -79,6 +79,7 @@ struct SettingsImportView: View {
                 .disabled(profileIDs.isEmpty && !includeDefaults)
             }
         }
+        .nativeSettingsButton(fallback: .automatic)
         .padding(18)
         .frame(width: 550)
         .alert("Replace existing settings?", isPresented: Binding(

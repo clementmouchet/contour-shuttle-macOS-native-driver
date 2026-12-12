@@ -6,6 +6,39 @@
     <string>en</string>
     <key>CFBundleDisplayName</key>
     <string>Shuttle OSS</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Shuttle OSS Backup</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array><string>io.github.clementmouchet.shuttle-oss.backup</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Contour Shuttle (v4)</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array><string>io.github.clementmouchet.shuttle-oss.legacy-v4</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Contour Design Multimedia (v5)</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array><string>contour.contourdesign.shuttle.settings</string></array>
+        </dict>
+    </array>
     <key>CFBundleExecutable</key>
     <string>ContourShuttle</string>
     <key>CFBundleHelpBookFolder</key>
@@ -23,9 +56,9 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.5.1</string>
+    <string>0.6.0</string>
     <key>CFBundleVersion</key>
-    <string>27</string>
+    <string>32</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>
@@ -54,6 +87,19 @@
     <array>
         <dict>
             <key>UTTypeIdentifier</key>
+            <string>io.github.clementmouchet.dial-oss.ulanzi-studio-preset</string>
+            <key>UTTypeDescription</key>
+            <string>Ulanzi Studio Preset</string>
+            <key>UTTypeConformsTo</key>
+            <array><string>public.archive</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array><string>ulanziDeckProfile</string></array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
             <string>io.github.clementmouchet.shuttle-oss.legacy-v4</string>
             <key>UTTypeDescription</key>
             <string>Contour Shuttle (v4)</string>
@@ -67,11 +113,11 @@
         </dict>
         <dict>
             <key>UTTypeIdentifier</key>
-            <string>io.github.clementmouchet.shuttle-oss.legacy-v5</string>
+            <string>contour.contourdesign.shuttle.settings</string>
             <key>UTTypeDescription</key>
             <string>Contour Design Multimedia (v5)</string>
             <key>UTTypeConformsTo</key>
-            <array><string>public.json</string></array>
+            <array><string>public.data</string><string>public.content</string></array>
             <key>UTTypeTagSpecification</key>
             <dict>
                 <key>public.filename-extension</key>

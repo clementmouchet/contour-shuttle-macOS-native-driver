@@ -15,7 +15,62 @@ permissions:
 
 jobs:
   package:
-    name: Test, build, and package
+    name: Build and package (${{ matrix.label }})
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - variant: apple-silicon
+            label: Apple silicon
+            artifact: Shuttle-OSS-Apple-silicon
+          - variant: intel
+            label: Intel
+            artifact: Shuttle-OSS-Intel
+    env:
+      SHUTTLE_BUILD_VARIANT: ${{ matrix.variant }}
+      SHUTTLE_DISK_IMAGE: build/distribution/Shuttle OSS (${{ matrix.label }}).dmg
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run tests
+        if: matrix.variant == 'apple-silicon'
+        run: ./scripts/build.sh test --coverage
+
+      - name: Upload test coverage
+        if: matrix.variant == 'apple-silicon'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Shuttle-OSS-Test-Coverage
+          path: build/coverage/
+          if-no-files-found: error
+
+      - name: Build app
+        run: ./scripts/build.sh app "$SHUTTLE_BUILD_VARIANT"
+
+      - name: Install disk image tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmg-venv"
+          "$RUNNER_TEMP/dmg-venv/bin/python" -m pip install 'dmgbuild==1.6.7'
+          printf '%s\n' "$RUNNER_TEMP/dmg-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Create disk image
+        run: ./scripts/package-dmg.sh "build/$SHUTTLE_BUILD_VARIANT/Shuttle OSS.app" "$SHUTTLE_DISK_IMAGE"
+
+      - name: Upload disk image
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ env.SHUTTLE_DISK_IMAGE }}
+          if-no-files-found: error
+          compression-level: 0
+
+  site:
+    name: Build guide and website
+    needs: package
     runs-on: macos-26
     timeout-minutes: 25
     steps:
@@ -24,51 +79,35 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run tests
-        run: ./scripts/build.sh test
+      - name: Download Apple silicon disk image
+        uses: actions/download-artifact@v8
+        with:
+          name: Shuttle-OSS-Apple-silicon
+          path: build/distribution
 
-      - name: Build Apple silicon and Intel apps
-        run: |
-          ./scripts/build.sh app apple-silicon
-          ./scripts/build.sh app intel
+      - name: Download Intel disk image
+        uses: actions/download-artifact@v8
+        with:
+          name: Shuttle-OSS-Intel
+          path: build/distribution
 
-      - name: Install packaging tools
+      - name: Install guide and site tools
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/dmg-venv"
-          "$RUNNER_TEMP/dmg-venv/bin/python" -m pip install 'dmgbuild==1.6.7'
-          printf '%s\n' "$RUNNER_TEMP/dmg-venv/bin" >> "$GITHUB_PATH"
-          brew install pandoc typst
+        run: brew install pandoc typst
 
-      - name: Create Apple silicon and Intel disk images
-        run: |
-          ./scripts/package-dmg.sh 'build/apple-silicon/Shuttle OSS.app' 'build/distribution/Shuttle OSS (Apple silicon).dmg'
-          ./scripts/package-dmg.sh 'build/intel/Shuttle OSS.app' 'build/distribution/Shuttle OSS (Intel).dmg'
-
-      - name: Capture guide screenshots
+      - name: Capture guide and website screenshots
         if: github.event_name == 'workflow_dispatch' && inputs.refresh_screenshots
-        run: ./scripts/capture-screenshots.sh build/screenshot-preview
+        run: ./scripts/capture-screenshots.sh --all build/screenshot-preview
 
       - name: Generate PDF user guide
         run: ./scripts/build-guide.sh 'build/distribution/Shuttle OSS User Guide.pdf'
 
       - name: Build project website
-        run: ./scripts/build-site.sh build/site build/distribution
-
-      - name: Upload Apple silicon disk image
-        uses: actions/upload-artifact@v7
-        with:
-          name: Shuttle-OSS-Apple-silicon
-          path: build/distribution/Shuttle OSS (Apple silicon).dmg
-          if-no-files-found: error
-
-      - name: Upload Intel disk image
-        uses: actions/upload-artifact@v7
-        with:
-          name: Shuttle-OSS-Intel
-          path: build/distribution/Shuttle OSS (Intel).dmg
-          if-no-files-found: error
+        run: |
+          ./scripts/build-site.sh build/site build/distribution
+          cmp 'build/distribution/Shuttle OSS (Apple silicon).dmg' build/site/downloads/shuttle-oss-apple-silicon.dmg
+          cmp 'build/distribution/Shuttle OSS (Intel).dmg' build/site/downloads/shuttle-oss-intel.dmg
 
       - name: Upload PDF user guide
         uses: actions/upload-artifact@v7
@@ -94,7 +133,7 @@ jobs:
   deploy:
     name: Publish GitHub Pages
     if: github.repository == 'clementmouchet/contour-shuttle-macOS-native-driver' && github.ref == 'refs/heads/main'
-    needs: package
+    needs: site
     runs-on: ubuntu-latest
     concurrency:
       group: github-pages

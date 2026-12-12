@@ -11,7 +11,8 @@ enum SharedDriverSettings {
     }()
     static let driverIdentifier = appIdentifier + driverSuffix
     static let mappingsKey = "ShuttleMappings.v1"
-    static let menuBarKey = "ShowsMenuBarIcon"
+    static let menuBarVisibilityKey = "MenuBarVisibility"
+    static let profileSwitchOverlayKey = "ShowProfileSwitchOverlay"
     static let shortcutKey = "SettingsShortcut"
     static var defaults: UserDefaults { UserDefaults(suiteName: appIdentifier) ?? .standard }
     static var loginItem: SMAppService { .loginItem(identifier: driverIdentifier) }
@@ -32,8 +33,14 @@ enum SharedDriverSettings {
             .flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) } ?? defaultShortcut
     }
 
-    static func showsMenuBarIcon(in defaults: UserDefaults) -> Bool {
-        defaults.object(forKey: menuBarKey) as? Bool ?? true
+    static func menuBarVisibility(in defaults: UserDefaults) -> MenuBarVisibility {
+        if let value = defaults.object(forKey: menuBarVisibilityKey) {
+            return (value as? String).flatMap(MenuBarVisibility.init(rawValue:)) ?? .whenConnected
+        }
+        if let alwaysShow = defaults.object(forKey: "AlwaysShowMenuBarIcon") {
+            return (alwaysShow as? Bool) == true ? .always : .whenConnected
+        }
+        return (defaults.object(forKey: "ShowsMenuBarIcon") as? Bool) == false ? .never : .whenConnected
     }
 
     static func driverURL(in app: URL) -> URL {
@@ -49,6 +56,22 @@ enum SharedDriverSettings {
 
     static func owns(_ app: NSRunningApplication) -> Bool {
         app.bundleIdentifier == appIdentifier || app.bundleIdentifier == driverIdentifier
+    }
+}
+
+enum MenuBarVisibility: String, CaseIterable, Codable {
+    case whenConnected, always, never
+
+    var title: String {
+        switch self {
+        case .whenConnected: String(localized: "When Connected")
+        case .always: String(localized: "Always")
+        case .never: String(localized: "Never")
+        }
+    }
+
+    func showsIcon(hasConnectedDevice: Bool) -> Bool {
+        self == .always || (self == .whenConnected && hasConnectedDevice)
     }
 }
 

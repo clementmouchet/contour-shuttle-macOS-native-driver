@@ -2,6 +2,9 @@
 report_source="$root/Sources/ShuttleCore/ShuttleReport.swift"
 core_sources=("$root"/Sources/ShuttleCore/*.swift)
 shared_sources=("$root"/Sources/ShuttleShared/*.swift)
+settings_format_sources=("$root"/Sources/ShuttleApp/SettingsFiles/{SettingsFiles,LegacyV4,LegacyV5}.swift)
+mcp_sources=("$root"/Sources/ShuttleMCP/{MCPServer,PresetTools,PresetActionSchema,PresetFileSchema}.swift)
+shortcut_sources=("$root"/Sources/ShuttleShared/{AppShortcut,AppShortcutLookup,AppShortcutDocumentation,AppShortcutGuideOrigins,DriverIPC}.swift)
 
 # The screenshot runner uses the Settings features with its own app lifecycle.
 settings_root="$root/Sources/ShuttleApp"

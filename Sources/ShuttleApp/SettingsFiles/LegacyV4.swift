@@ -474,6 +474,8 @@ enum LegacyV4 {
             if let path = applicationPath(from: action.applicationPath) {
                 return Action(cmd: 11, note: action.note, data: path)
             }
+        case .openWebsite:
+            break
         case .typeText:
             return Action(cmd: 15, note: action.note, data: action.text)
         case .scroll:

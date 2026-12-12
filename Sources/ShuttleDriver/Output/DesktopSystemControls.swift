@@ -1,9 +1,14 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import IOKit.hidsystem
 
 enum DesktopSystemControls {
     static func perform(_ action: SystemAction) {
+        if let shortcut = action.keyboardShortcut {
+            post(shortcut)
+            return
+        }
         switch action {
         case .missionControl: openMissionControl(mode: "0")
         case .showDesktop: openMissionControl(mode: "1")
@@ -29,15 +34,15 @@ enum DesktopSystemControls {
         if AXIsProcessTrusted(), pressClockMenuItem() { return }
 
         // macOS's built-in Fn–N command also works when the clock is hidden.
+        post(SystemControlShortcut(keyCode: CGKeyCode(kVK_ANSI_N), flags: .maskSecondaryFn))
+    }
+
+    private static func post(_ shortcut: SystemControlShortcut) {
         guard CGPreflightPostEventAccess(),
-              let source = CGEventSource(stateID: .hidSystemState) else { return }
-        for pressed in [true, false] {
-            guard let event = CGEvent(
-                keyboardEventSource: source, virtualKey: CGKeyCode(kVK_ANSI_N), keyDown: pressed
-            ) else { return }
-            event.flags = .maskSecondaryFn
-            event.post(tap: .cghidEventTap)
-        }
+              let source = CGEventSource(stateID: .hidSystemState),
+              let events = shortcut.keyboardEvents(source: source, heldFlags: CGEventSource.flagsState(.combinedSessionState))
+        else { return }
+        for event in events { event.post(tap: .cghidEventTap) }
     }
 
     private static func pressClockMenuItem() -> Bool {
@@ -74,5 +79,30 @@ enum DesktopSystemControls {
         let enabled = CFPreferencesCopyAppValue(key, domain) as? Bool ?? false
         CFPreferencesSetAppValue(key, enabled ? kCFBooleanFalse : kCFBooleanTrue, domain)
         CFPreferencesAppSynchronize(domain)
+    }
+}
+
+extension SystemControlShortcut {
+    func keyboardEvents(source: CGEventSource?, heldFlags: CGEventFlags) -> [CGEvent]? {
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false) else { return nil }
+        down.flags = flags
+        up.flags = flags
+
+        // The app switcher commits when the Command modifier is released.
+        guard keyCode == CGKeyCode(kVK_Tab), flags == .maskCommand, !heldFlags.contains(.maskCommand) else {
+            return [down, up]
+        }
+        let commandKey = CGKeyCode(kVK_Command)
+        guard let commandDown = CGEvent(keyboardEventSource: source, virtualKey: commandKey, keyDown: true),
+              let commandUp = CGEvent(keyboardEventSource: source, virtualKey: commandKey, keyDown: false) else { return nil }
+        let leftCommand = CGEventFlags(rawValue: UInt64(NX_DEVICELCMDKEYMASK))
+        commandDown.type = .flagsChanged
+        commandDown.flags = heldFlags.union(.maskCommand).union(leftCommand)
+        down.flags.formUnion(leftCommand)
+        up.flags.formUnion(leftCommand)
+        commandUp.type = .flagsChanged
+        commandUp.flags = heldFlags
+        return [commandDown, down, up, commandUp]
     }
 }

@@ -13,7 +13,8 @@ Shuttle OSS[^oss] is a native macOS app and user-space USB driver for Contour Sh
 [Project website](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/) · [Illustrated user guide](docs/UserGuide.md)
 
 - Map every button, each jog direction, all seven shuttle positions on either side, and the transitions between them.
-- Send keyboard shortcuts, Unicode text, mouse clicks, scrolling, and macOS volume, brightness, and media controls. Hold modifier keys with a button or shuttle position, or bind a control to open an application.
+- Assign one action to two or more buttons, or hold buttons while using the jog wheel or shuttle ring. [Control combinations](#control-combinations)
+- Send keyboard shortcuts, Unicode text, mouse clicks, scrolling, and [macOS system controls](docs/UserGuide.md#use-system-controls) for switching Spaces, window tiling, screenshots, and media playback. Hold modifier keys with a button or shuttle position, or bind a control to open an application.
 - Run imported or custom macros. A macro runs one group of steps on each activation and cycles through multiple groups.
 - Assign mappings per application. Switching apps selects that app’s profile automatically. Profile can be renamed, 
   duplicated and re-assigned to another application. Hide inactive profiles from the list.
@@ -29,6 +30,31 @@ Right 2 to Right 3](docs/images/shuttle-transitions.png)
 | ShuttleXpress | Tested on Intel and Apple silicon Macs |
 | ShuttlePRO v2 | Tested on Intel and Apple silicon Macs |
 | ShuttlePRO v1 | Support included. Testing with a physical device is pending. |
+
+## Control combinations
+
+Open **Combinations…** in the mapping inspector. Select controls on the diagram or record a combination from a connected Shuttle. You can choose from buttons **1–5** on the ShuttleXpress, **1–13** on the ShuttlePRO v1, and **1–15** on the ShuttlePRO v2.
+
+| Model | Buttons only | Buttons + wheel | Total assignable combinations |
+| --- | ---: | ---: | ---: |
+| ShuttleXpress | 26 | 7,037 | **7,063** |
+| ShuttlePRO v1 | 8,178 | 1,859,357 | **1,867,535** |
+| ShuttlePRO v2 | 32,752 | 7,438,109 | **7,470,861** |
+
+Button-only combinations use at least two buttons, and press order does not change the count. With one or more buttons held, there are 227 possible wheel inputs per button set. Those are two jog directions, 15 ring zones including Center, and 210 directed ring transitions. The totals describe what you can assign in Settings. A physical combination depends on which simultaneous inputs the device reports.
+
+For the wheel examples, hold **Button 1** on ShuttleXpress, **Button 10** on ShuttlePRO v1, or **Button 14** on ShuttlePRO v2 with your thumb. Move the wheel with your index or middle finger. In the corresponding app profile, choose **Keyboard Shortcut** for each action.
+
+| Combination | One-handed example |
+| --- | --- |
+| Two or more buttons on the same Shuttle | Press adjacent **Button 1 + Button 2** to add a marker (`M`) in Premiere Pro. |
+| One or more held buttons + an inner jog turn | Hold the thumb button and jog counterclockwise (`Left Arrow`) or clockwise (`Right Arrow`) to select the previous or next Filmstrip photo in Lightroom Classic. |
+| One or more held buttons + an outer-ring zone | Hold the thumb button and keep the ring at **Right 1** to repeat `Right Arrow` and browse the Filmstrip in Lightroom Classic. |
+| One or more held buttons + a directed outer-ring transition | Hold the thumb button and move from **Center → Right 1** to play forward (`L`) in Premiere Pro. Keep the button held and let the ring return to **Center** to stop (`K`). |
+
+Adobe’s default shortcuts are listed in the [Premiere Pro shortcut reference](https://helpx.adobe.com/premiere/desktop/get-started/keyboard-shortcuts/default-keyboard-shortcuts.html), [Premiere Pro playback guide](https://helpx.adobe.com/premiere/desktop/render-and-export/render-sequences-for-playback/play-active-sequence-in-program-monitor.html), and [Lightroom Classic shortcut reference](https://helpx.adobe.com/lightroom-classic/desktop/introduction-to-lightroom-classic/keyboard-shortcuts.html).
+
+The held buttons must match the saved set. Use one wheel input per combination. Profiles can inherit, override, or disable combinations from **All Applications**. A participating button’s standalone action waits for release, so its hold or repeat mapping sends one press. [Recording and transition details](docs/UserGuide.md#combine-device-controls)
 
 ## Why a native driver?
 
@@ -111,23 +137,23 @@ open "build/Shuttle OSS.app"
 
 The script signs locally with an ad-hoc signature by default. macOS can require a new Accessibility grant after you replace an ad-hoc build. To keep the grant across updates, set `SIGN_IDENTITY` to the same Apple code-signing identity in your keychain for each build. Builds with the macOS 26 SDK or later use Liquid Glass controls when running on a supported macOS release.
 
-Open **Shuttle OSS** from Applications or choose **Settings…** from its menu bar icon. In **Driver Settings…**, choose **Install Driver…** to copy the signed app and bundled driver into `~/Applications`. **Launch at login** starts the background driver when you sign in. On upgrade from a single-process version, open Settings once to move its login setting to the bundled driver.
+Open **Shuttle OSS** from Applications or choose **Settings…** from its menu bar icon. When running outside Applications, choose **Shuttle OSS → Install Driver…** to copy the signed app and bundled driver into `~/Applications`. **Launch at login** starts the background driver when you sign in. On upgrade from a single-process version, open Settings once to move its login setting to the bundled driver.
 
-**Driver Settings…** lets you hide the menu bar icon and change the global **Open Settings** shortcut. The default shortcut is **Control–Option–Command–S**. Closing or quitting Settings leaves the driver running. Use **Stop Driver** in Driver Settings or quit from the menu bar to stop it.
+In **Driver Settings…**, set **Show menu bar icon** to **When Connected**, **Always**, or **Never**. **When Connected** is the default and shows the icon while at least one Shuttle is connected. You can still open Settings from Applications or with the global **Open Settings** shortcut, **Control–Option–Command–S** by default. Closing or quitting Settings leaves the driver running. Use **Stop Driver** in Driver Settings or quit from the menu bar to stop it.
 
 In **Driver Settings… → Appearance**, choose the Settings app’s Dock icon or select **Match Connected Devices**. Automatic selection prefers ShuttlePRO v2, then ShuttlePRO v1, then the standard ShuttleXpress icon. Choose **ShuttleXpress (Alternate)** for a close-up of the Xpress wheel. The menu bar uses the same symbol for ShuttlePRO v1 and ShuttleXpress. Finder displays the packaged Pro v2 icon.
 
-On the first interactive launch that needs permission, Shuttle OSS opens Accessibility setup. Choose **Request Access…** to request macOS approval for **Shuttle OSS Driver**, or **Set Up Later** to edit mappings first. If the driver is missing from the Accessibility list, use **Copy Driver Folder Path** in setup. Click **+** in the list and use **Shift–Command–G** in the file picker to paste that path and select the driver. You can return from the Settings banner with **Set Up Accessibility…**. If you are upgrading from a single-process version, macOS may ask you to grant access to the new driver process.
+When you open Shuttle OSS and the driver needs permission, the app opens Accessibility setup. Choose **Request Access…** to request macOS approval for **Shuttle OSS Driver**, or **Set Up Later** to edit mappings first. If the driver is missing from the Accessibility list, use **Copy Driver Folder Path** in setup. Click **+** in the list and use **Shift–Command–G** in the file picker to paste that path and select the driver. You can return from **Set Up…** in the Settings banner or **Driver Settings… → Set Up Accessibility…**. If you are upgrading from a single-process version, macOS may ask you to grant access to the new driver process.
 
 The driver checks for a new grant while running, including after you close setup. If the status still shows access as off after you enable it in macOS, use **Relaunch After Enabling Access** in setup.
 
-The default mappings scroll vertically. The jog moves one line per detent. The shuttle scrolls continuously, speeds up as you turn farther from center, and slows down smoothly as you turn back. It stops at center. Buttons start unassigned. Click a button or wheel in the drawing, use the jog and shuttle selectors, or choose a control from the **Control** menu to edit its mapping. **All Applications** is the fallback profile. A new application profile copies the current fallback mappings for each model.
+The default mappings scroll vertically. The jog moves one line per detent. The shuttle scrolls continuously, speeds up as you turn farther from center, and slows down smoothly as you turn back. It stops at center. Buttons start unassigned. To edit a mapping, click a control in the diagram, choose **Left** or **Right** in the **Jog** row, select a shuttle position, or use the **Control** menu. **All Applications** is the fallback profile. A new application profile copies the current fallback mappings for each model.
 
 Switch between **Diagram** and **List** above the mappings. List shows each control’s assignment and description. Select a row to edit it in the inspector. For a keyboard shortcut, toggle the modifiers and choose a special key from the keyboard menu, or click the displayed key to record a chord. Use **Repetition** to choose how a supported control repeats while held.
 
 For a shuttle position, choose **Scroll** and **Repetition → Smooth Scroll** to use the ring’s position to control speed. **Shuttle Zone Interval** sends discrete scroll steps at the position’s default interval.
 
-Click an arrow between two shuttle positions to map that movement. Right arrows move toward the right of the track and left arrows toward the left. The **Control** menu groups positions and transitions by direction. After selecting a transition, use **From** and **To** to choose any pair, including **Center**. A transition across multiple positions runs when consecutive device reports match its endpoints.
+Click an arrow between two shuttle positions to map that movement. Right arrows select clockwise movement and left arrows select counterclockwise movement. Find **Clockwise Transitions** and **Counterclockwise Transitions** in the **Control** menu. After selecting a transition, use **From** and **To** to choose any pair, including **Center**. A transition across multiple positions runs when consecutive device reports match its endpoints.
 
 To set up **Switch Profile**, right-click an application profile and duplicate it. Bind a control to the next or previous profile for the frontmost application, a named profile, or automatic selection. Switches apply to the physical device that triggered them. Use **Macros…** to view or edit imported groups, or to create a sequence of actions.
 
@@ -150,6 +176,42 @@ ShuttlePRO v1 profiles can be imported and exported in the native backup and Con
 After opening a file, use **Import Everything** to load the full file or choose profiles and use **Import Selected**. Selected profiles bring their referenced macros. You can also include the file’s **All Applications** mappings. Settings asks before replacing existing mappings or macros and keeps alternate named profiles for the same application. When migrating a full v5 backup and a preferred v4 profile for the same application, import the full backup first and the preferred profile second.
 
 Supported Contour actions include application launches, clicks, scrolling, system keys, typing, modifier holds, profile switches, and macro groups. Imports translate the v4 scroll-wheel mode and v5 continuous scrolling zones to **Smooth Scroll**. Application launches use `.app` bundles. Executable commands with arguments and unsupported vendor-specific actions are reported during import. Export reports settings that the selected format cannot represent, including nonadjacent transitions in v4.
+
+To transfer a D100H preset from Ulanzi Studio, choose **Settings Files → Import Settings → Ulanzi Studio Preset…**. Pick your Shuttle model, review the position-based mapping and any omissions, then import the profile and its macros. [Studio preset import guide](docs/UserGuide.md#import-a-ulanzi-studio-preset)
+
+## Connect an MCP harness
+
+In the app, choose **Help → MCP Setup** for instructions, **Copy MCP Configuration** for the path to the bundled server, and **Show Preset Skill in Finder** to find the skill folder. [MCP and skill setup guide](docs/UserGuide.md#connect-an-mcp-harness)
+
+Shuttle OSS includes `shuttle-oss-mcp`. Configure your harness to launch it as a local stdio server. For harnesses with an `mcpServers` configuration, use the path to your installed app or local build.
+
+```json
+{
+  "mcpServers": {
+    "shuttle-oss": {
+      "command": "/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp"
+    }
+  }
+}
+```
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `describe_preset_schema` | None | Native backup structure, supported controls and action kinds, fields, allowed values, and format rules |
+| `list_presets` | None | Saved profile IDs, names, target apps, and device models |
+| `lookup_app_shortcuts` | `query` and `profile_id` or `bundle_id` | Local shortcuts for an app command, plus app-declared documentation URLs |
+| `search_app_shortcuts` | `terms` and `profile_id` or `bundle_id` | Local shortcuts for commands relevant to a workflow, plus app-declared documentation URLs |
+| `export_preset` | `profile_id` | Native single-preset backup JSON with its dependencies |
+| `validate_backup` | Absolute `path` to a `.contourshuttle` file | Native codec validation and counts |
+| `preview_import` | Absolute `path` to a native, Contour v4, or Contour v5 file | Changes a full import would make to saved profiles, defaults, and macros, plus an omission count |
+
+Use `describe_preset_schema` to plan a mapping and `validate_backup` to check the drafted file. Use **Settings Files → Import Settings** to apply a reviewed change.
+
+The shortcut tools check live menus and bundled Help. The harness can use the returned `documentation_urls` for further research with its own tools.
+
+## Apply approved preset edits
+
+In the app, choose **Help → Agent Edit Setup**. Add the bundled `shuttle-oss-agent` executable with the argument `acp` to IntelliJ or Zed to review and approve live preset edits, including copies tailored to a different workflow. A local Codex or Claude Code session can also run `prepare` on a JSON batch and apply its reviewed ID. Shuttle OSS saves each approved batch as one transaction. **Edit → Undo** can reverse it after a restart. [ACP and local command setup](docs/UserGuide.md#apply-approved-preset-edits)
 
 ## Build the DMGs and PDF locally
 
@@ -175,9 +237,9 @@ The capture keeps full 2× window detail and transparent shadows. It uses macOS 
 
 After editing `docs/UserGuide.md`, run `./scripts/update-help.sh` to refresh the offline Help book bundled with the app. Commit the rendered HTML along with the Markdown changes.
 
-Run `./scripts/capture-screenshots.sh --site --native` to refresh the website’s profile and macro screenshots in `site/images`.
+Run `./scripts/capture-screenshots.sh --all --native` to refresh every screenshot used by the website. The guide screenshots go to `docs/images`, and the profile, macro, and combination screenshots go to `site/images`. Use `--site` in place of `--all` to refresh only the three images in `site/images`.
 
-On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact. Published builds use the committed screenshots.
+On GitHub, run **Build macOS** manually with `refresh_screenshots` enabled to get the **Shuttle-OSS-Screenshots** preview artifact with all seven images. Published builds use the committed screenshots.
 
 ## Localize Shuttle OSS
 
@@ -186,6 +248,14 @@ Copy `Resources/Localizations/en.lproj` to a directory named for your language, 
 The build includes these resources in the app and background driver. To translate the offline guide, add an `index.html` in the corresponding `.lproj` directory under `Resources/ShuttleOSS.help/Contents/Resources`. The build indexes each guide and makes the existing screenshots available to it.
 
 When changing user-facing text in Swift, use SwiftUI's localizable labels or `String(localized:)` for values passed to AppKit. Run `./scripts/update-localizations.sh` to regenerate the English string table with the Swift command line tools and Python 3.
+
+## Run automated tests
+
+Run `./scripts/build.sh test` on macOS. The suites under `Tests/` report individual cases for HID input, shuttle motion, settings files, Studio preset import, and driver settings.
+
+To check your Contour exports too, pass the After Effects v4 export, Premiere v4 export, and full v5 export in that order. You can append the v4 defaults and v5 factory settings.
+
+Run `./scripts/build.sh test --coverage` to write a summary and LCOV report under `build/coverage/`. The reports cover production sources linked into the test executables. CI collects the same reports on its Apple silicon build. The macro tests advance a simulated schedule so they can verify delays, repetition, and cancellation without sleeping or posting input to other apps.
 
 ## Test connected devices
 
@@ -200,7 +270,6 @@ To inspect input without sending actions, use the standalone probe. It prints co
 ./scripts/build.sh probe
 ./build/shuttle-probe --list
 ./build/shuttle-probe
-./scripts/build.sh test
 ```
 
 The app opens the physical USB interfaces in shared mode. If macOS reports a device-open error, check the device is connected and use **Reconnect devices** after closing other software that may hold it. If macOS requests Input Monitoring for HID access, grant it and relaunch.

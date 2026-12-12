@@ -255,29 +255,29 @@ private func captureSiteScreenshots(in directory: URL, defaults: UserDefaults, r
         }
         if let content = window.contentView { _ = selectStep(in: content) }
     }
+
+    let lightroom = "com.adobe.LightroomClassicCC7"
+    let nextPhoto = ShuttleCombination(buttons: [14], wheel: .jog(1))
+    let previousPhoto = ShuttleCombination(buttons: [14], wheel: .jog(-1))
+    settings.profiles.append(AppProfile(id: lightroom, name: "Lightroom Classic", devices: [:]))
+    settings.setCombinationAction(shortcut(kVK_RightArrow, "→", "Next Filmstrip photo"),
+                                  for: nextPhoto, model: .proV2, profileID: lightroom)
+    settings.setCombinationAction(shortcut(kVK_LeftArrow, "←", "Previous Filmstrip photo"),
+                                  for: previousPhoto, model: .proV2, profileID: lightroom)
+    let snapshot = DriverSnapshot(
+        devices: devices, activity: [:], detectedPID: nil, accessibilityGranted: true,
+        hidError: nil, deviceErrors: [:], shortcutError: nil
+    )
+    let combinations = ShuttleCombinationEditor(
+        driver: SettingsDriver(defaults: defaults, settings: settings, snapshot: snapshot),
+        model: .proV2, profileID: lightroom, selection: nextPhoto
+    )
+    try capture(combinations, size: NSSize(width: 790, height: 572),
+                title: "Shuttle OSS Settings", filename: "shuttle-combinations.png", in: directory, renderer: renderer)
 }
 
 @MainActor
-private func captureScreenshots(in directory: URL, nativeOnly: Bool, siteOnly: Bool) throws {
-    let suite = "io.github.clementmouchet.shuttle-oss.screenshots.\(UUID().uuidString)"
-    guard let defaults = UserDefaults(suiteName: suite) else { throw CaptureError.preferences }
-    defer { defaults.removePersistentDomain(forName: suite) }
-    let canCaptureWindow = (NSScreen.main?.backingScaleFactor ?? 1) >= CGFloat(screenshotScale)
-        && CGPreflightScreenCaptureAccess()
-    if !canCaptureWindow {
-        let message = "macOS window capture requires existing Screen Recording access and a 2× display."
-        if nativeOnly { throw CaptureError.native(message) }
-        print(message)
-    }
-    let renderer: ScreenshotRenderer = nativeOnly ? .native : (canCaptureWindow ? .automatic : .appKit)
-    let previousApp = canCaptureWindow ? NSWorkspace.shared.frontmostApplication : nil
-    defer { previousApp?.activate() }
-
-    if siteOnly {
-        try captureSiteScreenshots(in: directory, defaults: defaults, renderer: renderer)
-        return
-    }
-
+private func captureGuideScreenshots(in directory: URL, defaults: UserDefaults, renderer: ScreenshotRenderer) throws {
     try captureSettings(.proV2, profile: quickTime, control: .button(3), filename: "pro-v2-mapping.png",
                         in: directory, defaults: defaults, renderer: renderer)
     try captureSettings(.express, profile: preview, control: .button(3), asList: true,
@@ -302,6 +302,30 @@ private func captureScreenshots(in directory: URL, nativeOnly: Bool, siteOnly: B
                 title: "Shuttle OSS Settings", filename: "import-profiles.png", in: directory, renderer: renderer)
 }
 
+@MainActor
+private func captureScreenshots(in directory: URL, nativeOnly: Bool, sets: ArraySlice<String>) throws {
+    let suite = "io.github.clementmouchet.shuttle-oss.screenshots.\(UUID().uuidString)"
+    guard let defaults = UserDefaults(suiteName: suite) else { throw CaptureError.preferences }
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let canCaptureWindow = (NSScreen.main?.backingScaleFactor ?? 1) >= CGFloat(screenshotScale)
+        && CGPreflightScreenCaptureAccess()
+    if !canCaptureWindow {
+        let message = "macOS window capture requires existing Screen Recording access and a 2× display."
+        if nativeOnly { throw CaptureError.native(message) }
+        print(message)
+    }
+    let renderer: ScreenshotRenderer = nativeOnly ? .native : (canCaptureWindow ? .automatic : .appKit)
+    let previousApp = canCaptureWindow ? NSWorkspace.shared.frontmostApplication : nil
+    defer { previousApp?.activate() }
+
+    if sets.contains("guide") {
+        try captureGuideScreenshots(in: directory.appendingPathComponent("guide"), defaults: defaults, renderer: renderer)
+    }
+    if sets.contains("site") {
+        try captureSiteScreenshots(in: directory.appendingPathComponent("site"), defaults: defaults, renderer: renderer)
+    }
+}
+
 private enum CaptureError: LocalizedError {
     case preferences
     case bitmap(String)
@@ -324,7 +348,7 @@ MainActor.assumeIsolated {
     do {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         try captureScreenshots(in: directory, nativeOnly: CommandLine.arguments[2] == "native",
-                               siteOnly: CommandLine.arguments[3] == "site")
+                               sets: CommandLine.arguments.dropFirst(3))
     } catch {
         FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8))
         exit(EXIT_FAILURE)

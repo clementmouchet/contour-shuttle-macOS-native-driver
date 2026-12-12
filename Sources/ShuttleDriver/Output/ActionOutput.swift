@@ -123,14 +123,14 @@ struct ActionOutput {
         case .nextTrack: key = NX_KEYTYPE_NEXT
         case .previousTrack: key = NX_KEYTYPE_PREVIOUS
         case .eject: key = NX_KEYTYPE_EJECT
-        case .appExpose, .showDesktop, .missionControl, .notificationCenter, .stageManager:
-            DesktopSystemControls.perform(action)
-            return
         case .lockComputer, .logOut, .switchUser, .sleep, .restart, .shutDown:
             SessionSystemControls.perform(action)
             return
         case .energyMode:
             EnergySystemControls.openSettings()
+            return
+        default:
+            DesktopSystemControls.perform(action)
             return
         }
         for state in [NX_KEYDOWN, NX_KEYUP] {
@@ -182,6 +182,10 @@ struct ActionOutput {
             ? URL(fileURLWithPath: String(path.dropFirst(cryptex.count)))
             : url
         NSWorkspace.shared.openApplication(at: destination, configuration: NSWorkspace.OpenConfiguration())
+    }
+
+    func openWebsite(_ url: URL) {
+        NSWorkspace.shared.open(url)
     }
 
     private func post(_ event: CGEvent, targetPID: pid_t?) {

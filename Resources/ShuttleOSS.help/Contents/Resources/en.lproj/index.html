@@ -54,7 +54,10 @@
     <li><a href="#install-and-update" id="toc-install-and-update">Install and update</a></li>
     <li><a href="#permissions-and-background-use" id="toc-permissions-and-background-use">Permissions and background use</a></li>
     <li><a href="#use-the-app" id="toc-use-the-app">Use the app</a></li>
+    <li><a href="#draft-with-apple-intelligence" id="toc-draft-with-apple-intelligence">Draft with Apple Intelligence</a></li>
+    <li><a href="#apply-approved-preset-edits" id="toc-apply-approved-preset-edits">Apply approved preset edits</a></li>
     <li><a href="#import-and-export-configurations" id="toc-import-and-export-configurations">Import and export configurations</a></li>
+    <li><a href="#connect-an-mcp-harness" id="toc-connect-an-mcp-harness">Connect an MCP harness</a></li>
     <li><a href="#uninstall" id="toc-uninstall">Uninstall</a></li>
     </ul></li>
     </ul>
@@ -86,7 +89,7 @@
     <h2 id="permissions-and-background-use">Permissions and background use</h2>
     <h3 id="accessibility">Accessibility</h3>
     <p>Choose <strong>Request Access…</strong> in setup, then open <strong>Accessibility</strong> and turn on <strong>Shuttle OSS Driver</strong>. If the driver is missing, choose <strong>Copy Driver Folder Path</strong> in setup and use <strong>Open Accessibility…</strong>. In the Accessibility list, click <strong>+</strong>, press <strong>Shift–Command–G</strong>, and paste the copied folder path. Select <strong>Shuttle OSS Driver</strong>, click <strong>Open</strong>, then turn it on. <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac">Apple’s Accessibility permissions guide</a></p>
-    <p>The driver picks up the grant while running. If the status still shows access as off after enabling it, use <strong>Relaunch After Enabling Access</strong>. <strong>Set Up Later</strong> defers setup, and <strong>Set Up Accessibility…</strong> in Settings resumes it.</p>
+    <p>The driver picks up the grant while running. If the status still shows access as off after enabling it, choose <strong>Relaunch After Enabling Access</strong>, then click <strong>Done</strong> when access is enabled. Choose <strong>Set Up Later</strong> to keep editing mappings. To resume, use <strong>Set Up Accessibility…</strong> in the Settings banner or <strong>Driver Settings… → Set Up Accessibility…</strong>.</p>
     <h3 id="input-monitoring">Input Monitoring</h3>
     <p>If macOS requests Input Monitoring for the USB device, enable <strong>Shuttle OSS Driver</strong> under <strong>System Settings → Privacy &amp; Security → Input Monitoring</strong>. Stop the driver in <strong>Driver Settings…</strong>, then reopen Shuttle OSS. <a href="https://support.apple.com/guide/mac-help/mchl4cedafb6/mac">Apple’s Input Monitoring guide</a></p>
     <h3 id="launch-at-login">Launch at login</h3>
@@ -104,10 +107,11 @@
     <h3 id="map-a-control">Map a control</h3>
     <ol type="1">
     <li>Select your model under <strong>Devices</strong>. Use <strong>Device Filters → Hide Disconnected Devices</strong> to show detected models. Pick <strong>All Applications</strong> to edit fallback mappings, or select an app profile.</li>
-    <li>Use <strong>Diagram</strong> to click a physical control or <strong>List</strong> to select a row and see its assignment and description. You can also choose a control from the inspector’s <strong>Control</strong> menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.</li>
+    <li>Use <strong>Diagram</strong> to click a physical control or <strong>List</strong> to select a row and see its assignment and description. Use <strong>Left</strong> or <strong>Right</strong> in the <strong>Jog</strong> row, or choose <strong>Jog Counterclockwise</strong> or <strong>Jog Clockwise</strong> from the inspector’s <strong>Control</strong> menu. Moving the physical controls highlights activity in Settings, and the last active app appears below the connection status.</li>
     <li>Choose an <strong>Action</strong> and fill in its options. For <strong>Keyboard Shortcut</strong>, toggle the modifiers and choose a special key from the keyboard menu. To record a whole chord, click the key display or <strong>Record Shortcut…</strong> and press the combination. For <strong>Open Application</strong>, use <strong>Choose…</strong> to pick an app. Select <strong>Unassigned</strong> to clear a mapping.</li>
-    <li>Bring the target app to the front and try the control. On a new setup, the jog scrolls one line per detent. The shuttle scrolls continuously and speeds up as you turn farther from center. Turn back toward center to slow down, or release the ring to stop. Counterclockwise scrolls up and clockwise scrolls down. Buttons start unassigned.</li>
+    <li>Bring the target app to the front and try the control. On a new setup, <strong>Jog Counterclockwise</strong> scrolls up one line per detent and <strong>Jog Clockwise</strong> scrolls down. Turn the outer shuttle ring counterclockwise to scroll up continuously or clockwise to scroll down. Turning farther from Center increases the speed. Turn back toward Center to slow down, or release the ring to stop. Buttons start unassigned.</li>
     </ol>
+    <p>Choose <strong>Preview</strong> to see button assignments beside the device diagram and scroll through the wheel and combination assignments below it. Button labels show their descriptions when available. Operate a connected Shuttle to highlight its active controls and scroll their rows into view. Select a wheel or combination mapping to highlight its controls on the diagram.</p>
     <p>Choose <strong>Edit → Undo</strong> or press <strong>⌘Z</strong> to revert a saved change. Choose <strong>Edit → Redo</strong> or press <strong>⇧⌘Z</strong> to reapply it. Shuttle OSS keeps the most recent 100 changes until you quit Settings. An import or saved macro edit counts as one change.</p>
     <figure>
     <img src="images/xpress-shortcuts.png" alt="ShuttleXpress in List view with a shortcut selected. The inspector shows the key, modifier toggles, and repetition options." />
@@ -117,21 +121,190 @@
     <p>Click a numbered position on the horizontal track to map what happens when the ring reaches that position. For supported controls and actions, the <strong>Repetition</strong> menu offers a single activation, preset repeat rates, or a custom interval. Keyboard shortcuts can also keep the key held until you release the control.</p>
     <p><strong>Center</strong> runs its action once when the outer ring returns from either side. Assign it in the profile your target app uses for that device. Bring the target app to the front, turn the ring away from center, and let it spring back. Use <strong>Left 1 → Center</strong> or <strong>Right 1 → Center</strong> for a side-specific action.</p>
     <p>For <strong>Scroll</strong> actions on a position away from center, choose <strong>Repetition → Smooth Scroll</strong> to control continuous scroll speed with the ring. Choose <strong>Shuttle Zone Interval</strong> for discrete scroll steps at the position’s default interval.</p>
-    <p>Click an arrow between two positions to map a transition. The right arrow selects movement toward the right of the track. The left arrow selects the reverse movement. The <strong>Control</strong> menu groups positions and transitions by direction. Select a transition and use <strong>From</strong> and <strong>To</strong> to choose any distinct positions, including <strong>Center</strong>. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.</p>
+    <p>Click an arrow between two positions to map a transition. The right arrow selects clockwise movement. The left arrow selects counterclockwise movement. Find <strong>Clockwise Transitions</strong> and <strong>Counterclockwise Transitions</strong> in the <strong>Control</strong> menu. Select a transition and use <strong>From</strong> and <strong>To</strong> to choose any distinct positions, including <strong>Center</strong>. A transition between nonadjacent positions fires when two consecutive device reports match those endpoints.</p>
     <figure>
     <img src="images/shuttle-transitions.png" alt="The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls." />
     <figcaption aria-hidden="true">The shuttle transition from position 2 to position 3 is selected on the track. The inspector shows the From and To controls.</figcaption>
     </figure>
     <h3 id="create-and-switch-profiles">Create and switch profiles</h3>
-    <p>Click <strong>+</strong> next to <strong>Profiles</strong>. Select a running app or use <strong>Choose Application…</strong>. The new profile starts with a copy of <strong>All Applications</strong> for each model. The driver selects the matching profile as you change the active app. The menu bar menu shows each connected device and its active profile.</p>
-    <p>Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose <strong>Rebind to Application</strong>. Select a profile and press <strong>Command–Delete</strong> to remove it. Use <strong>Profile Filters → Hide Profiles for Missing Apps</strong> to hide profiles whose apps macOS cannot find. Manual profiles stay visible.</p>
-    <p>To create an alternate set of mappings for the same app, right-click its profile and choose <strong>Duplicate Profile</strong>. Bind a control to <strong>Switch Profile</strong>, then choose the next or previous profile for the current app, a named profile, or <strong>Automatic Selection</strong>. A switch applies to the device that triggered it.</p>
+    <p>The sidebar shows <strong>All Applications</strong> first, then groups profiles A–Z by name. Names that begin with a number or fall outside A–Z appear under <strong>#</strong>.</p>
+    <p>Click <strong>+</strong> next to <strong>Profiles</strong>. Select a running app, use <strong>Choose Application…</strong>, or choose <strong>New Manual Profile…</strong>. Choose <strong>Blank Preset</strong> or <strong>Inherit All Applications</strong>. Application profiles take the app’s name. Enter a name for a manual profile. Inheriting copies the current button and wheel mappings and inherits shared combinations. Select the same app again to create another profile for it. The driver loads the app’s automatic profile when the app comes to the front. The menu bar menu shows each connected device and its active profile.</p>
+    <p>To use a manual profile, open the <strong>Shuttle OSS</strong> menu bar icon, open the connected device’s submenu, then choose a profile under <strong>Manual Profiles</strong>. The selection stays active as you switch apps. Choose <strong>Resume Automatic Selection</strong> in the same submenu to follow the frontmost app again.</p>
+    <p>When the active app has more than one profile for a connected Shuttle, open the <strong>Shuttle OSS</strong> menu bar icon, then open that device’s submenu and choose a profile. A checkmark shows the current choice. This switch applies to that device for the current app, and automatic selection resumes when you switch apps.</p>
+    <p>Drag the sidebar divider to make room for longer names. To assign a profile’s existing mappings to another app, right-click it and choose <strong>Rebind to Application</strong>. Use <strong>Profile Filters → Hide Profiles for Missing Apps</strong> to hide profiles whose apps macOS cannot find. Manual profiles stay visible.</p>
+    <p>Shift-click to select a range of profiles, or Command-click to add or remove individual profiles from the selection. Press <strong>Command–Delete</strong> to delete the selection. For a multi-profile selection, right-click a selected row and choose <strong>Delete Selected Profiles</strong>. <strong>Command–Z</strong> restores the deleted profiles together.</p>
+    <p>To start with an existing profile’s mappings, right-click it and choose <strong>Duplicate Profile</strong>. When an app has several profiles, right-click the one you want to use on activation and choose <strong>Set as Automatic Default</strong>. A star identifies the automatic default. If it has no mappings for the connected model, the driver uses the first matching profile with mappings for that model.</p>
+    <p>Bind a control to <strong>Switch Profile</strong>, then choose the next or previous profile for the current app, a named profile, or <strong>Automatic Selection</strong> to return to the automatic default. A switch applies to the device that triggered it and lasts until the frontmost app changes. To cycle with a single button, assign that button to <strong>Switch Profile → Next for Current App</strong> in every profile in the cycle.</p>
+    <p>Enable <strong>Show profile switch overlay</strong> under <strong>Driver Settings… → Profile Switching</strong> to briefly show the new profile when you switch within the current app. The overlay dismisses automatically and stays out of Notification Center.</p>
+    <h3 id="combine-device-controls">Combine device controls</h3>
+    <p>Select <strong>All Applications</strong> or a profile, choose your Shuttle model, and open <strong>Combinations…</strong> in the mapping inspector. The diagram offers buttons <strong>1–5</strong> on the ShuttleXpress, <strong>1–13</strong> on the ShuttlePRO v1, and <strong>1–15</strong> on the ShuttlePRO v2. Choose buttons on one device and at most one wheel input, then assign a shortcut, macro, or another action. Profiles can inherit, override, or disable combinations from <strong>All Applications</strong>.</p>
+    <table>
+    <colgroup>
+    <col style="width: 20%" />
+    <col style="width: 26%" />
+    <col style="width: 26%" />
+    <col style="width: 26%" />
+    </colgroup>
+    <thead>
+    <tr>
+    <th>Model</th>
+    <th style="text-align: right;">Buttons only</th>
+    <th style="text-align: right;">Buttons + wheel</th>
+    <th style="text-align: right;">Total assignable combinations</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>ShuttleXpress</td>
+    <td style="text-align: right;">26</td>
+    <td style="text-align: right;">7,037</td>
+    <td style="text-align: right;"><strong>7,063</strong></td>
+    </tr>
+    <tr>
+    <td>ShuttlePRO v1</td>
+    <td style="text-align: right;">8,178</td>
+    <td style="text-align: right;">1,859,357</td>
+    <td style="text-align: right;"><strong>1,867,535</strong></td>
+    </tr>
+    <tr>
+    <td>ShuttlePRO v2</td>
+    <td style="text-align: right;">32,752</td>
+    <td style="text-align: right;">7,438,109</td>
+    <td style="text-align: right;"><strong>7,470,861</strong></td>
+    </tr>
+    </tbody>
+    </table>
+    <p>The button-only column counts sets of two or more buttons once, regardless of press order. Each nonempty button set can also pair with one of 227 wheel inputs. These include two jog directions, 15 ring zones including Center, and 210 directed transitions. Each transition starts in one of 15 positions and ends in one of the 14 others. The totals describe what Settings can assign. Whether you can trigger a given combination depends on the simultaneous inputs your Shuttle reports.</p>
+    <p>For the wheel examples, hold <strong>Button 1</strong> on ShuttleXpress, <strong>Button 10</strong> on ShuttlePRO v1, or <strong>Button 14</strong> on ShuttlePRO v2 with your thumb. Move the wheel with your index or middle finger. In the corresponding app profile, choose <strong>Keyboard Shortcut</strong> for each action.</p>
+    <table>
+    <colgroup>
+    <col style="width: 50%" />
+    <col style="width: 50%" />
+    </colgroup>
+    <thead>
+    <tr>
+    <th>Combination</th>
+    <th>One-handed example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Two or more buttons</td>
+    <td>Press adjacent <strong>Button 1 + Button 2</strong> to add a marker (<code>M</code>) in Premiere Pro. Either button can go down first.</td>
+    </tr>
+    <tr>
+    <td>One or more held buttons + an inner jog turn</td>
+    <td>In Lightroom Classic, hold the thumb button and jog counterclockwise for the previous Filmstrip photo (<code>Left Arrow</code>) or clockwise for the next photo (<code>Right Arrow</code>). Save each direction as its own combination.</td>
+    </tr>
+    <tr>
+    <td>One or more held buttons + an outer-ring zone</td>
+    <td>In Lightroom Classic, assign <code>Right Arrow</code> to the thumb button + <strong>Right 1</strong> combination and set <strong>Repetition</strong> to <strong>5 per second</strong>. Hold both to browse the Filmstrip. Move the ring out of the zone or lift your thumb to stop.</td>
+    </tr>
+    <tr>
+    <td>One or more held buttons + a directed outer-ring transition</td>
+    <td>In Premiere Pro, map the thumb button with <strong>Center → Right 1</strong> to play forward (<code>L</code>) and with <strong>Right 1 → Center</strong> to stop (<code>K</code>). Keep the thumb button held as you let the ring return to center.</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>Adobe’s default shortcuts are listed in the <a href="https://helpx.adobe.com/premiere/desktop/get-started/keyboard-shortcuts/default-keyboard-shortcuts.html">Premiere Pro shortcut reference</a>, <a href="https://helpx.adobe.com/premiere/desktop/render-and-export/render-sequences-for-playback/play-active-sequence-in-program-monitor.html">Premiere Pro playback guide</a>, and <a href="https://helpx.adobe.com/lightroom-classic/desktop/introduction-to-lightroom-classic/keyboard-shortcuts.html">Lightroom Classic shortcut reference</a>.</p>
+    <p>In an After Effects profile, use the same thumb-and-jog gesture with <code>Page Up</code> counterclockwise and <code>Page Down</code> clockwise to step one frame at a time. <a href="https://helpx.adobe.com/after-effects/desktop/view-and-preview/preview-video-and-audio/previewing.html">Adobe’s After Effects preview guide</a></p>
+    <p>To record from a connected device, choose <strong>Record Combination…</strong>. Hold the buttons together and release one, or turn the jog wheel while holding them. For the outer ring, set <strong>Record Ring As</strong> to <strong>Ring Zone</strong> or <strong>Ring Transition</strong>. Move the ring while holding the buttons, then release a button at the destination. You can refine the selection on the diagram or with the position pickers.</p>
+    <p>The held buttons must match the saved set. Holding an extra button requires a separate mapping for the larger set. A matching combination takes priority over the standalone action for that input. A participating button’s standalone action waits for release, so a hold or repeat mapping sends one press.</p>
+    <p>When the ring jumps several positions in one report, the driver uses a matching transition for the reported start and end positions. If there is no direct match, it checks the crossed adjacent transitions in order. A transition combination can run alongside a separate action for the destination zone. Save a <strong>Shuttle OSS Backup</strong> to carry combinations to another Mac.</p>
     <h3 id="use-macros">Use macros</h3>
     <p>Open <strong>Macros…</strong> to inspect imported macros or create one with <strong>+</strong>. Use <strong>Add Step</strong> to build a sequence and set a delay for each step as needed. If you add multiple groups, successive activations cycle through those groups. Click <strong>Done</strong>, then choose <strong>Run Macro</strong> for a control and select the macro.</p>
     <p>If a device disconnects, plug it back in. If the app reports a USB open error, close any other software using the device and click <strong>Reconnect devices</strong>.</p>
     <h3 id="use-system-controls">Use system controls</h3>
-    <p>Choose <strong>System Control</strong> to browse <strong>Audio</strong>, <strong>Media</strong>, <strong>Display</strong>, <strong>Windows and Desktop</strong>, <strong>Session</strong>, and <strong>Power</strong>. Use <strong>Windows and Desktop</strong> for App Exposé, Show Desktop, Mission Control, Notification Center, and Stage Manager. <strong>Switch User</strong> opens macOS user selection where available and keeps your current session running.</p>
+    <p>Choose <strong>System Control → Windows and Desktop</strong> for <strong>Switch Space Left</strong> or <strong>Switch Space Right</strong>. These actions use Control–Left Arrow and Control–Right Arrow. Enable <strong>Move left a space</strong> and <strong>Move right a space</strong> in <strong>System Settings → Keyboard → Keyboard Shortcuts → Mission Control</strong> if needed. <a href="https://support.apple.com/en-sg/guide/mac-help/-mh14112/mac">Apple’s Spaces guide</a></p>
+    <p>Use <strong>Window Tiling</strong> to fill, center, tile, arrange, or restore windows. <strong>System Tools</strong> includes Spotlight, Control Center, and screenshots. <strong>Accessibility</strong> includes keyboard focus and input source switching. The shortcut-based actions use macOS’s standard bindings. <a href="https://support.apple.com/en-us/102650">Apple’s keyboard shortcuts</a></p>
+    <p><strong>Switch User</strong> opens macOS user selection where available and keeps your current session running.</p>
     <p><strong>Log Out</strong>, <strong>Restart</strong>, and <strong>Shut Down</strong> use macOS confirmation dialogs. macOS may also ask for Automation permission the first time the driver requests restart or shutdown. <strong>Energy Mode Settings…</strong> opens Battery or Energy settings, where you can choose from the modes your Mac supports. <a href="https://support.apple.com/en-us/101613">Apple’s Power Modes guide</a></p>
+    <h2 id="draft-with-apple-intelligence">Draft with Apple Intelligence</h2>
+    <p>On an Apple silicon Mac running macOS 26 or later, turn on Apple Intelligence in System Settings. Shuttle OSS uses the on-device model for preset drafting. <a href="https://support.apple.com/en-us/121115">Apple Intelligence requirements</a></p>
+    <ol type="1">
+    <li>Select a profile and open <strong>Preview</strong>. Use the sparkle button to show the Agents and Apple Intelligence sidebar. <strong>Settings Files → Agents and Apple Intelligence…</strong> opens the same sidebar.</li>
+    <li>Use <strong>Shuttle Models</strong> to select one or more devices. The model in Preview is selected initially. Keep the selected profile or choose <strong>New Profile</strong>, then set <strong>Start With</strong> to <strong>Blank Preset</strong> or <strong>Inherit All Applications</strong>. Use <strong>Choose Application…</strong> to link the new preset and name it after the app, or enter a name for a manual profile.</li>
+    <li>Describe the changes and click <strong>Send</strong>. You can select an example in the empty chat to fill in the message field, then edit it before sending. You can also click a control in Preview and refer to it in your request. Name the app command, such as “Split Layer,” or supply the keys you want.</li>
+    <li>Follow the activity as the assistant checks requested shortcuts and prepares the draft. Expand <strong>Drafting steps</strong> above a reply to see what ran. Refine the draft in the same chat. To change a single model, name it in your reply.</li>
+    <li>Switch between models in the main sidebar to inspect their proposed mappings. Choose <strong>Apply Draft</strong> to save the changes together or <strong>Discard Draft</strong> to return to the saved mappings. Use <strong>Start Over</strong> to choose a different set of models.</li>
+    </ol>
+    <p>When you ask for the same binding across models, the assistant uses matching positions around the wheel. For example, the left-side button is 1 on ShuttleXpress, 5 on ShuttlePRO v1, and 14 on ShuttlePRO v2. Name each model and button number when you want a different placement.</p>
+    <p>Shortcut lookup checks the selected app’s live menus when the app is running and the driver has Accessibility access. It can also read the app’s bundled Help. Preview shows the source beside the proposed binding. When multiple shortcuts match, specify the command or context you want.</p>
+    <p>Ask “What shortcuts does this app have?” to see verified commands before drafting. You can name a command or refer to its option number, such as “Map option 2 to Button 3.” Shuttle OSS checks the shortcut again before preparing the draft.</p>
+    <p>When you already know the keys, give the control and shortcut directly, such as “Map Button 3 to Command+K.” These assignments skip app lookup. Copy, move, and swap preserve the existing action, note, and compatible repeat settings. For example, “Swap Button 2 and Button 4” uses the bindings in the current draft. If the control or action is unclear, the assistant asks for the missing detail before proposing a change.</p>
+    <p><a name="agent-edit-setup"></a></p>
+    <h2 id="apply-approved-preset-edits">Apply approved preset edits</h2>
+    <p>Shuttle OSS bundles the <code>shuttle-oss-agent</code> command. Use it to copy or rename saved presets and change button, jog, shuttle ring, and combination bindings. You can review and approve a batch in an Agent Client Protocol (ACP) client, or prepare and apply it with the local command.</p>
+    <p>For ACP drafting, enable Apple Intelligence on an eligible Apple silicon Mac running macOS 26 or later. The local command accepts JSON batches on macOS 15 or later. The examples assume Shuttle OSS is installed in <code>/Applications</code>. If you installed it elsewhere, use the full path to <code>Contents/MacOS/shuttle-oss-agent</code> inside that copy. <a href="https://support.apple.com/en-us/121115">Apple Intelligence requirements</a></p>
+    <p>Choose your client. <a href="#agent-jetbrains">JetBrains AI Chat</a> · <a href="#agent-zed">Zed</a> · <a href="#agent-local-command">Local Codex or Claude Code</a></p>
+    <h3 id="agent-jetbrains">JetBrains AI Chat</h3>
+    <ol type="1">
+    <li><p>In the <strong>AI Chat</strong> tool window, open the agents menu and choose <strong>Add Custom Agent</strong>. This opens <code>~/.jetbrains/acp.json</code>. <a href="https://www.jetbrains.com/help/ai-assistant/acp.html#add-a-custom-agent">JetBrains custom agent setup</a></p></li>
+    <li><p>For an empty file, paste the configuration below. In an existing configuration, add the <strong>Shuttle OSS</strong> entry to <code>agent_servers</code> or add the whole <code>agent_servers</code> object if needed.</p>
+    <div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;agent_servers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;Shuttle OSS&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;acp&quot;</span><span class="ot">]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></li>
+    <li><p>Save the file, select <strong>Shuttle OSS</strong> in AI Chat, and send an edit request. Follow the review steps below.</p></li>
+    </ol>
+    <h3 id="agent-zed">Zed</h3>
+    <ol type="1">
+    <li><p>In a local project, open <strong>Agent Settings → External Agents → Add Agent → Add Custom Agent</strong>. Zed opens the settings file. <a href="https://zed.dev/docs/ai/external-agents#custom-agents">Zed custom agent setup</a></p></li>
+    <li><p>Replace the placeholder agent entry inside <code>agent_servers</code> with <strong>Shuttle OSS</strong>, using the fields below. Keep your other settings and save the file.</p>
+    <div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;agent_servers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;Shuttle OSS&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;custom&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;acp&quot;</span><span class="ot">]</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></li>
+    <li><p>Use the agent selector in the <strong>Agent Panel</strong> to start a new thread with <strong>Shuttle OSS</strong>. Follow the review steps below.</p></li>
+    </ol>
+    <h3 id="agent-review">Review and approve in ACP</h3>
+    <ol type="1">
+    <li>Name an existing preset and describe the intended edit. For example, ask “In my Firefox preset, set Pro v2 Button 14 to Command+L and label it Focus Address Bar.” For edits across devices, name the models or ask for the equivalent control on all models.</li>
+    <li>Follow progress in the client as Shuttle OSS drafts and reviews the changes. Verify the before-and-after list, including the profile and device for each change.</li>
+    <li>Choose <strong>Apply once</strong> if the review is correct. Approval follows your client’s permission settings. If the affected settings changed while you reviewed the batch, check the revised review before approving again. <a href="https://agentclientprotocol.com/protocol/v1/tool-calls#requesting-permission">ACP permission requests</a></li>
+    </ol>
+    <p>To build a new variant, ask “Make a copy of my calibre preset for library and book browsing.” The agent uses the same preset and shortcut search as the MCP tools. Review the new profile and its proposed bindings together. The copy uses the source’s app association, and the source remains available with its existing bindings.</p>
+    <h3 id="agent-local-command">Local Codex or Claude Code</h3>
+    <ol type="1">
+    <li><p>Start a local session on the Mac that has Shuttle OSS installed. In the ChatGPT desktop app, choose <strong>Codex</strong> and <strong>Local</strong>. In Claude Desktop, open the <strong>Code</strong> tab and choose a <strong>Local</strong> environment. The flow also works with their command-line clients. <a href="https://learn.chatgpt.com/docs/environments/modes">Codex environments</a> · <a href="https://code.claude.com/docs/en/desktop#environment-configuration">Claude Code desktop environments</a></p></li>
+    <li><p>Find the existing preset’s ID with the MCP <code>list_presets</code> tool. You can also export the current profile as a Shuttle OSS Backup and read its <code>id</code> under <code>mappings.profiles</code>. Ask the assistant to save the requested edits as <code>changes.json</code>. Replace the sample ID with the ID from your preset.</p>
+    <div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;operations&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;renameProfile&quot;</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;profileID&quot;</span><span class="fu">:</span> <span class="st">&quot;org.mozilla.firefox&quot;</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Firefox Browser&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;binding&quot;</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;profileID&quot;</span><span class="fu">:</span> <span class="st">&quot;org.mozilla.firefox&quot;</span><span class="fu">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;proV2&quot;</span><span class="fu">,</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;trigger&quot;</span><span class="fu">:</span> <span class="st">&quot;button-14&quot;</span><span class="fu">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;action&quot;</span><span class="fu">:</span> <span class="st">&quot;shortcut&quot;</span><span class="fu">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;Command+L&quot;</span><span class="fu">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;Focus Address Bar&quot;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+    <p>Add one binding operation per device using <code>express</code>, <code>proV1</code>, or <code>proV2</code> as the model. The <code>jog-left</code> control is the counterclockwise jog. The <code>14|jog-right</code> combination holds Button 14 while turning the jog clockwise. For <code>copy</code>, <code>move</code>, and <code>swap</code>, put the source control ID in <code>value</code> and the destination in <code>trigger</code>.</p>
+    <p>To duplicate a preset, use <code>"kind": "duplicateProfile"</code> with the source <code>profileID</code>, a <code>name</code> for the copy, and a new UUID string in <code>newProfileID</code>. Use that UUID as the <code>profileID</code> in any bindings you want to change on the copy in the same batch.</p></li>
+    <li><p>Ask the assistant to run this command and show the review. The JSON output includes the review <code>id</code> and the before-and-after rows.</p>
+    <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&#39;</span> prepare changes.json</span></code></pre></div></li>
+    <li><p>When the review is correct, ask the assistant to run <code>apply</code> with the returned <code>id</code>. The local session’s command permissions apply. To abandon a review, run <code>discard</code> with the same ID. If the settings have changed or the review is no longer staged, run <code>prepare</code> again and check the new review.</p>
+    <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&#39;</span> apply <span class="st">&#39;REVIEW-ID&#39;</span></span></code></pre></div></li>
+    </ol>
+    <h3 id="agent-undo">Undo a batch</h3>
+    <p>Open Shuttle OSS Settings and choose <strong>Edit → Undo Approved Preset Edits</strong> when it is the next Undo action. All changes in the approved batch revert together. Approved edits can be undone after restarting Shuttle OSS. If a later change conflicts with the batch, Shuttle OSS stops Undo before reverting any of it.</p>
     <h2 id="import-and-export-configurations">Import and export configurations</h2>
     <table>
     <colgroup>
@@ -175,7 +348,7 @@
     <p>In <strong>Contour Shuttle</strong> (v4), choose <strong>Export Settings…</strong> or <strong>Export All Settings…</strong> in <strong>Settings Management Tools</strong>. <a href="https://www.bhphotovideo.com/lit_files/616191.pdf#page=6">Contour’s v4 manual</a></p>
     <p>In the official current <strong>Contour Design Multimedia</strong> (v5) app, export a <code>.contourmmcfgm</code> configuration. The v4 scroll-wheel mode and v5 continuous scrolling zones import as <strong>Smooth Scroll</strong>.</p>
     <ol type="1">
-    <li>Open <strong>Settings Files → Import Settings</strong>. Choose the source format or <strong>Any Supported Format…</strong>, then select the file. The preview names the detected format.</li>
+    <li>Open the file in Finder with Shuttle OSS to see its import review. If Finder uses another app for that extension, choose <strong>Open With → Shuttle OSS</strong>. You can also select the file from <strong>Settings Files → Import Settings</strong>. The preview names the detected format.</li>
     <li>Choose <strong>Import Everything</strong> for the full file. To import a subset, check the profiles you want and click <strong>Import Selected</strong>. Their referenced macros are included. Use <strong>Include All Applications mappings</strong> to bring in the fallback mappings from the file as well.</li>
     <li>If <strong>Replace existing settings?</strong> appears, review the matching device mappings or macros that will be replaced and any changes to a profile’s target app. Choose <strong>Import</strong> or <strong>Cancel</strong>. The import merges supported settings and keeps other profiles.</li>
     <li>Review the import summary. Check reported skipped or simplified actions and test the imported profiles in their target apps. If an imported <strong>Open Application</strong> action points to a different path on your Mac, choose the local app in its mapping.</li>
@@ -185,6 +358,86 @@
     <img src="images/import-profiles.png" alt="Contour Design Multimedia import preview with two profiles selected." />
     <figcaption aria-hidden="true">Contour Design Multimedia import preview with two profiles selected.</figcaption>
     </figure>
+    <h3 id="import-a-ulanzi-studio-preset">Import a Ulanzi Studio preset</h3>
+    <ol type="1">
+    <li>Export a single-layout D100H preset as an <code>.ulanziDeckProfile</code> or <code>.zip</code> file. <a href="https://bbs.ulanzistudio.com/thread-159-1-1.html">Ulanzi Studio preset instructions</a></li>
+    <li>In Shuttle OSS, choose <strong>Settings Files → Import Settings → Ulanzi Studio Preset…</strong>. Pick a Shuttle model and click either device diagram or a mapping row to see the source and destination together. Review the skipped actions before importing. For an app-specific profile, open <strong>Manual Profile → Choose Application…</strong> before importing.</li>
+    <li>Choose <strong>Import Profile</strong>. This adds a profile for the selected model and its referenced macros in one undoable edit.</li>
+    </ol>
+    <p>The top three D100H buttons map across the upper button area of the Shuttle. On ShuttleXpress, the outer buttons take the lower D100H side actions, or the corresponding upper side actions when the lower ones are empty. If a side has both actions, select the one to keep in the preview. The center button can take <strong>Dial Click</strong> when the D100H top-middle button is unassigned. ShuttlePRO v1 and v2 have space for both side pairs, and <strong>Dial Click</strong> maps to a button just above the jog wheel.</p>
+    <p><strong>Turn Counterclockwise</strong> and <strong>Turn Clockwise</strong> map to <strong>Jog Counterclockwise</strong> and <strong>Jog Clockwise</strong> on the inner wheel. <strong>Press and Turn Counterclockwise</strong> and <strong>Press and Turn Clockwise</strong> fire once when the outer ring moves from Center to Left 1 or Right 1, respectively. The preview reports actions that do not fit, including D100H double presses, long presses, button-and-turn gestures, and unsupported plug-in actions. Review character shortcuts if you use a non-US keyboard layout.</p>
+    <p><a name="mcp-setup"></a></p>
+    <h2 id="connect-an-mcp-harness">Connect an MCP harness</h2>
+    <p>The Shuttle OSS app includes the MCP server and the <code>shuttle-presets</code> Agent Skill. The server runs on the same Mac as the assistant’s local session. The installed copy of Shuttle OSS has everything it needs to run the server.</p>
+    <p>The <code>lookup_app_shortcuts</code> tool takes a command query and either a preset ID (<code>profile_id</code> from <code>list_presets</code>) or an app bundle ID (<code>bundle_id</code>). It returns native shortcut fields with their sources. For example, send <code>{"bundle_id":"com.adobe.AfterEffects.application","query":"Split Layer"}</code>.</p>
+    <p>Use <code>search_app_shortcuts</code> to find commands for a workflow. Supply a preset or app ID and one to eight <code>terms</code>. For example, send <code>{"bundle_id":"net.kovidgoyal.calibre","terms":["view","book details","cover grid"]}</code> to find browsing commands and their shortcut sources.</p>
+    <p>Both tools check live menus and bundled Help. The <code>documentation_urls</code> field lists Help, documentation, support, or website URLs declared by the installed app, even when no local shortcuts match. The harness decides whether to open those links or use its own research tools to find the publisher’s shortcut guide.</p>
+    <p>The <code>edit_proposal</code> section from <code>describe_preset_schema</code> describes the JSON accepted by the local command and includes an example that duplicates a preset and edits a binding on the copy. Prepare the proposal and review its changes before applying it. <a href="#agent-local-command">Local command setup</a></p>
+    <p>When creating a new preset, the bundled skill asks you to choose a starting point if you haven’t already specified one. The <code>get_preset_starting_point</code> tool returns the native starting maps for <code>blank</code> or <code>all_applications</code>.</p>
+    <ol type="1">
+    <li>In Shuttle OSS, choose <strong>Help → Copy MCP Configuration</strong>. Paste it into a plain-text note if you need to see the <code>command</code> value. The examples below assume you installed the app in <code>/Applications</code>. Use the copied path if your app is elsewhere, and update the client configuration if you move it.</li>
+    <li>Choose <strong>Help → Show Preset Skill in Finder</strong>. When a step asks you to copy the skill, copy the whole <code>shuttle-presets</code> folder so that it contains both <code>SKILL.md</code> and <code>references</code>. In Finder, use <strong>Go → Go to Folder</strong> (Shift–Command–G) to open a destination that begins with <code>~</code>.</li>
+    </ol>
+    <p>Choose your client. <a href="#mcp-claude-desktop">Claude Desktop</a> · <a href="#mcp-claude-code">Claude Code</a> · <a href="#mcp-codex">Codex</a> · <a href="#mcp-copilot">VS Code with GitHub Copilot</a> · <a href="#mcp-cursor">Grok Build (Cursor)</a></p>
+    <h3 id="mcp-claude-desktop">Claude Desktop</h3>
+    <ol type="1">
+    <li><p>Open Claude Desktop. If your version shows <strong>Settings → Developer → Edit Config</strong>, use it to open the configuration file. You can also open it in TextEdit with these commands in macOS Terminal.</p>
+    <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Library/Application Support/Claude&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Library/Application Support/Claude/claude_desktop_config.json&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> <span class="at">-e</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Library/Application Support/Claude/claude_desktop_config.json&quot;</span></span></code></pre></div></li>
+    <li><p>For an empty file or <code>{}</code>, paste the full JSON copied from Shuttle OSS. If the file already has an <code>mcpServers</code> object, add the <code>shuttle-oss</code> entry inside it. If the file has other settings only, add the copied <code>mcpServers</code> object alongside them.</p></li>
+    <li><p>Save the file, quit Claude Desktop with Command–Q, and reopen it. In a new desktop chat, open <strong>+ → Connectors</strong> and look for <code>shuttle-oss</code>. <a href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop">Claude Desktop connection check</a> · <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">Local configuration file</a></p></li>
+    <li><p>Copy the revealed skill folder to Downloads. In Finder, right-click that copy and choose <strong>Compress “shuttle-presets”</strong>. In Claude, go to <strong>Customize → Skills → + → Create skill → Upload a skill</strong>. Upload the ZIP and enable the skill. If Skills is hidden, check that code execution and file creation are enabled in <strong>Settings → Capabilities</strong>. <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claude skill installation</a></p></li>
+    </ol>
+    <h3 id="mcp-claude-code">Claude Code</h3>
+    <ol type="1">
+    <li><p>In Terminal, register the helper and create the personal skill directory.</p>
+    <div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> stdio <span class="at">--scope</span> user shuttle-oss <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&#39;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.claude/skills</span></code></pre></div></li>
+    <li><p>In Finder, copy the skill folder into <code>~/.claude/skills/</code>. Open a new local Claude Code session. Run <code>/mcp</code> to check that <code>shuttle-oss</code> is connected, then start your preset request with <code>/shuttle-presets</code>. <a href="https://code.claude.com/docs/en/mcp">Claude Code MCP setup</a> · <a href="https://code.claude.com/docs/en/skills">Claude Code skill locations</a></p></li>
+    </ol>
+    <h3 id="mcp-codex">Codex</h3>
+    <ol type="1">
+    <li><p>In the ChatGPT desktop app, open <strong>Settings → MCP servers → Add server</strong>. Set the name to <code>shuttle-oss</code>, choose <strong>STDIO</strong>, and paste the executable path from <code>command</code> into the command field. Leave arguments empty. Save and select <strong>Restart</strong>. If you use Codex CLI, run this command in Terminal to register the server instead. <a href="https://learn.chatgpt.com/docs/extend/mcp?surface=cli">OpenAI MCP setup</a></p>
+    <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">codex</span> mcp add shuttle-oss <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&#39;</span></span></code></pre></div></li>
+    <li><p>Run <code>mkdir -p ~/.agents/skills</code> in Terminal if needed. In Finder, copy the skill folder into <code>~/.agents/skills/</code>.</p></li>
+    <li><p>Open a new local Codex session and use <code>/mcp</code> to check the connection. Select <code>shuttle-presets</code> by typing <code>@</code> in the desktop composer or <code>$</code> in the CLI. <a href="https://learn.chatgpt.com/docs/build-skills">OpenAI skill locations and invocation</a></p></li>
+    </ol>
+    <h3 id="mcp-copilot">VS Code with GitHub Copilot</h3>
+    <ol type="1">
+    <li><p>Sign in to GitHub Copilot, open a local folder in VS Code, and select <strong>Copilot</strong> in Chat’s <strong>Session Target</strong> menu. You can create an empty folder to work on presets.</p></li>
+    <li><p>Open the Command Palette (Shift–Command–P) and run <strong>MCP: Add Server</strong>. Choose <strong>Command (stdio)</strong> and enter the executable path in double quotes so that spaces in the path stay together.</p>
+    <pre class="text"><code>&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&quot;</code></pre></li>
+    <li><p>Enter <code>shuttle-oss</code> as the server ID. Choose <strong>Global → Copilot Global</strong>. Review the trust prompt and approve the server if it shows the Shuttle OSS command you entered. <a href="https://code.visualstudio.com/docs/agent-customization/mcp-servers#add-a-server-by-url-or-command">VS Code MCP setup</a></p></li>
+    <li><p>Run <code>mkdir -p ~/.copilot/skills</code> in Terminal if needed. In Finder, copy the skill folder into <code>~/.copilot/skills/</code>. Open a fresh Copilot chat and select <code>/shuttle-presets</code> for your preset request. <a href="https://code.visualstudio.com/docs/agent-customization/agent-skills">Copilot skill setup</a></p></li>
+    </ol>
+    <h3 id="mcp-cursor">Grok Build (formerly Cursor)</h3>
+    <ol type="1">
+    <li><p>In Terminal, open the global MCP configuration file in TextEdit.</p>
+    <div class="sourceCode" id="cb10"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.cursor/skills</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> ~/.cursor/mcp.json</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> <span class="at">-e</span> ~/.cursor/mcp.json</span></code></pre></div></li>
+    <li><p>Use the JSON below for an empty file. If the file already has an <code>mcpServers</code> object, add the <code>shuttle-oss</code> entry inside it. Use the command path copied from Shuttle OSS and save the file.</p>
+    <div class="sourceCode" id="cb11"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;shuttle-oss&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;stdio&quot;</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></li>
+    <li><p>In Finder, copy the skill folder into <code>~/.cursor/skills/</code>. Quit and reopen Grok Build, then check that <code>shuttle-oss</code> is enabled under <strong>Customize</strong>. Start a local Agent chat and type <code>/</code> to select <code>shuttle-presets</code>. <a href="https://docs.grok.com/build/agents-window/mcp">Grok Build MCP setup</a> · <a href="https://docs.grok.com/build/agents-window/skills">Grok Build skill setup</a></p></li>
+    </ol>
+    <h3 id="mcp-try-a-preset">Test the connection and make a preset</h3>
+    <ol type="1">
+    <li>Ask your assistant “Use the Shuttle OSS tools to list my saved presets and show which wheel combinations I can map on ShuttlePRO v2.” Look for calls to <code>list_presets</code> and <code>describe_preset_schema</code>.</li>
+    <li>Try a specific request, such as “Create a ShuttlePRO v2 preset for Affinity. Make the shuttle ring scroll vertically. While I hold Button 14, make it scroll horizontally. Save it as a <code>.contourshuttle</code> file.”</li>
+    <li>Save or download the file to your Mac. In Finder, select it and press Option–Command–C to copy its absolute path. Give that path to the assistant and ask it to run <code>validate_backup</code> and <code>preview_import</code>.</li>
+    <li>Review the preview, then use <strong>Settings Files → Import Settings → Shuttle OSS Backup</strong> in Shuttle OSS when you’re ready to apply the preset.</li>
+    </ol>
+    <p>For another local client, add a stdio server named <code>shuttle-oss</code> using the copied command path and leave its arguments empty. Use the client’s skill loader or provide the two bundled Markdown files as instructions.</p>
     <h2 id="uninstall">Uninstall</h2>
     <ol type="1">
     <li>To save your mappings and macros, choose <strong>Settings Files → Export All Settings → Shuttle OSS Backup…</strong> and save the file elsewhere.</li>
@@ -194,7 +447,7 @@
     <li>In Finder, move <strong>Shuttle OSS</strong> to the Trash from <strong>Applications</strong> or <code>~/Applications</code>. <a href="https://support.apple.com/en-ie/102610">Apple’s uninstall guide</a></li>
     </ol>
     <p>To erase local preferences, profiles, and macros too, quit the app and run this in Terminal. Exported backups stay where you saved them.</p>
-    <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">defaults</span> delete io.github.clementmouchet.shuttle-oss</span></code></pre></div>
+    <div class="sourceCode" id="cb12"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">defaults</span> delete io.github.clementmouchet.shuttle-oss</span></code></pre></div>
     <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
     <hr />
     <ol>
