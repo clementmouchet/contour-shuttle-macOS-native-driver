@@ -71,6 +71,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !stopping else { return DriverResponse(error: String(localized: "The driver is quitting.")) }
         switch command {
         case .status:
+            let nextCheck = driver.prepareSnapshot()
             return DriverResponse(snapshot: DriverSnapshot(
                 devices: driver.devices, activity: driver.activity,
                 detectedPID: driver.detectedApp?.processIdentifier,
@@ -78,7 +79,7 @@ final class DriverDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 hidError: driver.hidError, deviceErrors: driver.deviceErrors,
                 shortcutError: shortcutError, recordedCombination: driver.recordedCombination,
                 activeProfileIDsByDevice: driver.activeProfileIDsByDevice
-            ))
+            ), nextStatusCheck: nextCheck)
         case .updateMappings(let settings):
             driver.replaceMappings(with: settings)
         case .reconnect:

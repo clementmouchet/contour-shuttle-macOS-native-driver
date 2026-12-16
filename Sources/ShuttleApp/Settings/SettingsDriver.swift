@@ -41,7 +41,8 @@ final class SettingsDriver: ObservableObject {
     private let defaults: UserDefaults
     private let ipc = DriverIPCClient()
     private let queue = DispatchQueue(label: "Shuttle OSS settings connection")
-    private var timer: Timer?
+    private let statusMonitor = SettingsStatusMonitor()
+    private var refreshQueued = false
     private var refreshing = false
     private var launchInProgress = false
     private var driverRequested = true
@@ -75,18 +76,23 @@ final class SettingsDriver: ObservableObject {
     #endif
 
     func startMonitoring() {
-        guard timer == nil else { return }
+        guard !statusMonitor.isRunning else { return }
+        statusMonitor.start(visible: NSApp.occlusionState.contains(.visible), pendingChanges: { [weak self] in
+            guard let self, self.driverRequested else { return false }
+            return (self.mappingsChanged && self.pendingMappings != nil) || self.pendingMenuBarVisibility != nil
+                || self.pendingProfileSwitchOverlay != nil || self.needsReconnect
+        }) { [weak self] in
+            self?.refreshStatus()
+        }
         refreshPermissions()
-        let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.refreshStatus() }
-        timer.tolerance = 0.01
-        self.timer = timer
-        RunLoop.main.add(timer, forMode: .common)
-        refreshStatus()
+    }
+
+    func setSettingsVisible(_ visible: Bool) {
+        statusMonitor.setVisible(visible)
     }
 
     func stopMonitoring() {
-        timer?.invalidate()
-        timer = nil
+        statusMonitor.stop()
         endCombinationCapture()
         // A quit can follow immediately after an edit. Deliver the saved mapping
         // before exiting so the driver keeps using it for the rest of the session.
@@ -436,7 +442,10 @@ final class SettingsDriver: ObservableObject {
     }
 
     private func flushPendingChanges() {
-        guard snapshot != nil else { return }
+        guard snapshot != nil else {
+            statusMonitor.retryPendingChanges()
+            return
+        }
         if let mappings = pendingMappings, !mappingRefreshInFlight {
             pendingMappings = nil
             mappingRefreshInFlight = true
@@ -445,12 +454,20 @@ final class SettingsDriver: ObservableObject {
                 self.mappingRefreshInFlight = false
                 if error != nil, self.settings == mappings {
                     self.pendingMappings = mappings
+                    self.statusMonitor.retryPendingChanges()
+                } else if self.pendingMappings != nil {
+                    self.flushPendingChanges()
                 }
             }
         }
         if let visibility = pendingMenuBarVisibility {
             pendingMenuBarVisibility = nil
-            send(.setMenuBarVisibility(visibility))
+            send(.setMenuBarVisibility(visibility)) { [weak self] error in
+                guard let self, error != nil, self.pendingMenuBarVisibility == nil,
+                      SharedDriverSettings.menuBarVisibility(in: self.defaults) == visibility else { return }
+                self.pendingMenuBarVisibility = visibility
+                self.statusMonitor.retryPendingChanges()
+            }
         }
         if let enabled = pendingProfileSwitchOverlay {
             pendingProfileSwitchOverlay = nil
@@ -458,6 +475,7 @@ final class SettingsDriver: ObservableObject {
                 guard let self, error != nil, self.pendingProfileSwitchOverlay == nil,
                       self.defaults.bool(forKey: SharedDriverSettings.profileSwitchOverlayKey) == enabled else { return }
                 self.pendingProfileSwitchOverlay = enabled
+                self.statusMonitor.retryPendingChanges()
             }
         }
         if needsReconnect {
@@ -467,15 +485,26 @@ final class SettingsDriver: ObservableObject {
     }
 
     private func refreshStatus() {
-        guard !refreshing else { return }
+        guard !refreshing else {
+            refreshQueued = true
+            return
+        }
+        statusMonitor.requesting()
         refreshing = true
         queue.async { [weak self] in
             guard let self else { return }
-            let result = try? ipc.send(.status).snapshot
+            let response = try? ipc.send(.status)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                self.refreshing = false
-                if let result {
+                defer {
+                    self.refreshing = false
+                    if self.refreshQueued {
+                        self.refreshQueued = false
+                        self.refreshStatus()
+                    }
+                }
+                self.statusMonitor.received(response)
+                if let result = response?.snapshot {
                     if self.snapshot != result { self.snapshot = result }
                     let capture = result.recordedCombination.flatMap { $0.token == self.combinationCaptureToken ? $0.combination : nil }
                     if self.capturedCombination != capture { self.capturedCombination = capture }

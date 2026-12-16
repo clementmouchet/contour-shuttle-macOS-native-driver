@@ -1,4 +1,9 @@
 runTests("Driver settings", [
+    ("Batches status changes and expires the Settings subscription", testStatusSubscription),
+    ("Refreshes a visible window and pauses hidden updates", testSettingsVisibility),
+    ("Expires highlights independently without scheduled driver tasks", testHighlightDeadlines),
+    ("Runtime action storage preserves values and the existing wire format", testRuntimeActionStorage),
+    ("Runtime mappings follow automatic profiles, manual choices and edits", testRuntimeProfileResolution),
     ("Commands round-trip on the wire", testDriverCommandsRoundTrip),
     ("Menu bar and overlay requests decode", testVisibilityRequestsDecode),
     ("Status snapshots preserve device activity", testDriverStatusSnapshotRoundTrips),

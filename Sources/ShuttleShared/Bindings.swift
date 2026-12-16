@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import CoreGraphics
+import Synchronization
 
 enum ShuttleControl: Hashable, Codable {
     case button(Int)
@@ -87,7 +88,7 @@ enum ShuttleControl: Hashable, Codable {
     }
 }
 
-struct Shortcut: Codable, Equatable, Sendable {
+struct Shortcut: Codable, Hashable, Sendable {
     let keyCode: UInt16
     let modifiers: UInt64
     let keyLabel: String
@@ -479,7 +480,7 @@ enum ScrollDirection: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-struct BindingAction: Codable, Equatable {
+struct BindingAction: Codable, Hashable {
     var kind: ActionKind = .none
     var shortcut: Shortcut?
     var scrollDirection: ScrollDirection = .down
@@ -625,31 +626,92 @@ struct VendorMacro: Codable, Equatable, Identifiable {
     var groups: [[MacroStep]]
 }
 
+// A fresh pool for each decode shares values across profiles and devices.
+// Discard it even after a failed decode. The IPC decoder outlives the settings.
+private final class ActionPool: Sendable {
+    static let key = CodingUserInfoKey(rawValue: "ShuttleActionPool")!
+    private let shared = Mutex<Set<StoredAction>>([])
+
+    func intern(_ item: StoredAction) -> StoredAction {
+        let result = shared.withLock { $0.insert(item) }
+        guard !result.inserted else { return item }
+
+        // Swift compares canonically equivalent strings as equal. Keep the
+        // original Unicode scalars when sending text or saving an edited profile.
+        let original = item.action
+        let match = result.memberAfterInsert.action
+        func identical(_ lhs: String?, _ rhs: String?) -> Bool {
+            guard let lhs, let rhs else { return lhs == rhs }
+            return lhs.utf8.elementsEqual(rhs.utf8)
+        }
+        guard identical(original.text, match.text), identical(original.note, match.note),
+              identical(original.shortcut?.keyLabel, match.shortcut?.keyLabel),
+              identical(original.applicationPath, match.applicationPath),
+              identical(original.websiteAddress, match.websiteAddress),
+              identical(original.profileTarget, match.profileTarget),
+              identical(original.macroID, match.macroID) else { return item }
+        return result.memberAfterInsert
+    }
+}
+
+extension JSONDecoder {
+    func decodeSharingActions<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        userInfo[ActionPool.key] = ActionPool()
+        defer { userInfo.removeValue(forKey: ActionPool.key) }
+        return try decode(type, from: data)
+    }
+}
+
+// Store only an immutable reference in each dictionary slot. The serialized
+// value is still the original BindingAction and editing always replaces a slot.
+private struct StoredAction: Codable, Hashable, Sendable {
+    private final class Storage: Sendable {
+        let action: BindingAction
+        init(_ action: BindingAction) { self.action = action }
+    }
+
+    private let storage: Storage
+    var action: BindingAction { storage.action }
+
+    init(_ action: BindingAction) { storage = Storage(action) }
+
+    init(from decoder: Decoder) throws {
+        let item = Self(try BindingAction(from: decoder))
+        self = (decoder.userInfo[ActionPool.key] as? ActionPool)?.intern(item) ?? item
+    }
+
+    func encode(to encoder: Encoder) throws { try action.encode(to: encoder) }
+    func hash(into hasher: inout Hasher) { action.hash(into: &hasher) }
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.storage === rhs.storage || lhs.action == rhs.action
+    }
+}
+
 struct DeviceBindings: Codable, Equatable {
-    private var actions: [String: BindingAction] = [:]
+    private var actions: [String: StoredAction] = [:]
     var combinations: [ShuttleCombination: BindingAction]?
     var inheritsCombinations: Bool?
 
-    var storedActions: [String: BindingAction] { actions }
+    var storedActions: [String: BindingAction] { actions.mapValues(\.action) }
 
     mutating func setStoredAction(_ action: BindingAction?, forKey key: String) {
-        actions[key] = action
+        actions[key] = action.map(StoredAction.init)
     }
 
     subscript(control: ShuttleControl) -> BindingAction {
-        get { actions[control.key] ?? BindingAction() }
-        set { actions[control.key] = newValue }
+        get { actions[control.key]?.action ?? BindingAction() }
+        set { actions[control.key] = StoredAction(newValue) }
     }
 
     var assignedTransitions: [ShuttleControl] {
         actions.keys.sorted().compactMap { key in
-            guard actions[key]?.isAssigned == true else { return nil }
+            guard actions[key]?.action.isAssigned == true else { return nil }
             return ShuttleControl(transitionKey: key)
         }
     }
 
     var referencedMacroIDs: Set<String> {
-        let macroIDs = actions.values.compactMap { $0.kind == .macro ? $0.macroID : nil }
+        let macroIDs = actions.values.compactMap { $0.action.kind == .macro ? $0.action.macroID : nil }
         return Set(macroIDs).union((combinations ?? [:]).values.compactMap { $0.kind == .macro ? $0.macroID : nil })
     }
 

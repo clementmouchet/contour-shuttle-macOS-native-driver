@@ -41,6 +41,8 @@ struct DriverResponse: Codable {
     var snapshot: DriverSnapshot? = nil
     var error: String? = nil
     var appMenuShortcuts: [AppShortcutMatch]? = nil
+    // Absent on older drivers that require continuous polling.
+    var nextStatusCheck: TimeInterval? = nil
 }
 
 private enum DriverIPC {
@@ -62,7 +64,7 @@ final class DriverIPCServer {
         func reply(to data: Data) -> Data? {
             let response: DriverResponse
             do {
-                response = handler(try decoder.decode(DriverCommand.self, from: data))
+                response = handler(try decoder.decodeSharingActions(DriverCommand.self, from: data))
             } catch {
                 response = DriverResponse(error: String(localized: "The driver couldn’t read the request."))
             }
