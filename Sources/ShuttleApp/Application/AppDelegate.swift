@@ -77,6 +77,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationDidBecomeActive(_ notification: Notification) { driver.refreshPermissions() }
 
+    func applicationDidChangeOcclusionState(_ notification: Notification) {
+        driver.setSettingsVisible(NSApp.occlusionState.contains(.visible))
+    }
+
     func applicationDidResignActive(_ notification: Notification) { driver.history.finishCoalescing() }
 
     private func showSettings() {

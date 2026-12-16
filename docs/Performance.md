@@ -51,6 +51,20 @@ flowchart TB
     runAction --> otherActions
 ```
 
+## Idle work and live updates
+
+The driver starts AppKit and creates one menu bar item at launch. **When Connected** shows it while at least one device is connected. **Always** and **Never** override that rule. The same button and menu stay attached across disconnects and reconnects.
+
+The driver waits for USB reports and skips duplicate idle reports after decoding. It caches the active bindings for each Shuttle model and shares identical actions when reading presets. Editing a mapping still replaces just the selected control.
+
+Visible Settings receives a change notification and requests a fresh snapshot, up to 30 times per second during active input. A two-second check covers missed notifications and Accessibility changes. Jog and ring highlights expire on the next scheduled snapshot. Hidden Settings suspends status polling while still retrying undelivered edits. The driver continues to check permissions while holding keys, modifiers or locked mouse buttons.
+
+### Repeatable driver measurements
+
+Run `python3 scripts/measure-driver.py` on macOS to sample the running driver three times for 60 seconds each. The script reports CPU as a percentage of one core, interrupt wakeups per second, physical footprint and resident memory. It never sends commands to the driver. Use `--pid` to select an isolated test process.
+
+Keep profiles, hardware, build type and foreground app the same when comparing revisions. Allow a minute to settle after launch. Measure connected and disconnected states separately with Settings closed, visible and minimised. Check reconnect latency and the first input, application switching, held keys and combinations in a separate active run.
+
 ## Measured size and RAM
 
 These measurements were taken on a Mac identified as Mac15,10 running macOS 26.7.3 on 29 November 2026. Shuttle OSS disk figures use locally packaged 0.5.1 builds.

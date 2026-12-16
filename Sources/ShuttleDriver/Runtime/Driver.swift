@@ -5,12 +5,14 @@ import CoreGraphics
 
 final class Driver: ObservableObject {
     @Published private(set) var devices: [ShuttleDevice] = []
-    @Published private(set) var activity: [UInt64: DeviceActivity] = [:]
-    @Published private(set) var settings: MappingSettings
-    @Published private(set) var detectedApp: NSRunningApplication?
-    @Published private(set) var accessibilityGranted = false
-    @Published private(set) var hidError: String?
-    @Published private(set) var deviceErrors: [UInt64: DeviceOpenError] = [:]
+    private(set) var activity: [UInt64: DeviceActivity] = [:]
+    private let updates = DriverStatusPublisher()
+    private var mappings: RuntimeMappings
+    private var settings: MappingSettings { mappings.settings }
+    private(set) var detectedApp: NSRunningApplication?
+    private(set) var accessibilityGranted = false
+    private(set) var hidError: String?
+    private(set) var deviceErrors: [UInt64: DeviceOpenError] = [:]
     private(set) var recordedCombination: RecordedShuttleCombination?
 
     private let hid = ShuttleHID()
@@ -84,18 +86,20 @@ final class Driver: ObservableObject {
 
     private var repeats: [ActiveControl: Timer] = [:]
     private var shuttleScrolls: [UInt64: ShuttleScrollRun] = [:]
-    private var heldKeys: [ActiveControl: HeldKey] = [:]
-    private var heldModifiers: [ActiveControl: CGEventFlags] = [:]
-    private var lockedMouseButtons: [Int64: LockedMouse] = [:]
+    private var heldKeys: [ActiveControl: HeldKey] = [:] { didSet { monitorHeldOutput() } }
+    private var heldModifiers: [ActiveControl: CGEventFlags] = [:] { didSet { monitorHeldOutput() } }
+    private var lockedMouseButtons: [Int64: LockedMouse] = [:] { didSet { monitorHeldOutput() } }
     private var profileOverrides: [UInt64: ProfileOverride] = [:]
     private let macroRunner = ShuttleMacroRunner()
-    private var jogResets: [UInt64: DispatchWorkItem] = [:]
-    private var shuttleResets: [UInt64: DispatchWorkItem] = [:]
+    private enum Pulse: Hashable {
+        case jog(UInt64), transition(UInt64)
+    }
+    private var pulses = ActivityPulses<Pulse>()
     private var combinationSessions: [UInt64: CombinationSession] = [:]
     private var combinationCaptureRequest: (token: UUID, model: ShuttleModel)?
     private var combinationCaptures: [UInt64: ShuttleCombinationCapture] = [:]
     init(defaults: UserDefaults = SharedDriverSettings.defaults) {
-        settings = SharedDriverSettings.mappings(in: defaults)
+        mappings = RuntimeMappings(SharedDriverSettings.mappings(in: defaults))
         showsProfileSwitchOverlay = defaults.bool(forKey: SharedDriverSettings.profileSwitchOverlayKey)
     }
 
@@ -117,6 +121,7 @@ final class Driver: ObservableObject {
             }
             frontmostApp = application
             refreshAccessibility()
+            updates.changed()
         }
         workspaceObservers.append(activation)
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
@@ -134,7 +139,9 @@ final class Driver: ObservableObject {
 
         hid.onConnect = { [weak self] device in
             guard let self, !devices.contains(device) else { return }
+            refreshAccessibility()
             devices.append(device)
+            updates.changed()
             activity[device.id] = DeviceActivity()
             deviceErrors.removeValue(forKey: device.id)
         }
@@ -147,29 +154,26 @@ final class Driver: ObservableObject {
             combinationCaptures.removeValue(forKey: device.id)
             profileOverrides.removeValue(forKey: device.id)
             macroRunner.resetGroups(on: device.id)
-            jogResets.removeValue(forKey: device.id)?.cancel()
-            shuttleResets.removeValue(forKey: device.id)?.cancel()
+            pulses.cancel(.jog(device.id))
+            pulses.cancel(.transition(device.id))
+            updates.changed()
         }
         hid.onOpenError = { [weak self] device, result in
             let code = String(format: "0x%08X", UInt32(bitPattern: result))
             let message = String(localized: "Couldn’t open \(device.model.name) (\(code)).")
             self?.deviceErrors[device.id] = DeviceOpenError(model: device.model, message: message)
+            self?.updates.changed()
         }
         hid.onReport = { [weak self] device, report in self?.receive(report, from: device) }
         refreshAccessibility()
-        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
-            self?.refreshAccessibility()
-        }
-        timer.tolerance = 0.25
-        accessibilityRefreshTimer = timer
-        RunLoop.main.add(timer, forMode: .common)
         reconnect()
     }
 
     func reconnect() {
         hid.stop()
         cancelOutput()
-        cancelActivityResets()
+        pulses = ActivityPulses()
+        updates.changed()
         devices.removeAll()
         activity.removeAll()
         deviceErrors.removeAll()
@@ -199,24 +203,62 @@ final class Driver: ObservableObject {
         accessibilityRefreshTimer?.invalidate()
         accessibilityRefreshTimer = nil
         cancelOutput()
-        cancelActivityResets()
+        pulses = ActivityPulses()
         hid.stop()
         for observer in workspaceObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
         workspaceObservers.removeAll()
         if let appActivationObserver { NotificationCenter.default.removeObserver(appActivationObserver) }
     }
 
-    private func cancelActivityResets() {
-        jogResets.values.forEach { $0.cancel() }
-        jogResets.removeAll()
-        shuttleResets.values.forEach { $0.cancel() }
-        shuttleResets.removeAll()
+    func prepareSnapshot() -> TimeInterval {
+        let now = ProcessInfo.processInfo.systemUptime
+        updates.acknowledge(now: now) { refreshAccessibility() }
+        expireHighlights(at: now)
+        return pulses.nextCheck(at: now)
+    }
+
+    private func expireHighlights(at now: TimeInterval) {
+        for pulse in pulses.expire(at: now) {
+            switch pulse {
+            case .jog(let id):
+                activity[id]?.jogDirection = 0
+            case .transition(let id):
+                activity[id]?.shuttleMovement = nil
+                activity[id]?.shuttleTransitions.removeAll()
+            }
+        }
+    }
+
+    private var hasHeldOutput: Bool {
+        !heldKeys.isEmpty || !heldModifiers.isEmpty || !lockedMouseButtons.isEmpty
+    }
+
+    // Repeating actions check permission at dispatch, but held keys and locked
+    // mouse buttons can remain down without any new input from the device.
+    private func monitorHeldOutput() {
+        guard hasHeldOutput else {
+            accessibilityRefreshTimer?.invalidate()
+            accessibilityRefreshTimer = nil
+            return
+        }
+        guard accessibilityRefreshTimer == nil else { return }
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] timer in
+            guard let self else { timer.invalidate(); return }
+            self.refreshAccessibility()
+        }
+        timer.tolerance = 0.25
+        accessibilityRefreshTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
 
     @discardableResult
     func refreshAccessibility() -> Bool {
         let granted = AXIsProcessTrusted()
-        if accessibilityGranted != granted { accessibilityGranted = granted }
+        if !granted, hasHeldOutput { cancelOutput() }
+        if accessibilityGranted != granted {
+            accessibilityGranted = granted
+            updates.changed()
+        }
         return granted
     }
 
@@ -234,7 +276,7 @@ final class Driver: ObservableObject {
         guard self.settings != settings else { return }
         cancelOutput()
         macroRunner.resetGroups()
-        self.settings = settings
+        mappings = RuntimeMappings(settings)
         var retainedOverrides: [UInt64: ProfileOverride] = [:]
         for device in devices {
             if case .manual(let id) = profileOverrides[device.id],
@@ -243,9 +285,14 @@ final class Driver: ObservableObject {
             }
         }
         profileOverrides = retainedOverrides
+        updates.changed()
     }
 
     private func receive(_ report: ShuttleInputReport, from device: ShuttleDevice) {
+        // The decoder already advanced its baseline. Pending chords have an
+        // independent deadline and do not need duplicate idle USB reports.
+        guard !report.inputs.isEmpty || activity[device.id]?.buttons != report.buttons else { return }
+        updates.changed()
         let ringPosition = activity[device.id]?.shuttlePosition ?? 0
         recordCombination(from: report, device: device, ringPosition: ringPosition)
         guard let target = outputTarget() else {
@@ -290,13 +337,14 @@ final class Driver: ObservableObject {
     }
 
     private func combinationSession(for device: ShuttleDevice, target: NSRunningApplication) -> CombinationSession {
-        let profile = activeProfileID(for: device, target: target)
+        let resolved = activeMappings(for: device, target: target)
+        let profile = resolved.profileID
         let pid = target.processIdentifier
         if let session = combinationSessions[device.id], session.profileID == profile, session.targetPID == pid {
             return session
         }
         cancelCombinationSession(for: device.id)
-        let actions = settings.activeCombinationActions(for: device.model, profileID: profile)
+        let actions = resolved.combinations
         return CombinationSession(targetPID: pid, profileID: profile, actions: actions, triggers: Set(actions.keys))
     }
 
@@ -425,13 +473,7 @@ final class Driver: ObservableObject {
 
     private func recordJog(_ delta: Int, on device: ShuttleDevice) {
         activity[device.id]?.jogDirection = delta.signum()
-        jogResets.removeValue(forKey: device.id)?.cancel()
-        let reset = DispatchWorkItem { [weak self] in
-            self?.activity[device.id]?.jogDirection = 0
-            self?.jogResets.removeValue(forKey: device.id)
-        }
-        jogResets[device.id] = reset
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16, execute: reset)
+        pulses.flash(.jog(device.id), for: 0.16)
     }
 
     private func endShuttleMovement(_ movement: ShuttleMovement, on device: ShuttleDevice) {
@@ -440,6 +482,8 @@ final class Driver: ObservableObject {
     }
 
     private func recordShuttleMovement(to position: Int, deviceID: UInt64) -> ShuttleMovement? {
+        let now = ProcessInfo.processInfo.systemUptime
+        expireHighlights(at: now)
         guard var state = activity[deviceID], state.shuttlePosition != position else { return nil }
         let movement = ShuttleMovement(from: state.shuttlePosition, to: position)
         if state.shuttleMovement?.direction != movement.direction {
@@ -451,16 +495,7 @@ final class Driver: ObservableObject {
         state.shuttleTransitions.insert(movement.control)
         activity[deviceID] = state
 
-        shuttleResets.removeValue(forKey: deviceID)?.cancel()
-        let reset = DispatchWorkItem { [weak self] in
-            guard let self, var state = activity[deviceID] else { return }
-            state.shuttleMovement = nil
-            state.shuttleTransitions.removeAll()
-            activity[deviceID] = state
-            shuttleResets.removeValue(forKey: deviceID)
-        }
-        shuttleResets[deviceID] = reset
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24, execute: reset)
+        pulses.flash(.transition(deviceID), now: now)
         return movement
     }
 
@@ -476,20 +511,21 @@ final class Driver: ObservableObject {
     }
 
     var activeProfileIDsByDevice: [UInt64: String] {
+        guard !devices.isEmpty else { return [:] }
         let target = profileMenuTarget
         return devices.reduce(into: [:]) { profiles, device in
-            profiles[device.id] = activeProfile(for: device, target: target)?.id
+            profiles[device.id] = activeMappings(for: device, target: target).profile?.id
         }
     }
 
     func activeProfileName(for device: ShuttleDevice, target: NSRunningApplication?) -> String {
-        activeProfile(for: device, target: target)?.name ?? MappingSettings.defaultProfileDisplayName
+        activeMappings(for: device, target: target).profile?.name ?? MappingSettings.defaultProfileDisplayName
     }
 
-    private func activeProfile(for device: ShuttleDevice, target: NSRunningApplication?) -> AppProfile? {
-        guard let profile = settings.profile(withID: activeProfileID(for: device, target: target)),
-              profile.devices[device.model.rawValue] != nil else { return nil }
-        return profile
+    private func activeMappings(for device: ShuttleDevice, target: NSRunningApplication?) -> RuntimeMappings.Resolution {
+        // Always evaluate the PID-bound override before consulting the mapping cache.
+        mappings.resolve(for: device.model, bundleID: target?.bundleIdentifier,
+                         overrideID: profileOverride(for: device, target: target)?.profileID)
     }
 
     private func profileOverride(for device: ShuttleDevice, target: NSRunningApplication?) -> ProfileOverride? {
@@ -500,8 +536,7 @@ final class Driver: ObservableObject {
     }
 
     func activeProfileID(for device: ShuttleDevice, target: NSRunningApplication?) -> String? {
-        profileOverride(for: device, target: target)?.profileID
-            ?? settings.automaticProfile(for: target?.bundleIdentifier, model: device.model)?.id
+        activeMappings(for: device, target: target).profileID
     }
 
     func followsAutomaticProfiles(for device: ShuttleDevice, target: NSRunningApplication?) -> Bool {
@@ -557,7 +592,7 @@ final class Driver: ObservableObject {
     }
 
     private func activeBindings(for device: ShuttleDevice, target: NSRunningApplication) -> DeviceBindings {
-        settings.bindings(for: device.model, profileID: activeProfileID(for: device, target: target))
+        activeMappings(for: device, target: target).bindings
     }
 
     private func outputTarget() -> NSRunningApplication? {
@@ -812,6 +847,7 @@ final class Driver: ObservableObject {
         let previous = activeProfileID(for: device, target: target)
         cancelOutput(for: device.id, cancelMacros: cancelMacros)
         profileOverrides[device.id] = override
+        updates.changed()
         if let target { showProfileSwitch(from: previous, device: device, target: target) }
     }
 

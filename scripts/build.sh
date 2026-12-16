@@ -192,7 +192,7 @@ case "${1:-app}" in
         compile_test SettingsFilesTests "${bindings_sources[@]}" "$history_source" "$driver_settings_source" \
             "${settings_format_sources[@]}" "$root/Sources/ShuttleApp/Mappings/DiagramPreview.swift" \
             "$root"/Sources/ShuttleShared/{PresetCatalog,PresetEditProtocol}.swift "${shortcut_sources[@]}" \
-            "$root/Sources/ShuttleApp/Settings/SettingsDriver.swift" \
+            "$root/Sources/ShuttleApp/Settings/SettingsDriver.swift" "$root/Sources/ShuttleShared/DriverStatusUpdates.swift" \
             "$root"/Sources/ShuttleApp/SettingsFiles/{AppleIntelligenceDraft,AppleIntelligenceDraftContext,AppleIntelligenceDraftIntent,AppleIntelligenceDraftModel,AppleIntelligenceDraftPlanner,AppleIntelligenceDraftReview,AppleIntelligenceDraftRouting,AppleIntelligenceDraftShortcuts,AssistantRequestSyntax,ShuttleAssistantSpecialistModel,ShuttleAssistantSpecialistProfiles,ShuttleAssistantSpecialists,ShuttleRequestGrounding,PresetEditFocusPlanner,PresetEditPlanner,PresetEditTransaction}.swift
         compile_test ShuttleMCPTests "${bindings_sources[@]}" "$driver_settings_source" \
             "$root"/Sources/ShuttleShared/{PresetCatalog,PresetEditProtocol}.swift \
@@ -204,7 +204,8 @@ case "${1:-app}" in
         compile_test StudioShuttleImportTests "${preset_sources[@]}" "$driver_settings_source" \
             "$root"/Sources/ShuttleApp/SettingsFiles/{SettingsFiles,LegacyV4,LegacyV5,StudioShuttleImport}.swift
         compile_test DriverSettingsTests "${bindings_sources[@]}" "$driver_settings_source" "$history_source" \
-            "$root"/Sources/ShuttleShared/{AppIconChoice,AppShortcut,DriverIPC}.swift \
+            "$root"/Sources/ShuttleShared/{AppIconChoice,AppShortcut,DriverIPC,DriverStatusUpdates}.swift \
+            "$root/Sources/ShuttleDriver/Runtime/RuntimeMappings.swift" \
             "$root/Sources/ShuttleApp/DriverSetup/DriverInstaller.swift" "$root/Sources/ShuttleApp/Settings/AppPreferences.swift" \
             "$root/Sources/ShuttleApp/Mappings/DiagramPreview.swift"
 

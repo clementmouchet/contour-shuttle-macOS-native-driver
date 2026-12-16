@@ -25,7 +25,7 @@ enum SharedDriverSettings {
 
     static func mappings(in defaults: UserDefaults) -> MappingSettings {
         defaults.data(forKey: mappingsKey)
-            .flatMap { try? JSONDecoder().decode(MappingSettings.self, from: $0) } ?? MappingSettings()
+            .flatMap { try? JSONDecoder().decodeSharingActions(MappingSettings.self, from: $0) } ?? MappingSettings()
     }
 
     static func shortcut(in defaults: UserDefaults) -> Shortcut {
