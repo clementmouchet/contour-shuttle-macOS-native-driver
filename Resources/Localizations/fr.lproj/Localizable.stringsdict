@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld Models</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@models@</string>
+		<key>models</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld modèle</string>
+			<key>other</key>
+			<string>%lld modèles</string>
+		</dict>
+	</dict>
+	<key>%lld connected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@devices@</string>
+		<key>devices</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld connecté</string>
+			<key>other</key>
+			<string>%lld connectés</string>
+		</dict>
+	</dict>
+	<key>%lld lines</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@lines@</string>
+		<key>lines</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ligne</string>
+			<key>other</key>
+			<string>%lld lignes</string>
+		</dict>
+	</dict>
+	<key>%lld lines per step</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@lines@ à la fois</string>
+		<key>lines</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ligne</string>
+			<key>other</key>
+			<string>%lld lignes</string>
+		</dict>
+	</dict>
+	<key>%lld of %lld profiles selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@selected@ sur %2$lld</string>
+		<key>selected</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld profil sélectionné</string>
+			<key>other</key>
+			<string>%lld profils sélectionnés</string>
+		</dict>
+	</dict>
+	<key>%lld points</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@points@</string>
+		<key>points</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld point</string>
+			<key>other</key>
+			<string>%lld points</string>
+		</dict>
+	</dict>
+	<key>Import Everything includes all %lld macros. Import Selected includes the macros used by your selection.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>« Tout importer » inclut %#@macros@ du fichier. « Importer la sélection » inclut les macros utilisées par les éléments sélectionnés.</string>
+		<key>macros</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld macro</string>
+			<key>other</key>
+			<string>%lld macros</string>
+		</dict>
+	</dict>
+	<key>Import will replace %lld matching device mappings or macros.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>L’importation remplacera %#@items@.</string>
+		<key>items</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld affectation d’appareil ou macro existante</string>
+			<key>other</key>
+			<string>%lld affectations d’appareils ou macros existantes</string>
+		</dict>
+	</dict>
+	<key>Imported %lld profiles, %lld default device mappings, and %lld macros.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Éléments importés : %#@profiles@, %#@mappings@ et %#@macros@.</string>
+		<key>profiles</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld profil</string>
+			<key>other</key>
+			<string>%lld profils</string>
+		</dict>
+		<key>mappings</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld configuration par défaut</string>
+			<key>other</key>
+			<string>%lld configurations par défaut</string>
+		</dict>
+		<key>macros</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld macro</string>
+			<key>other</key>
+			<string>%lld macros</string>
+		</dict>
+	</dict>
+	<key>Settings exported. The selected format could not represent %lld mappings or options.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Réglages exportés. Le format choisi n’a pas permis d’exporter %#@items@.</string>
+		<key>items</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld affectation ou option</string>
+			<key>other</key>
+			<string>%lld affectations ou options</string>
+		</dict>
+	</dict>
+	<key>The file contained %lld skipped or simplified vendor entries.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Le fichier contenait %#@entries@.</string>
+		<key>entries</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld entrée du fabricant qui a été ignorée ou simplifiée</string>
+			<key>other</key>
+			<string>%lld entrées du fabricant qui ont été ignorées ou simplifiées</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

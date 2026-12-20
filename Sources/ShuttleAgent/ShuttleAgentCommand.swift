@@ -77,7 +77,8 @@ enum ShuttleAgentError: LocalizedError {
             String(localized: "Shuttle OSS returned an unexpected response.")
         case .editFailed(let message): message
         case .usage:
-            "Usage: shuttle-oss-agent acp | prepare <proposal-file|-> | apply <review-id> | discard <review-id>"
+            String(localized: "Usage: shuttle-oss-agent acp | prepare <proposal-file|-> | apply <review-id> | discard <review-id>",
+                   comment: "Keep the executable and subcommands unchanged.")
         }
     }
 }

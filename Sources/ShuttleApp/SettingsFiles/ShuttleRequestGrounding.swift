@@ -463,12 +463,12 @@ struct ShuttleRequestGrounding {
     private static let button = #/\b(?:buttons?|btn|butons?|boutons?|tasten?|boton(?:es)?)\s*[-#]?\s*([1-9][0-9]?)\b/#
     private static let buttonPair = #/\b(?:buttons|boutons|tasten|botones)\s+[1-9][0-9]?(?:\s*,\s*|\s+(?:and|et|und|y)\s+)([1-9][0-9]?)\b/#
     private static let copyButton = #/\blet\s+([1-9][0-9]?)\s+do that too\b/#
-    private static let counterclockwise = #/\b(?:jog[- ](?:left|counter[- ]?clockwise|anticlockwise)|counter[- ]?clockwise jog|jog a la (?:izquierda|izq)|jog vers la gauche|jog gegen den uhrzeigersinn)\b/#
-    private static let clockwise = #/\b(?:jog[- ](?:right|clockwise)|clockwise jog|jog a la (?:derecha|dcha|der)|jog vers la droite|jog im uhrzeigersinn)\b/#
+    private static let counterclockwise = #/\b(?:jog[- ](?:left|counter[- ]?clockwise|anticlockwise)|counter[- ]?clockwise jog|jog a la (?:izquierda|izq)|(?:jog|molette) vers la gauche|jog gegen den uhrzeigersinn)\b/#
+    private static let clockwise = #/\b(?:jog[- ](?:right|clockwise)|clockwise jog|jog a la (?:derecha|dcha|der)|(?:jog|molette) vers la droite|jog im uhrzeigersinn)\b/#
     private static let transition = #/\bshuttle(?:[- ](?:ring[- ])?transition[: ](?:from )?)([-+−]?[0-7])(?:\s*(?::|→|to)\s*)([-+−]?[0-7])\b/#
-    private static let position = #/\b(?:shuttle|ring)[- ](?:(?:(?:ring|position|zone|detent) )*)([-+−]?[0-7])\b/#
-    private static let labeledPosition = #/\b(?:shuttle|ring)[- ](?:(?:ring|position|zone|detent) )*(left|right|[lr])\s*([1-7])\b/#
-    private static let center = #/\b(?:shuttle|ring)(?: ring)? (?:center|centre|neutral)\b/#
+    private static let position = #/\b(?:shuttle|ring|bague)[- ](?:(?:(?:ring|position|zone|detent) )*)([-+−]?[0-7])\b/#
+    private static let labeledPosition = #/\b(?:shuttle|ring|bague)[- ](?:(?:ring|position|zone|detent) )*(left|right|gauche|droite|[lrgd])\s*([1-7])\b/#
+    private static let center = #/\b(?:shuttle|ring|bague)(?: ring)? (?:center|centre|neutral)\b/#
 
     private static func controlMentions(in command: String, focus: String?, model: ShuttleModel,
                                         usesHardwareAliases: Bool = false) -> [Mention<String>] {
@@ -498,7 +498,8 @@ struct ShuttleRequestGrounding {
             Int(match.1.replacingOccurrences(of: "−", with: "-")).map { .init(range: match.range, value: ShuttleControl.shuttle($0).key) }
         }
         candidates += command.matches(of: labeledPosition).compactMap { match in
-            Int(match.2).map { .init(range: match.range, value: ShuttleControl.shuttle(match.1.hasPrefix("l") ? -$0 : $0).key) }
+            let left = match.1.hasPrefix("l") || match.1.hasPrefix("g")
+            return Int(match.2).map { .init(range: match.range, value: ShuttleControl.shuttle(left ? -$0 : $0).key) }
         }
         candidates += command.matches(of: transition).compactMap { match in
             guard let from = Int(match.1.replacingOccurrences(of: "−", with: "-")),
@@ -592,6 +593,6 @@ struct ShuttleRequestGrounding {
     ]
     private static let combinationWords: Set<String> = [
         "while", "i", "hold", "holding", "held", "together", "both", "simultaneously", "combination", "chord", "of",
-        "maintiens", "ensemble", "halte", "juntos", "mantengo",
+        "maintiens", "ensemble", "les", "halte", "juntos", "mantengo",
     ]
 }

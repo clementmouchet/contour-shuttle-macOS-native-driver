@@ -40,7 +40,7 @@ enum PresetEditFocusPlanner {
         ]), dependencies: [])
         let candidates = shortcuts.enumerated().map { index, match in
             let path = match.menuPath?.joined(separator: " › ") ?? match.source.title
-            return "\(index + 1). \(match.command) · \(match.shortcut.label) · \(path)"
+            return "\(index + 1). \(match.displayCommand) · \(match.shortcut.label) · \(path)"
         }.joined(separator: "\n")
         let session = LanguageModelSession(instructions: """
         Pick the most useful verified app commands for the user's workflow on a Shuttle device.
@@ -86,7 +86,7 @@ enum PresetEditFocusPlanner {
                     return nil
                 }
                 return .init(kind: .binding, profileID: profile.id, model: model, trigger: control.key,
-                             action: ActionKind.shortcut.rawValue, note: match.command, matchedShortcut: match)
+                             action: ActionKind.shortcut.rawValue, note: match.displayCommand, matchedShortcut: match)
             }
         }
     }

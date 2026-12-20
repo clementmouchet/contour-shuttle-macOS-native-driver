@@ -435,7 +435,7 @@ enum AppleIntelligenceDraft {
                     } else {
                         action.note = previous.note
                         if !usesRequestedNotesOnly, action.note == nil {
-                            action.note = edit.matchedShortcut?.command
+                            action.note = edit.matchedShortcut?.displayCommand
                             if action.note == nil, action.isAssigned, !previous.isAssigned { action.note = action.summary }
                         }
                     }

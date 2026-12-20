@@ -2,7 +2,7 @@
 
 Shuttle OSS[^oss] is a native macOS app and USB driver for Contour Shuttle devices. Map buttons, the jog wheel, and the shuttle ring to shortcuts, scrolling, macros, and more. Use different mappings for each app.
 
-[Download Shuttle OSS](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/) · [Illustrated user guide](docs/UserGuide.md)
+[Download Shuttle OSS](https://clementmouchet.github.io/contour-shuttle-macOS-native-driver/) · [Illustrated user guide](docs/UserGuide.md) · [Guide en français](docs/UserGuide.fr.md)
 
 ## Install and use
 

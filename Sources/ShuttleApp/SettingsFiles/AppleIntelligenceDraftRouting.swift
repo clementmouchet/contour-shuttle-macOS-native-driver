@@ -123,7 +123,7 @@ struct ShuttleDraftShortcutSyntax {
     }
 
     static func overview(_ request: String) -> Bool {
-        request.trimmingCharacters(in: .whitespacesAndNewlines).wholeMatch(of: #/(?i)(?:(?:what|which) (?:keyboard )?shortcuts does (?:this|the|the selected) app(?:lication)? have|(?:show|list) (?:me )?(?:the )?(?:(?:available|keyboard) )?shortcuts for (?:this|the) app(?:lication)?|quels raccourcis (?:a|propose) cette application|welche tastenkürzel hat diese app|¿?qué atajos tiene esta aplicación)[.?]?/#) != nil
+        request.trimmingCharacters(in: .whitespacesAndNewlines).wholeMatch(of: #/(?i)(?:(?:what|which) (?:keyboard )?shortcuts does (?:this|the|the selected) app(?:lication)? have|(?:show|list) (?:me )?(?:the )?(?:(?:available|keyboard) )?shortcuts for (?:this|the) app(?:lication)?|quels raccourcis (?:a|propose) cette application|welche tastenkürzel hat diese app|¿?qué atajos tiene esta aplicación)\s*[.?]?/#) != nil
     }
 
     static func question(_ request: String) -> String? {
@@ -353,6 +353,7 @@ final class ShuttleDraftShortcutLookup {
         let path = (match.menuPath ?? []).flatMap(words)
         let requested = words(query)
         return requested == title || requested == path + title || requested == title + path
+            || (match.source.kind == .standardMacOS && requested == words(match.displayCommand))
     }
 
     func readMenu() async throws -> DriverResponse {

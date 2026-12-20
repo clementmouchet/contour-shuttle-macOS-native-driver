@@ -79,12 +79,14 @@ struct UlanziStudioPreset {
         var preset = Self(name: profileName.flatMap { $0.isEmpty ? nil : $0 } ?? fallbackName,
                           applicationBundleID: application?.bundleID)
         if let appPath, !appPath.isEmpty, application == nil {
-            preset.report("Application", "The preset's application is unavailable. You can choose an application for this profile.")
+            preset.report(String(localized: "Application"),
+                          String(localized: "The preset's application is unavailable. You can choose an application for this profile."))
         }
         for (index, entry) in controllers.enumerated() {
             guard let controller = entry as? [String: Any], let type = controller["Type"] as? String,
                   let actions = controller["Actions"] as? [String: Any] else {
-                preset.report("Controller \(index + 1)", "The controller has no readable action list.")
+                preset.report(String(localized: "Controller \(index + 1)"),
+                              String(localized: "The controller has no readable action list."))
                 continue
             }
             for slot in actions.keys.sorted() {
@@ -93,14 +95,14 @@ struct UlanziStudioPreset {
                 switch type {
                 case "Keypad":
                     guard let control = keypadControls[slot] else {
-                        preset.report(source, "This slot has no matching D100H button.")
+                        preset.report(source, String(localized: "This slot has no matching D100H button."))
                         continue
                     }
                     preset.readKeypad(entry, control: control, source: source, resolveApplication: resolveApplication)
                 case "Encoder" where slot == "0_2":
                     preset.readEncoder(entry, source: source, resolveApplication: resolveApplication)
                 default:
-                    preset.report(source, "This slot has no matching D100H control.")
+                    preset.report(source, String(localized: "This slot has no matching D100H control."))
                 }
             }
         }
@@ -156,7 +158,8 @@ struct UlanziStudioPreset {
         switch identifier {
         case Self.buttonCombinationAction:
             guard let entries = Self.gestureActions(from: entry), entries.count <= Self.buttonCombinationOrder.count else {
-                report(source, "The button combination has no readable list of press actions.", control: control)
+                report(source, String(localized: "The button combination has no readable list of press actions."),
+                       control: control)
                 return
             }
             for (value, gesture) in zip(entries, Self.buttonCombinationOrder) where !Self.isEmptySlot(value) {
@@ -168,7 +171,8 @@ struct UlanziStudioPreset {
             ]
             guard let parameters = entry["ActionParam"] as? [String: Any],
                   rotations.contains(where: { parameters[$0.slot] != nil }) else {
-                report(source, "The button and dial combination has no readable rotation directions.", control: control)
+                report(source, String(localized: "The button and dial combination has no readable rotation directions."),
+                       control: control)
                 return
             }
             for (slot, gesture) in rotations {
@@ -193,12 +197,12 @@ struct UlanziStudioPreset {
     private mutating func readEncoder(_ value: Any, source: String,
                                       resolveApplication: (URL) -> String?) {
         guard let action = value as? [String: Any], let identifier = action["Action"] as? String else {
-            report(source, "The dial action has no readable action identifier.")
+            report(source, String(localized: "The dial action has no readable action identifier."))
             return
         }
         if identifier == Self.encoderTriggerAction {
             guard let entries = Self.gestureActions(from: action), entries.count <= Self.encoderTriggerOrder.count else {
-                report(source, "The dial trigger has no readable list of press and rotation actions.")
+                report(source, String(localized: "The dial trigger has no readable list of press and rotation actions."))
                 return
             }
             for (value, control) in zip(entries, Self.encoderTriggerOrder) where !Self.isEmptySlot(value) {
@@ -212,7 +216,7 @@ struct UlanziStudioPreset {
         }
         guard let parameters = action["ActionParam"] as? [String: Any],
               Self.encoderControls.contains(where: { parameters[$0.slot] != nil }) else {
-            report(source, "The dial action has no readable press or rotation directions.")
+            report(source, String(localized: "The dial action has no readable press or rotation directions."))
             return
         }
         for (slot, control) in Self.encoderControls {
@@ -222,7 +226,7 @@ struct UlanziStudioPreset {
         }
         let known = Set(Self.encoderControls.map(\.slot))
         for slot in parameters.keys.sorted() where slot.hasPrefix("knob_") && !known.contains(slot) {
-            report(slot, "The dial direction is unsupported.")
+            report(slot, String(localized: "The dial direction is unsupported."))
         }
     }
 
@@ -235,7 +239,7 @@ struct UlanziStudioPreset {
                                  gesture: StudioGesture? = nil, resolveApplication: (URL) -> String?) {
         let existing = if let gesture { gestures[control]?[gesture] } else { bindings[control] }
         guard existing == nil else {
-            report(source, "This control already has a mapping earlier in the preset.", control: control)
+            report(source, String(localized: "This control already has a mapping earlier in the preset."), control: control)
             return
         }
         do throws(ActionFailure) {
@@ -275,13 +279,13 @@ struct UlanziStudioPreset {
                                   resolveApplication: (URL) -> String?) throws(ActionFailure) -> Translation {
         guard !isEmptySlot(value) else { return .empty }
         guard let entry = value as? [String: Any], let identifier = entry["Action"] as? String else {
-            throw ActionFailure("The slot has no readable action identifier.")
+            throw ActionFailure(String(localized: "The slot has no readable action identifier."))
         }
         guard let kind = actionKind(identifier), !inSequence || !kind.isRoutine else {
             throw ActionFailure(unsupportedAction(identifier))
         }
         guard let parameters = entry["ActionParam"] as? [String: Any] else {
-            throw ActionFailure("The action has no readable parameters.")
+            throw ActionFailure(String(localized: "The action has no readable parameters."))
         }
 
         let action: BindingAction?
@@ -299,7 +303,7 @@ struct UlanziStudioPreset {
             }
             if let enter = parameters["Enter"] {
                 guard let number = enter as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else {
-                    throw ActionFailure("The text action has an unrecognized Return setting.")
+                    throw ActionFailure(String(localized: "The text action has an unrecognized Return setting."))
                 }
                 if number.boolValue {
                     let key = BindingAction(kind: .shortcut, shortcut: Shortcut(keyCode: UInt16(kVK_Return)), repeatsWhileHeld: false)
@@ -333,7 +337,7 @@ struct UlanziStudioPreset {
         let groups: [[Any]]
         if alternates {
             guard let states = entries as? [[Any]], states.count == 2 else {
-                throw ActionFailure("The switching sequence must have two readable action lists.")
+                throw ActionFailure(String(localized: "The switching sequence must have two readable action lists."))
             }
             groups = states
         } else {
@@ -344,7 +348,9 @@ struct UlanziStudioPreset {
             do throws(ActionFailure) {
                 translated.append(try readSteps(group, resolveApplication: resolveApplication))
             } catch {
-                throw ActionFailure(alternates ? "Sequence group \(index + 1) · \(error.message)" : error.message)
+                throw ActionFailure(alternates
+                    ? String(localized: "Sequence group \(index + 1) · \(error.message)")
+                    : error.message)
             }
         }
         return translated.allSatisfy(\.isEmpty) ? .empty : .macro(translated)
@@ -359,7 +365,7 @@ struct UlanziStudioPreset {
                     guard let options = action["ActionParam"] as? [String: Any],
                           let number = options["Value"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
                           let delay = options["Value"] as? Int, (0...60_000).contains(delay) else {
-                        throw ActionFailure("The delay must be a whole number from 0 to 60,000 milliseconds.")
+                        throw ActionFailure(String(localized: "The delay must be a whole number from 0 to 60,000 milliseconds."))
                     }
                     if delay > 0 { steps.append(MacroStep(action: BindingAction(repeatsWhileHeld: false), delayMilliseconds: delay)) }
                     continue
@@ -371,11 +377,11 @@ struct UlanziStudioPreset {
                     if let first = groups.first { steps.append(contentsOf: first) } // Text followed by Return.
                 }
             } catch {
-                throw ActionFailure("Sequence step \(index + 1) · \(error.message)")
+                throw ActionFailure(String(localized: "Sequence step \(index + 1) · \(error.message)"))
             }
         }
         guard steps.dropLast().allSatisfy({ $0.action.kind != .openApplication && $0.action.kind != .openWebsite }) else {
-            throw ActionFailure("An Open or Website action must be the last step of a sequence.")
+            throw ActionFailure(String(localized: "An Open or Website action must be the last step of a sequence."))
         }
         return steps
     }
@@ -391,12 +397,13 @@ struct UlanziStudioPreset {
 
         var invalidParameters: String {
             switch self {
-            case .hotkey: "The shortcut contains an unrecognized key or modifier."
-            case .media: "The media action is unsupported."
-            case .website: "The website action needs a valid HTTP or HTTPS URL."
-            case .text: "The text action has no readable text."
-            case .open: "Open can import an installed macOS application. Choose the application after import."
-            case .routine, .routineSwitch: "The sequence has no readable action list."
+            case .hotkey: String(localized: "The shortcut contains an unrecognized key or modifier.")
+            case .media: String(localized: "The media action is unsupported.")
+            case .website: String(localized: "The website action needs a valid HTTP or HTTPS URL.")
+            case .text: String(localized: "The text action has no readable text.")
+            case .open:
+                String(localized: "Open can import an installed macOS application. Choose the application after import.")
+            case .routine, .routineSwitch: String(localized: "The sequence has no readable action list.")
             }
         }
     }
@@ -417,14 +424,14 @@ struct UlanziStudioPreset {
     }
 
     private static func unsupportedAction(_ identifier: String) -> String {
-        let displayID = identifier.prefix(160)
+        let displayID = String(identifier.prefix(160))
         switch identifier {
         case encoderTriggerAction, buttonCombinationAction, buttonRotationAction, routineAction, routineSwitchAction, delayAction:
-            return "This Studio action cannot be used in this position (\(displayID))."
+            return String(localized: "This Studio action cannot be used in this position (\(displayID)).")
         case "com.ulanzi.ulanzideck.multiactions.random":
-            return "This Studio action is unsupported (\(displayID))."
+            return String(localized: "This Studio action is unsupported (\(displayID)).")
         default:
-            return "This Studio or plugin action is unsupported (\(displayID))."
+            return String(localized: "This Studio or plugin action is unsupported (\(displayID)).")
         }
     }
 
@@ -532,10 +539,11 @@ struct UlanziStudioPreset {
 
         var errorDescription: String? {
             switch self {
-            case .invalidProfile: "The Ulanzi Studio preset has no readable device manifest."
-            case .unsupportedDevice(let device): "This preset is for \(device.prefix(100)). Choose a D100H preset."
-            case .unsupportedVersion: "This Ulanzi Studio preset version is unsupported."
-            case .invalidPage: "The Ulanzi Studio preset has no readable D100H page."
+            case .invalidProfile: String(localized: "The Ulanzi Studio preset has no readable device manifest.")
+            case .unsupportedDevice(let device):
+                String(localized: "This preset is for \(String(device.prefix(100))). Choose a D100H preset.")
+            case .unsupportedVersion: String(localized: "This Ulanzi Studio preset version is unsupported.")
+            case .invalidPage: String(localized: "The Ulanzi Studio preset has no readable D100H page.")
             }
         }
     }

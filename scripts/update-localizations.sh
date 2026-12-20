@@ -31,6 +31,7 @@ extract() {
 
 extract ContourShuttle "${application_sources[@]}"
 extract ShuttleDriver "${driver_sources[@]}"
+extract ShuttleAgent "${agent_sources[@]}"
 
 python3 - "$work" <<'PY'
 import json

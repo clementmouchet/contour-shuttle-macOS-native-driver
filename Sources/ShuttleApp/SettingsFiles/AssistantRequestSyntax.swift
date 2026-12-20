@@ -223,10 +223,11 @@ enum AssistantRequestSyntax {
     }
 
     // A spaced modifier list and the same list with + separators both represent one chord.
-    static let chord = #/(?:(?:commande?|cmd|cmand|cmnd|comand|control|ctrl|option|opt|alt|shift|maj|mayus|umschalt)(?:\s*[+–-]\s*|\s+)|[⌘⌃⌥⇧]\s*\+?\s*)+(?:f(?:2[0-4]|1\d|[1-9])|space(?: bar)?|espace|escape|esc|return|enter|tab|(?:left|right|up|down) arrow|fleche (?:gauche|droite|haut|bas)|page ?(?:up|down)|[\[\]=+\-←→↑↓]|[a-z0-9])(?![\p{L}\p{N}])/#
+    static let chord = #/(?:(?:commande?|cmd|cmand|cmnd|comand|controle?|ctrl|option|opt|alt|shift|maj|mayus|umschalt)(?:\s*[+–-]\s*|\s+)|[⌘⌃⌥⇧]\s*\+?\s*)+(?:f(?:2[0-4]|1\d|[1-9])|space(?: bar)?|espace|escape|esc|return|enter|tab|(?:left|right|up|down) arrow|fleche (?:gauche|droite|haut|bas)|page ?(?:up|down)|[\[\]=+\-←→↑↓]|[a-z0-9])(?![\p{L}\p{N}])/#
 
     static func canonicalChord(_ text: String) -> String {
         text.replacing(#/\b(?:commande|cmand|cmnd|comand)\b/#, with: "command")
+            .replacing(#/\bcontrole\b/#, with: "control")
             .replacing(#/\b(?:maj|mayus|umschalt)\b/#, with: "shift")
             .replacing(#/\bfleche gauche\b/#, with: "left arrow")
             .replacing(#/\bfleche droite\b/#, with: "right arrow")

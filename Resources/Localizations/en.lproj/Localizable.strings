@@ -49,6 +49,7 @@
 "Allow Accessibility to send shortcuts, scroll, and other system events." = "Allow Accessibility to send shortcuts, scroll, and other system events.";
 "Allowed" = "Allowed";
 "Always" = "Always";
+"An Open or Website action must be the last step of a sequence." = "An Open or Website action must be the last step of a sequence.";
 "An existing item at %@ cannot be used as this driver. Choose a different location for that item before installing." = "An existing item at %@ cannot be used as this driver. Choose a different location for that item before installing.";
 "An installed copy was found" = "An installed copy was found";
 "Any Supported Format…" = "Any Supported Format…";
@@ -64,8 +65,14 @@
 "Apple Intelligence is unavailable." = "Apple Intelligence is unavailable.";
 "Apple Intelligence returned an unreadable draft. Try describing the controls and actions again." = "Apple Intelligence returned an unreadable draft. Try describing the controls and actions again.";
 "Application" = "Application";
+"Applied %lld changes in one transaction. Use Edit → Undo in Shuttle OSS to revert it." = "Applied %lld changes in one transaction. Use Edit → Undo in Shuttle OSS to revert it.";
+"Applied one preset change. Use Edit → Undo in Shuttle OSS to revert it." = "Applied one preset change. Use Edit → Undo in Shuttle OSS to revert it.";
+"Apply %lld preset changes" = "Apply %lld preset changes";
 "Apply Apple Intelligence Draft" = "Apply Apple Intelligence Draft";
 "Apply Draft" = "Apply Draft";
+"Apply once" = "Apply once";
+"Apply one preset change" = "Apply one preset change";
+"Applying preset changes" = "Applying preset changes";
 "Approved Preset Edits" = "Approved Preset Edits";
 "Arrange Windows Bottom and Top" = "Arrange Windows Bottom and Top";
 "Arrange Windows Left and Right" = "Arrange Windows Left and Right";
@@ -123,6 +130,7 @@
 "Choose an app or leave blank for a manual profile." = "Choose an app or leave blank for a manual profile.";
 "Choose an application" = "Choose an application";
 "Choose an application other than Shuttle OSS." = "Choose an application other than Shuttle OSS.";
+"Choose an exported Ulanzi Studio D100H preset in .ulanziDeckProfile or ZIP format." = "Choose an exported Ulanzi Studio D100H preset in .ulanziDeckProfile or ZIP format.";
 "Choose application to open" = "Choose application to open";
 "Choose two different controls or combinations to copy, move, or swap a mapping." = "Choose two different controls or combinations to copy, move, or swap a mapping.";
 "Choose…" = "Choose…";
@@ -144,6 +152,7 @@
 "Contour Shuttle (v4)" = "Contour Shuttle (v4)";
 "Control" = "Control";
 "Control Center" = "Control Center";
+"Controller %lld" = "Controller %lld";
 "Copy" = "Copy";
 "Copy Driver Folder Path" = "Copy Driver Folder Path";
 "Copy MCP Configuration" = "Copy MCP Configuration";
@@ -264,6 +273,7 @@
 "Import Selected" = "Import Selected";
 "Import Settings" = "Import Settings";
 "Import Ulanzi Studio Preset" = "Import Ulanzi Studio Preset";
+"Import one D100H preset with a single layout. Preset packs and extra pages are unsupported." = "Import one D100H preset with a single layout. Preset packs and extra pages are unsupported.";
 "Import will replace %lld matching device mappings or macros." = "Import will replace %lld matching device mappings or macros.";
 "Imported %lld profiles, %lld default device mappings, and %lld macros." = "Imported %lld profiles, %lld default device mappings, and %lld macros.";
 "Include %@ mappings" = "Include %@ mappings";
@@ -284,6 +294,7 @@
 "Key %u" = "Key %u";
 "Keyboard Shortcut" = "Keyboard Shortcut";
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
+"Keyboard shortcuts on your Mac" = "Keyboard shortcuts on your Mac";
 /* Abbreviated left shuttle-ring position. */
 "L%lld" = "L%lld";
 "Launch at login" = "Launch at login";
@@ -297,6 +308,7 @@
 "Lock Screen" = "Lock Screen";
 "Log Out…" = "Log Out…";
 "Long Press" = "Long Press";
+"Looking up application shortcuts" = "Looking up application shortcuts";
 "Lower Left" = "Lower Left";
 "Lower Right" = "Lower Right";
 "MCP (Model Context Protocol) lets agents inspect presets, find shortcuts, and validate backups." = "MCP (Model Context Protocol) lets agents inspect presets, find shortcuts, and validate backups.";
@@ -364,12 +376,15 @@
 "Open Login Items Settings…" = "Open Login Items Settings…";
 "Open Settings shortcut" = "Open Settings shortcut";
 "Open Website" = "Open Website";
+"Open an up-to-date copy of Shuttle OSS and try again." = "Open an up-to-date copy of Shuttle OSS and try again.";
+"Open can import an installed macOS application. Choose the application after import." = "Open can import an installed macOS application. Choose the application after import.";
 "Opens macOS settings where you can choose an energy mode." = "Opens macOS settings where you can choose an energy mode.";
 "Option" = "Option";
 "Page Down" = "Page Down";
 "Page Up" = "Page Up";
 "Paste" = "Paste";
 "Planning changes" = "Planning changes";
+"Planning preset changes" = "Planning preset changes";
 "Play / Pause" = "Play / Pause";
 "Power" = "Power";
 "Preparing Preview" = "Preparing Preview";
@@ -405,6 +420,7 @@
 "R%lld" = "R%lld";
 "Reading app menus" = "Reading app menus";
 "Reading preset" = "Reading preset";
+"Reading saved presets" = "Reading saved presets";
 "Rebind Profile" = "Rebind Profile";
 "Rebind to Application" = "Rebind to Application";
 "Reconnect devices" = "Reconnect devices";
@@ -417,6 +433,7 @@
 "Redo" = "Redo";
 /* Edit menu item. The placeholder is the name of the change. */
 "Redo %@" = "Redo %@";
+"Reject" = "Reject";
 "Relaunch After Enabling Access" = "Relaunch After Enabling Access";
 "Remove Combination" = "Remove Combination";
 "Remove Group" = "Remove Group";
@@ -445,6 +462,7 @@
 "Return" = "Return";
 "Reverse the selected transition" = "Reverse the selected transition";
 "Reviewing changes" = "Reviewing changes";
+"Reviewing preset changes" = "Reviewing preset changes";
 "Revising draft" = "Revising draft";
 "Right" = "Right";
 "Right %lld" = "Right %lld";
@@ -459,6 +477,7 @@
 "Running" = "Running";
 "Runs once when the outer ring returns to center. Test with an app that uses this profile in front." = "Runs once when the outer ring returns to center. Test with an app that uses this profile in front.";
 "Runs when the ring jumps directly between these positions." = "Runs when the ring jumps directly between these positions.";
+"Save" = "Save";
 "Saved Combinations" = "Saved Combinations";
 "Saved combinations" = "Saved combinations";
 "Screenshot and Recording Controls" = "Screenshot and Recording Controls";
@@ -477,6 +496,8 @@
 "Select at least two buttons, or a button and a wheel input." = "Select at least two buttons, or a button and a wheel input.";
 "Select the requested Shuttle models to draft their mappings." = "Select the requested Shuttle models to draft their mappings.";
 "Send" = "Send";
+"Sequence group %lld · %@" = "Sequence group %lld · %@";
+"Sequence step %lld · %@" = "Sequence step %lld · %@";
 "Session" = "Session";
 "Set Automatic Default" = "Set Automatic Default";
 "Set Up Accessibility" = "Set Up Accessibility";
@@ -490,6 +511,7 @@
 "Settings…" = "Settings…";
 "Shift" = "Shift";
 "Shortcut" = "Shortcut";
+"Shortcut source: %@" = "Shortcut source: %@";
 "Show Apps" = "Show Apps";
 "Show Desktop" = "Show Desktop";
 "Show Preset Skill in Finder" = "Show Preset Skill in Finder";
@@ -515,6 +537,7 @@
 "Shuttle OSS Settings is not available." = "Shuttle OSS Settings is not available.";
 "Shuttle OSS couldn’t save the preset edit transaction." = "Shuttle OSS couldn’t save the preset edit transaction.";
 "Shuttle OSS found an app at %@. Open it if it has the same code identity as this build." = "Shuttle OSS found an app at %@. Open it if it has the same code identity as this build.";
+"Shuttle OSS returned an unexpected response." = "Shuttle OSS returned an unexpected response.";
 "Shuttle Positions" = "Shuttle Positions";
 "Shuttle Transitions" = "Shuttle Transitions";
 "Shuttle Zone Interval" = "Shuttle Zone Interval";
@@ -550,10 +573,23 @@
 "Text to type" = "Text to type";
 "That mapping already uses the requested action." = "That mapping already uses the requested action.";
 "The Shuttle OSS preset connection failed during %@ (error %d)." = "The Shuttle OSS preset connection failed during %@ (error %d).";
+"The Ulanzi Studio preset has no readable D100H page." = "The Ulanzi Studio preset has no readable D100H page.";
+"The Ulanzi Studio preset has no readable device manifest." = "The Ulanzi Studio preset has no readable device manifest.";
+"The Ulanzi Studio preset is too large to import." = "The Ulanzi Studio preset is too large to import.";
+"The action has no readable parameters." = "The action has no readable parameters.";
+"The affected mappings changed. I’ll regenerate the review for a new approval." = "The affected mappings changed. I’ll regenerate the review for a new approval.";
 "The affected preset values have changed. Review a new proposal before applying the edit." = "The affected preset values have changed. Review a new proposal before applying the edit.";
 "The app at %@ has an invalid code signature." = "The app at %@ has an invalid code signature.";
 "The app’s code identity could not be verified." = "The app’s code identity could not be verified.";
+"The button and dial combination has no readable rotation directions." = "The button and dial combination has no readable rotation directions.";
+"The button combination has no readable list of press actions." = "The button combination has no readable list of press actions.";
 "The buttons near the wheel already have mappings. Which should I replace?" = "The buttons near the wheel already have mappings. Which should I replace?";
+"The controller has no readable action list." = "The controller has no readable action list.";
+"The delay must be a whole number from 0 to 60,000 milliseconds." = "The delay must be a whole number from 0 to 60,000 milliseconds.";
+"The dial action has no readable action identifier." = "The dial action has no readable action identifier.";
+"The dial action has no readable press or rotation directions." = "The dial action has no readable press or rotation directions.";
+"The dial direction is unsupported." = "The dial direction is unsupported.";
+"The dial trigger has no readable list of press and rotation actions." = "The dial trigger has no readable list of press and rotation actions.";
 "The draft contains no mapping changes." = "The draft contains no mapping changes.";
 "The draft has no change to restore for %@. Which mapping should I move?" = "The draft has no change to restore for %@. Which mapping should I move?";
 "The draft mapped %@ more than once. Clarify which action it should use." = "The draft mapped %@ more than once. Clarify which action it should use.";
@@ -566,6 +602,7 @@
 "The file contains no supported Shuttle settings." = "The file contains no supported Shuttle settings.";
 "The file does not match the selected settings format." = "The file does not match the selected settings format.";
 "The jog has no press action, and the center button is already assigned to Top Middle." = "The jog has no press action, and the center button is already assigned to Top Middle.";
+"The media action is unsupported." = "The media action is unsupported.";
 "The modifier keys stay down until you release this control." = "The modifier keys stay down until you release this control.";
 "The on-device Apple Intelligence model is unavailable." = "The on-device Apple Intelligence model is unavailable.";
 "The on-device model is getting ready. Try drafting again in a few minutes." = "The on-device model is getting ready. Try drafting again in a few minutes.";
@@ -573,17 +610,32 @@
 "The preset %@ is unavailable." = "The preset %@ is unavailable.";
 "The preset connection belongs to a different macOS user." = "The preset connection belongs to a different macOS user.";
 "The preset connection received an incomplete or oversized message." = "The preset connection received an incomplete or oversized message.";
+"The preset edit was declined." = "The preset edit was declined.";
+"The preset's application is unavailable. You can choose an application for this profile." = "The preset's application is unavailable. You can choose an application for this profile.";
 "The private Shuttle OSS preset connection could not be created." = "The private Shuttle OSS preset connection could not be created.";
 "The proposal changes the same preset name more than once." = "The proposal changes the same preset name more than once.";
 "The proposal contains no changes to apply." = "The proposal contains no changes to apply.";
+"The saved mappings will reach the driver when it reconnects." = "The saved mappings will reach the driver when it reconnects.";
 "The selected app isn’t running." = "The selected app isn’t running.";
 "The selected app’s menus weren’t available." = "The selected app’s menus weren’t available.";
 "The selected profile is no longer available." = "The selected profile is no longer available.";
+"The sequence has no readable action list." = "The sequence has no readable action list.";
 "The settings shortcut could not be registered (%d)." = "The settings shortcut could not be registered (%d).";
+"The shortcut contains an unrecognized key or modifier." = "The shortcut contains an unrecognized key or modifier.";
+"The slot has no readable action identifier." = "The slot has no readable action identifier.";
+"The switching sequence must have two readable action lists." = "The switching sequence must have two readable action lists.";
+"The text action has an unrecognized Return setting." = "The text action has an unrecognized Return setting.";
+"The text action has no readable text." = "The text action has no readable text.";
+"The website action needs a valid HTTP or HTTPS URL." = "The website action needs a valid HTTP or HTTPS URL.";
 "There are no changes staged in Preview yet." = "There are no changes staged in Preview yet.";
 "These mappings changed while the draft was open. Discard the draft to start from the current mappings." = "These mappings changed while the draft was open. Discard the draft to start from the current mappings.";
+"This Studio action cannot be used in this position (%@)." = "This Studio action cannot be used in this position (%@).";
+"This Studio action is unsupported (%@)." = "This Studio action is unsupported (%@).";
+"This Studio or plugin action is unsupported (%@)." = "This Studio or plugin action is unsupported (%@).";
+"This Ulanzi Studio preset version is unsupported." = "This Ulanzi Studio preset version is unsupported.";
 "This application has no bundle identifier." = "This application has no bundle identifier.";
 "This connection only reads app menu shortcuts." = "This connection only reads app menu shortcuts.";
+"This control already has a mapping earlier in the preset." = "This control already has a mapping earlier in the preset.";
 "This control has no matching Shuttle input." = "This control has no matching Shuttle input.";
 "This file contains no Shuttle settings." = "This file contains no Shuttle settings.";
 "This is a one-control change: Button 4 should send F7. The rest of this wheel layout is already correct." = "This is a one-control change: Button 4 should send F7. The rest of this wheel layout is already correct.";
@@ -591,7 +643,10 @@
 "This preset edit proposal version is unsupported." = "This preset edit proposal version is unsupported.";
 "This preset editing session has ended." = "This preset editing session has ended.";
 "This preset has no supported actions for this Shuttle model." = "This preset has no supported actions for this Shuttle model.";
+"This preset is for %@. Choose a D100H preset." = "This preset is for %@. Choose a D100H preset.";
 "This shortcut is already in use. Choose another one." = "This shortcut is already in use. Choose another one.";
+"This slot has no matching D100H button." = "This slot has no matching D100H button.";
+"This slot has no matching D100H control." = "This slot has no matching D100H control.";
 "Tile Window Bottom" = "Tile Window Bottom";
 "Tile Window Left" = "Tile Window Left";
 "Tile Window Right" = "Tile Window Right";
@@ -626,12 +681,15 @@
 "Up Arrow" = "Up Arrow";
 "Upper Left" = "Upper Left";
 "Upper Right" = "Upper Right";
+/* Keep the executable and subcommands unchanged. */
+"Usage: shuttle-oss-agent acp | prepare <proposal-file|-> | apply <review-id> | discard <review-id>" = "Usage: shuttle-oss-agent acp | prepare <proposal-file|-> | apply <review-id> | discard <review-id>";
 "Use All Applications" = "Use All Applications";
 "Use Apple Intelligence for short, simple requests." = "Use Apple Intelligence for short, simple requests.";
 "Use Button 3 for Command+F. Give it the description “Find in PDF”." = "Use Button 3 for Command+F. Give it the description “Find in PDF”.";
 "Use Manual Profile" = "Use Manual Profile";
 "Volume Down" = "Volume Down";
 "Volume Up" = "Volume Up";
+"Waiting for approval" = "Waiting for approval";
 "Website URL" = "Website URL";
 "What is the shortcut for Make Plain Text?" = "What is the shortcut for Make Plain Text?";
 "What keyboard shortcuts does this app have?" = "What keyboard shortcuts does this app have?";

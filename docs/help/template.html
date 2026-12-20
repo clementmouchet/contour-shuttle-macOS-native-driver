@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="$if(lang)$$lang$$else$en$endif$">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="AppleTitle" content="Shuttle OSS Help">
-  <meta name="description" content="Install, configure, and use Shuttle OSS with ShuttleXpress, ShuttlePRO v2, and ShuttlePRO v1.">
-  <title>Shuttle OSS User Guide</title>
+  <meta name="AppleTitle" content="$if(help-title)$$help-title$$else$Shuttle OSS Help$endif$">
+  <meta name="description" content="$if(help-description)$$help-description$$else$Install, configure, and use Shuttle OSS with ShuttleXpress, ShuttlePRO v2, and ShuttlePRO v1.$endif$">
+  <title>$if(guide-title)$$guide-title$$else$Shuttle OSS User Guide$endif$</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -46,7 +46,7 @@
   </style>
 </head>
 <body>
-  <nav aria-label="Contents">
+  <nav aria-label="$if(contents-label)$$contents-label$$else$Contents$endif$">
     $table-of-contents$
   </nav>
   <main>

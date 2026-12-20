@@ -129,9 +129,11 @@ struct UlanziPresetArchive {
 
         var errorDescription: String? {
             switch self {
-            case .invalidArchive: "Choose an exported Ulanzi Studio D100H preset in .ulanziDeckProfile or ZIP format."
-            case .tooLarge: "The Ulanzi Studio preset is too large to import."
-            case .unsupportedLayout: "Import one D100H preset with a single layout. Preset packs and extra pages are unsupported."
+            case .invalidArchive:
+                String(localized: "Choose an exported Ulanzi Studio D100H preset in .ulanziDeckProfile or ZIP format.")
+            case .tooLarge: String(localized: "The Ulanzi Studio preset is too large to import.")
+            case .unsupportedLayout:
+                String(localized: "Import one D100H preset with a single layout. Preset packs and extra pages are unsupported.")
             }
         }
     }
