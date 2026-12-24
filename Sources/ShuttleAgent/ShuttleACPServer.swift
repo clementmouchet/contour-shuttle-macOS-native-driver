@@ -339,7 +339,7 @@ actor ShuttleACPServer {
                 .map { $0.replacingOccurrences(of: "\n", with: "\\n") }
                 .joined(separator: " · ")
             let values = "\(String(reflecting: row.before)) → \(String(reflecting: row.after))"
-            let source = row.shortcutSource.map { "\n\(String(localized: "Shortcut source")): \($0.source.title)" } ?? ""
+            let source = row.shortcutSource.map { "\n" + String(localized: "Shortcut source: \($0.source.title)") } ?? ""
             return "\(heading)\n\(values)\(source)"
         }.joined(separator: "\n\n")
         // Render user-supplied names and values verbatim in clients that treat

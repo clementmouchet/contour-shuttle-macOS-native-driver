@@ -1,12 +1,20 @@
 import AppKit
 import Foundation
 
+extension AppShortcutMatch {
+    // Keep the built-in command names stable for matching English requests and saved reviews.
+    var displayCommand: String {
+        guard source.kind == .standardMacOS else { return command }
+        return Bundle.main.localizedString(forKey: command, value: command, table: nil)
+    }
+}
+
 enum DraftShortcuts {
     static func standardMacOS(layout: AppShortcutKeyboardLayout? = .current()) -> [AppShortcutMatch] {
         guard let layout else { return [] }
-        let source = AppShortcutSource(kind: .standardMacOS, title: "Keyboard shortcuts on your Mac",
+        let source = AppShortcutSource(kind: .standardMacOS, title: String(localized: "Keyboard shortcuts on your Mac"),
                                        url: URL(string: "https://support.apple.com/guide/mac-help/keyboard-shortcuts-mchlgtd_kbd01/mac"))
-        let commands: [(title: String, key: String, flags: NSEvent.ModifierFlags)] = [
+        let commands: [(title: LocalizedStringResource, key: String, flags: NSEvent.ModifierFlags)] = [
             ("Copy", "C", .command),
             ("Cut", "X", .command),
             ("Paste", "V", .command),
@@ -19,7 +27,7 @@ enum DraftShortcuts {
         return commands.compactMap { command in
             guard let key = layout.key(for: command.key, flags: command.flags) else { return nil }
             let shortcut = Shortcut(keyCode: key.code, modifiers: UInt64(key.flags.rawValue), keyLabel: command.key)
-            return AppShortcutMatch(command: command.title, menuPath: nil, shortcut: shortcut, source: source)
+            return AppShortcutMatch(command: command.title.key, menuPath: nil, shortcut: shortcut, source: source)
         }
     }
 

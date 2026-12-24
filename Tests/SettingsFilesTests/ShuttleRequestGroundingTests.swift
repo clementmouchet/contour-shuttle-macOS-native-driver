@@ -5,6 +5,9 @@ func testShuttleGroundsLiteralKeysAndWheels() throws {
     let fixtures: [(String, String, UInt16)] = [
         ("buton 3 cmand+s pls", "button-3", UInt16(kVK_ANSI_S)),
         ("Mets la touche espace sur le bouton 2, juste celui-là.", "button-2", UInt16(kVK_Space)),
+        ("Mets Contrôle+Tab sur la molette vers la droite.", "jog-right", UInt16(kVK_Tab)),
+        ("Bague G3, envoie Échap.", "shuttle--3", UInt16(kVK_Escape)),
+        ("Bague Droite 2, envoie F8.", "shuttle-2", UInt16(kVK_F8)),
         ("Pon F10 al mover el jog a la dcha.; hacia el otro lado déjalo tal cual.", "jog-right", UInt16(kVK_F10)),
         ("Map Shuttle L3 to Escape.", "shuttle--3", UInt16(kVK_Escape)),
         ("Shuttle transition from -2 to 0, send F8.", "shuttle-transition:-2:0", UInt16(kVK_F8)),
@@ -25,6 +28,34 @@ func testShuttleGroundsLiteralKeysAndWheels() throws {
                                       focus: nil, model: .express)
     try expectEqual(dual.explicitEdits()?.map(\.trigger), ["button-2", "button-3"],
                     "Modifier separators don't combine otherwise independent mappings")
+}
+
+func testFrenchStarterPrompts() throws {
+    let url = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Resources/Localizations/fr.lproj")
+    guard let french = Bundle(url: url) else { try fail("Missing French resources") }
+    func prompt(_ key: String) -> String {
+        french.localizedString(forKey: key, value: "", table: nil)
+    }
+    func edits(_ key: String) -> [AppleIntelligenceDraftPlan.Edit] {
+        ShuttleRequestGrounding(request: prompt(key), focus: "button-5", model: .express).explicitEdits() ?? []
+    }
+
+    let jog = edits("Counterclockwise jog should send Option+Left Arrow, and Clockwise jog should send Option+Right Arrow.")
+    try expectEqual(jog.map(\.trigger), ["jog-left", "jog-right"], "Recognize both French jog directions")
+    try expectEqual(jog.compactMap { $0.value.flatMap(AppleIntelligenceDraft.shortcut)?.keyCode },
+                    [UInt16(kVK_LeftArrow), UInt16(kVK_RightArrow)], "Keep arrow keys distinct from jog directions")
+    let combo = edits("Only when I press Button 2 and Button 4 together, send Escape.")
+    try expectEqual(combo.map(\.trigger), ["2+4"], "The buttons must be pressed together")
+    let tab = edits("Put Command+T on Button 3 and label it “New tab”.")
+    try expectEqual(tab.first?.note, "Nouvel onglet", "French quoting spaces are outside the label")
+    let text = edits("When I tap Button 4, it should type “[DRAFT]” exactly.")
+    try expectEqual(text.first?.value, "[BROUILLON]", "Keep literal text inside French quotes")
+    try expect(ShuttleDraftShortcutSyntax.overview(prompt("What keyboard shortcuts does this app have?")),
+               "Allow a narrow nonbreaking space before French question marks")
+    try expectEqual(ShuttleDraftShortcutSyntax.question(prompt("What's the shortcut for Go to Folder?")),
+                    "Aller au dossier", "Strip French punctuation before looking up the command")
 }
 
 func testShuttleGroundsOnlyCompleteScrollAssignments() throws {

@@ -15,6 +15,8 @@ done < <(/usr/bin/find -s "$settings_root" -type f -name '*.swift' \
     ! -path "$settings_root/main.swift" ! -path "$settings_root/Application/*" -print0)
 
 application_sources=("${settings_sources[@]}" "$settings_root"/Application/*.swift "$settings_root/main.swift")
+agent_sources=("$report_source" "$root"/Sources/ShuttleShared/{Bindings,ShuttleCombinations,SharedDriverSettings,AppShortcut,PresetEditProtocol,PresetEditTransport}.swift
+    "$root"/Sources/ShuttleAgent/*.swift)
 driver_sources=("${core_sources[@]}" "${shared_sources[@]}")
 while IFS= read -r -d '' source; do
     driver_sources+=("$source")

@@ -1,0 +1,2 @@
+/* The macOS Automation prompt for mapped power actions. */
+"NSAppleEventsUsageDescription" = "Shuttle OSS Driver demande à macOS d’afficher une boîte de dialogue de confirmation lorsque vous utilisez une commande associée à l’action « Redémarrer » ou « Éteindre ».";

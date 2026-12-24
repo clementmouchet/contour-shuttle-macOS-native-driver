@@ -137,9 +137,7 @@ case "${1:-app}" in
             "$report_source" "$root"/Sources/ShuttleShared/{Bindings,ShuttleCombinations,SharedDriverSettings,PresetCatalog,PresetEditProtocol}.swift \
             "${shortcut_sources[@]}" "${settings_format_sources[@]}" "${mcp_sources[@]}" "$root/Sources/ShuttleMCP/main.swift"
         agent_helper="$bundle/Contents/MacOS/shuttle-oss-agent"
-        build_binary "$agent_helper" ShuttleAgent "$architecture" \
-            "$report_source" "$root"/Sources/ShuttleShared/{Bindings,ShuttleCombinations,SharedDriverSettings,AppShortcut,PresetEditProtocol,PresetEditTransport}.swift \
-            "$root"/Sources/ShuttleAgent/*.swift
+        build_binary "$agent_helper" ShuttleAgent "$architecture" "${agent_sources[@]}"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$driver_bundle"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$mcp_helper"
         codesign --force --sign "${SIGN_IDENTITY:--}" "$agent_helper"

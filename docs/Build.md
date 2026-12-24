@@ -45,9 +45,9 @@ After editing [the User Guide](UserGuide.md), run `./scripts/update-help.sh` to 
 
 ## Localize Shuttle OSS
 
-Copy `Resources/Localizations/en.lproj` to a directory named for your language, such as `fr.lproj`. Translate the values in `Localizable.strings` and `DriverInfoPlist.strings` and adapt the plural forms in `Localizable.stringsdict`. Keep the keys and placeholder types such as `%@` and `%lld`. Use positional placeholders such as `%2$@` when your language needs a different word order.
+Copy `Resources/Localizations/en.lproj` to a directory named for your language, such as `es.lproj`. Translate the values in `Localizable.strings` and `DriverInfoPlist.strings` and adapt the plural forms in `Localizable.stringsdict`. Keep the keys and placeholder types such as `%@` and `%lld`. Use positional placeholders such as `%2$@` when your language needs a different word order.
 
-The build includes these resources in the app and background driver. To translate the offline guide, add `index.html` to the corresponding `.lproj` directory under `Resources/ShuttleOSS.help/Contents/Resources`. The build indexes each guide and makes the existing screenshots available to it.
+The build includes these resources in the app and background driver. To update the [French guide](UserGuide.fr.md), run `./scripts/update-help.sh fr` and commit the generated HTML. For another language, follow the French Markdown file’s naming and metadata conventions and pass the language code to the script. Keep the Help anchors intact and match the book title in both localized `InfoPlist.strings` files. The build indexes each guide and makes the existing screenshots available to it.
 
 Use SwiftUI’s localizable labels for user-facing text and `String(localized:)` for values passed to AppKit. Run `./scripts/update-localizations.sh` to regenerate the English string table with the Swift command-line tools and Python 3.
 

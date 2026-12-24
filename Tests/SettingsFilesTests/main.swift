@@ -53,6 +53,7 @@ runTests("Settings files", tests + contourFixtureTests(fixturePaths))
 
 runTests("Shuttle request grounding", [
     ("Ground literal keys, wheel positions, transitions, and combinations", testShuttleGroundsLiteralKeysAndWheels),
+    ("Interpret French starter prompts and typography", testFrenchStarterPrompts),
     ("Ground only complete named scroll assignments", testShuttleGroundsOnlyCompleteScrollAssignments),
     ("Use requested model positions and focus without inventing keys or labels", testShuttleGroundsNamedAndContextualControls),
     ("Ground both transfer operands and reject incomplete transfers", testShuttleGroundsTransferOperands),

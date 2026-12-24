@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="AppleTitle" content="Aide de Shuttle OSS">
+  <meta name="description" content="Installez, configurez et utilisez Shuttle OSS avec un ShuttleXpress, un ShuttlePRO v2 ou un ShuttlePRO v1.">
+  <title>Guide d’utilisation de Shuttle OSS</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background: Canvas;
+      color: CanvasText;
+      max-width: 48rem;
+      margin: auto;
+      padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+    }
+    h1, h2, h3 { line-height: 1.2; }
+    h2 { margin-top: 2rem; }
+    a:focus-visible { outline-offset: 3px; }
+    nav {
+      padding: 0.5rem 1rem;
+      background: color-mix(in srgb, CanvasText 6%, Canvas);
+      border-radius: 0.75rem;
+    }
+    nav ul { padding-inline-start: 1.4rem; }
+    blockquote {
+      margin-inline: 0;
+      padding-inline-start: 0.85rem;
+      border-inline-start: 3px solid GrayText;
+    }
+    figure { margin: 1.5rem 0; }
+    figure img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+    figcaption { color: GrayText; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 0.5rem;
+      overflow-wrap: anywhere;
+      border-bottom: 1px solid GrayText;
+    }
+    code { overflow-wrap: anywhere; }
+    pre { padding: 0.75rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Sommaire">
+    <ul>
+    <li><a href="#shuttle-oss-user-guide" id="toc-shuttle-oss-user-guide">Guide d’utilisation de Shuttle OSS</a>
+    <ul>
+    <li><a href="#requirements" id="toc-requirements">Configuration requise</a></li>
+    <li><a href="#install-and-update" id="toc-install-and-update">Installation et mise à jour</a></li>
+    <li><a href="#permissions-and-background-use" id="toc-permissions-and-background-use">Autorisations et fonctionnement en arrière-plan</a></li>
+    <li><a href="#use-the-app" id="toc-use-the-app">Utilisation de l’app</a></li>
+    <li><a href="#draft-with-apple-intelligence" id="toc-draft-with-apple-intelligence">Préparer un brouillon avec Apple Intelligence</a></li>
+    <li><a href="#apply-approved-preset-edits" id="toc-apply-approved-preset-edits">Appliquer les modifications de préréglages approuvées</a></li>
+    <li><a href="#import-and-export-configurations" id="toc-import-and-export-configurations">Importer et exporter des configurations</a></li>
+    <li><a href="#connect-an-mcp-harness" id="toc-connect-an-mcp-harness">Connecter un client MCP</a></li>
+    <li><a href="#uninstall" id="toc-uninstall">Désinstaller Shuttle OSS</a></li>
+    </ul></li>
+    </ul>
+  </nav>
+  <main>
+    <h1 id="shuttle-oss-user-guide">Guide d’utilisation de Shuttle OSS</h1>
+    <blockquote>
+    <p>Shuttle OSS<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> est un pilote indépendant et non officiel pour les appareils de <a href="https://www.contourdesign.eu/">Contour Design</a>. L’auteur de ce projet n’est pas affilié à Contour Design. Le logiciel est fourni <strong>en l’état</strong>, sans aucune garantie, sous licence MIT.</p>
+    </blockquote>
+    <h2 id="requirements">Configuration requise</h2>
+    <ul>
+    <li>Un Mac avec puce Apple ou processeur Intel sous macOS 15 Sequoia ou version ultérieure.</li>
+    <li>Un <strong>ShuttleXpress</strong>, un <strong>ShuttlePRO v2</strong> ou un <strong>ShuttlePRO v1</strong> de Contour Design connecté en USB. L’app conserve des affectations distinctes pour chaque modèle.</li>
+    <li>L’autorisation d’accès aux fonctionnalités d’accessibilité pour <strong>Shuttle OSS Driver</strong>. Elle lui permet de simuler des frappes au clavier, de saisir du texte, de reproduire des actions de la souris et d’exécuter des commandes système. Vous pouvez configurer les affectations et suivre l’activité de l’appareil avant d’accorder cet accès.</li>
+    </ul>
+    <p>Les modèles <strong>ShuttleXpress</strong> et <strong>ShuttlePRO v2</strong> ont été testés sur des Mac avec processeur Intel et des Mac avec puce Apple. Le <strong>ShuttlePRO v1</strong> est également pris en charge, mais les essais sur un appareil de ce modèle restent à faire.</p>
+    <h2 id="install-and-update">Installation et mise à jour</h2>
+    <p>Si vous utilisez le pilote officiel de Contour, exportez les profils que vous souhaitez conserver avant de changer de pilote. Vous trouverez la liste des formats de fichiers dans la section <strong>Importer les réglages du pilote officiel</strong>. Quittez le logiciel officiel, utilisez son programme de désinstallation s’il est fourni et suivez les instructions de redémarrage.</p>
+    <ol type="1">
+    <li>Choisissez <strong>menu Pomme → À propos de ce Mac</strong>. Si vous voyez la mention <strong>Puce</strong> suivie du nom d’une puce Apple, téléchargez <strong>Shuttle OSS (Apple silicon).dmg</strong>. Si la mention <strong>Processeur</strong> indique un modèle Intel, téléchargez <strong>Shuttle OSS (Intel).dmg</strong>. Si vous avez téléchargé une archive ZIP depuis GitHub Actions, décompressez-la d’abord. <a href="https://support.apple.com/en-us/116943">Identifier la puce de votre Mac</a></li>
+    <li>Ouvrez le fichier DMG et faites glisser <strong>Shuttle OSS</strong> sur le raccourci <strong>Applications</strong>. Les deux versions installent la même app et utilisent les mêmes préférences et affectations.</li>
+    <li>Éjectez l’image disque. Dans le Finder, ouvrez le dossier <strong>Applications</strong>, puis <strong>Shuttle OSS</strong>.</li>
+    <li>Branchez votre Shuttle et vérifiez que la mention <strong>Connecté</strong> s’affiche à côté de votre modèle dans les réglages.</li>
+    <li>Accordez les autorisations décrites ci-dessous, puis placez l’app cible au premier plan et testez une commande à laquelle vous avez affecté une action.</li>
+    </ol>
+    <p>Les versions compilées par GitHub Actions portent une signature ad hoc. Si macOS bloque la première ouverture et que vous faites confiance à la version téléchargée, accédez à <strong>Réglages Système → Confidentialité et sécurité</strong> après la tentative d’ouverture. Cliquez sur <strong>Ouvrir quand même</strong>, puis confirmez. <a href="https://support.apple.com/en-us/102445">Guide Apple sur l’ouverture des apps téléchargées</a></p>
+    <p>Pour mettre à jour Shuttle OSS, quittez le pilote depuis la barre des menus ou arrêtez-le dans <strong>Réglages du pilote…</strong>. Quittez l’app de réglages, reprenez les étapes d’installation du fichier DMG et choisissez <strong>Remplacer</strong> lorsque le Finder vous le propose. Si votre ancienne version fonctionnait avec un seul processus, ouvrez les réglages une fois après la mise à jour pour conserver votre choix de lancement à l’ouverture de session. macOS peut vous demander d’autoriser à nouveau l’accès aux fonctionnalités d’accessibilité pour le pilote intégré ou après la mise à jour d’une version portant une signature ad hoc. <a href="https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/">Exigences d’Apple en matière de signature de code</a></p>
+    <p>Pour remplacer une ancienne version du pilote indépendant <strong>Contour Shuttle</strong>, désactivez l’option <strong>Lancer à l’ouverture de session</strong>, quittez l’app et placez-la dans la corbeille. Installez <strong>Shuttle OSS</strong> et réactivez <strong>Lancer à l’ouverture de session</strong> si nécessaire. Les deux apps utilisent le même identifiant de paquet, ce qui permet de conserver vos affectations et vos préférences.</p>
+    <h2 id="permissions-and-background-use">Autorisations et fonctionnement en arrière-plan</h2>
+    <h3 id="accessibility">Accessibilité</h3>
+    <p>Dans la fenêtre de configuration, choisissez <strong>Demander l’accès…</strong>, puis ouvrez <strong>Accessibilité</strong> et activez <strong>Shuttle OSS Driver</strong>. Si le pilote ne figure pas dans la liste, choisissez <strong>Copier le chemin du dossier du pilote</strong> dans la fenêtre de configuration, puis <strong>Ouvrir Accessibilité…</strong>. Dans la liste Accessibilité, cliquez sur <strong>+</strong>, appuyez sur <strong>Maj–Commande–G</strong> et collez le chemin du dossier. Sélectionnez <strong>Shuttle OSS Driver</strong>, cliquez sur <strong>Ouvrir</strong>, puis activez le pilote. <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac">Guide Apple sur les autorisations d’accessibilité</a></p>
+    <p>Le pilote prend en compte l’autorisation dès que vous l’accordez. Si l’accès est toujours indiqué comme désactivé, choisissez <strong>Relancer après avoir autorisé l’accès</strong>, puis cliquez sur <strong>Terminé</strong> une fois l’accès activé. Choisissez <strong>Configurer plus tard</strong> pour continuer à modifier vos affectations. Pour reprendre la configuration, cliquez sur <strong>Configurer…</strong> dans la bannière des réglages ou choisissez <strong>Réglages du pilote… → Configurer l’accessibilité…</strong>.</p>
+    <h3 id="input-monitoring">Surveillance de l’entrée</h3>
+    <p>Si macOS demande l’autorisation de surveiller les entrées de l’appareil USB, activez <strong>Shuttle OSS Driver</strong> dans <strong>Réglages Système → Confidentialité et sécurité → Surveillance de l’entrée</strong>. Arrêtez le pilote dans <strong>Réglages du pilote…</strong>, puis rouvrez Shuttle OSS. <a href="https://support.apple.com/guide/mac-help/mchl4cedafb6/mac">Guide Apple sur la surveillance de l’entrée</a></p>
+    <h3 id="launch-at-login">Lancement à l’ouverture de session</h3>
+    <p><strong>Shuttle OSS Driver</strong> s’exécute en arrière-plan pendant votre session. Choisissez <strong>Shuttle OSS → Réglages…</strong> ou appuyez sur <strong>⌘,</strong> pour ouvrir les réglages du pilote, puis activez <strong>Lancer à l’ouverture de session</strong>. Si une autorisation est en attente, cliquez sur <strong>Ouvrir les réglages d’ouverture de session…</strong> et cherchez Shuttle OSS dans <strong>Réglages Système → Général → Ouverture et extensions</strong>. <a href="https://support.apple.com/en-gb/guide/mac-help/mtusr003/mac">Guide Apple sur les éléments d’ouverture et les extensions</a></p>
+    <p>Le pilote continue de fonctionner lorsque vous fermez la fenêtre des réglages ou quittez l’app de réglages. Dans <strong>Réglages du pilote…</strong>, réglez <strong>Afficher l’icône dans la barre des menus</strong> sur <strong>Si un appareil est connecté</strong>, <strong>Toujours</strong> ou <strong>Jamais</strong>. Par défaut, l’option <strong>Si un appareil est connecté</strong> affiche l’icône tant qu’au moins un Shuttle est branché. Pour rouvrir les réglages, utilisez cette icône si elle est visible, le Finder ou le raccourci <strong>Contrôle–Option–Commande–S</strong>. Pour modifier le raccourci ou arrêter le pilote, ouvrez <strong>Réglages du pilote…</strong>.</p>
+    <h3 id="dock-and-finder-icons">Icônes du Dock et du Finder</h3>
+    <p>Dans <strong>Apparence → Icône du Dock</strong>, choisissez une icône pour l’app de réglages ou sélectionnez <strong>Selon les appareils connectés</strong>. La sélection automatique privilégie l’icône du ShuttlePRO v2, puis celle du ShuttlePRO v1 et enfin l’icône standard du ShuttleXpress. Choisissez <strong>ShuttleXpress (variante)</strong> pour afficher un gros plan de la molette du Xpress. La barre des menus utilise le même symbole pour le ShuttlePRO v1 et le ShuttleXpress. Le Finder affiche l’icône du Pro v2 fournie avec l’app.</p>
+    <h2 id="use-the-app">Utilisation de l’app</h2>
+    <p>Dans la barre des menus de macOS, choisissez <strong>Aide → Aide de Shuttle OSS</strong> pour consulter ce guide hors ligne.</p>
+    <p>Les captures d’écran montrent l’interface en anglais avec des exemples d’appareils et de profils d’app.</p>
+    <figure>
+    <img src="images/pro-v2-mapping.png" alt="ShuttlePRO v2 en vue Schéma. Le bouton 3 est sélectionné sur l’appareil et son raccourci clavier s’affiche dans l’inspecteur." />
+    <figcaption aria-hidden="true">ShuttlePRO v2 en vue Schéma. Le bouton 3 est sélectionné sur l’appareil et son raccourci clavier s’affiche dans l’inspecteur.</figcaption>
+    </figure>
+    <h3 id="map-a-control">Affecter une action à une commande</h3>
+    <ol type="1">
+    <li>Sélectionnez votre modèle sous <strong>Appareils</strong>. Choisissez <strong>Filtres des appareils → Masquer les appareils déconnectés</strong> pour afficher uniquement les modèles détectés. Sélectionnez <strong>Toutes les apps</strong> pour modifier les affectations par défaut ou choisissez le profil d’une app.</li>
+    <li>Cliquez sur une commande physique dans la vue <strong>Schéma</strong> ou sélectionnez une ligne dans la vue <strong>Liste</strong>. L’inspecteur affiche l’affectation et sa description. Sur la ligne <strong>Molette</strong>, cliquez sur <strong>Gauche</strong> ou <strong>Droite</strong>. Vous pouvez aussi choisir <strong>Molette vers la gauche</strong> ou <strong>Molette vers la droite</strong> dans le menu <strong>Commande</strong> de l’inspecteur. Lorsque vous actionnez une commande sur l’appareil, elle apparaît en surbrillance dans les réglages. Le nom de la dernière app active s’affiche sous l’état de la connexion.</li>
+    <li>Choisissez une <strong>Action</strong> et définissez ses options. Pour un <strong>Raccourci clavier</strong>, activez les touches de modification souhaitées et choisissez une touche spéciale dans le menu du clavier. Pour enregistrer toute la combinaison, cliquez sur la touche affichée ou sur <strong>Enregistrer un raccourci…</strong>, puis appuyez sur les touches du raccourci. Pour <strong>Ouvrir une app</strong>, cliquez sur <strong>Choisir…</strong> et sélectionnez une app. Pour supprimer une affectation, sélectionnez <strong>Aucune action</strong>.</li>
+    <li>Placez l’app cible au premier plan et testez la commande. À la première utilisation, <strong>Molette vers la gauche</strong> fait défiler le contenu d’une ligne vers le haut à chaque cran et <strong>Molette vers la droite</strong> le fait défiler vers le bas. Pour un défilement continu, tournez la bague extérieure vers la gauche pour monter ou vers la droite pour descendre. Plus vous éloignez la bague du centre, plus le défilement s’accélère. Ramenez-la vers le centre pour ralentir ou relâchez-la pour arrêter le défilement. Les boutons n’ont aucune affectation initiale.</li>
+    </ol>
+    <p>Choisissez <strong>Aperçu</strong> pour voir les affectations des boutons à côté du schéma de l’appareil. Faites défiler la liste sous le schéma pour consulter les affectations de la molette, de la bague et des combinaisons. Les étiquettes des boutons affichent leur description lorsqu’elle existe. Lorsque vous actionnez une commande sur un Shuttle connecté, elle apparaît en surbrillance et la liste défile jusqu’à la ligne correspondante. Sélectionnez une affectation de la molette, de la bague ou d’une combinaison pour mettre les commandes correspondantes en surbrillance sur le schéma.</p>
+    <p>Choisissez <strong>Édition → Annuler</strong> ou appuyez sur <strong>⌘Z</strong> pour annuler une modification enregistrée. Choisissez <strong>Édition → Rétablir</strong> ou appuyez sur <strong>⇧⌘Z</strong> pour la rétablir. Shuttle OSS conserve les 100 dernières modifications jusqu’à ce que vous quittiez l’app de réglages. Chaque importation de réglages et chaque enregistrement d’une macro comptent pour une seule modification.</p>
+    <figure>
+    <img src="images/xpress-shortcuts.png" alt="ShuttleXpress en vue Liste avec un raccourci sélectionné. L’inspecteur affiche la touche, les touches de modification et les options de répétition." />
+    <figcaption aria-hidden="true">ShuttleXpress en vue Liste avec un raccourci sélectionné. L’inspecteur affiche la touche, les touches de modification et les options de répétition.</figcaption>
+    </figure>
+    <h3 id="map-the-shuttle-ring">Configurer la bague</h3>
+    <p>Sur la réglette horizontale, cliquez sur une position numérotée pour choisir l’action à exécuter lorsque la bague atteint cette position. Pour les commandes et les actions compatibles, le menu <strong>Répétition</strong> propose une seule exécution, des fréquences de répétition prédéfinies ou un intervalle personnalisé. Pour les raccourcis clavier, vous pouvez aussi maintenir la touche enfoncée jusqu’à ce que vous relâchiez la commande.</p>
+    <p>L’action associée à <strong>Centre</strong> s’exécute une seule fois lorsque la bague revient au centre, que ce soit par la gauche ou par la droite. Définissez-la dans le profil utilisé par l’app cible pour cet appareil. Placez l’app au premier plan, tournez la bague, puis laissez-la revenir au centre. Pour exécuter une action différente selon le côté, utilisez <strong>Gauche 1 → Centre</strong> ou <strong>Droite 1 → Centre</strong>.</p>
+    <p>Si vous affectez l’action <strong>Défilement</strong> à une position autre que le centre, choisissez <strong>Répétition → Défilement fluide</strong> pour régler la vitesse de défilement continu avec la bague. Choisissez <strong>Intervalle de la zone de la bague</strong> pour faire défiler le contenu par paliers à l’intervalle par défaut de cette position.</p>
+    <p>Cliquez sur une flèche entre deux positions pour configurer une transition. La flèche de droite correspond à une rotation vers la droite et celle de gauche à une rotation vers la gauche. Le menu <strong>Commande</strong> propose les sections <strong>Transitions vers la droite</strong> et <strong>Transitions vers la gauche</strong>. Sélectionnez une transition, puis utilisez <strong>Départ</strong> et <strong>Arrivée</strong> pour choisir deux positions distinctes, y compris <strong>Centre</strong>. Une transition entre deux positions non adjacentes se déclenche lorsque l’appareil signale ces deux positions dans deux rapports consécutifs.</p>
+    <figure>
+    <img src="images/shuttle-transitions.png" alt="La transition de la position 2 à la position 3 de la bague est sélectionnée sur la réglette. L’inspecteur affiche les sélecteurs Départ et Arrivée." />
+    <figcaption aria-hidden="true">La transition de la position 2 à la position 3 de la bague est sélectionnée sur la réglette. L’inspecteur affiche les sélecteurs Départ et Arrivée.</figcaption>
+    </figure>
+    <h3 id="create-and-switch-profiles">Créer un profil et passer d’un profil à l’autre</h3>
+    <p>La barre latérale affiche d’abord <strong>Toutes les apps</strong>, puis regroupe les profils par leur initiale, de A à Z. Les lettres accentuées sont classées avec les lettres sans accent. Les noms qui commencent par un chiffre ou un autre caractère en dehors de la plage A à Z figurent sous <strong>#</strong>.</p>
+    <p>Cliquez sur <strong>+</strong> à côté de <strong>Profils</strong>. Sélectionnez une app ouverte, cliquez sur <strong>Choisir une app…</strong> ou choisissez <strong>Nouveau profil manuel…</strong>. Sélectionnez <strong>Préréglage vierge</strong> ou <strong>Hériter de « Toutes les apps »</strong>. Un profil associé à une app prend le nom de celle-ci. Pour un profil manuel, saisissez un nom. Si vous optez pour l’héritage, le profil reçoit une copie des affectations actuelles des boutons, de la molette et de la bague, et hérite des combinaisons partagées. Pour créer un autre profil pour la même app, sélectionnez-la à nouveau. Le pilote charge le profil automatique de l’app lorsqu’elle passe au premier plan. Dans la barre des menus, le menu de Shuttle OSS indique le profil actif de chaque appareil connecté.</p>
+    <p>Pour utiliser un profil manuel, cliquez sur l’icône <strong>Shuttle OSS</strong> dans la barre des menus, ouvrez le sous-menu de l’appareil connecté et choisissez un profil sous <strong>Profils manuels</strong>. Ce profil reste actif quand vous changez d’app. Pour que le profil s’adapte de nouveau à l’app au premier plan, choisissez <strong>Reprendre la sélection automatique</strong> dans le même sous-menu.</p>
+    <p>Si l’app active dispose de plusieurs profils pour un Shuttle connecté, cliquez sur l’icône <strong>Shuttle OSS</strong> dans la barre des menus, ouvrez le sous-menu de cet appareil et choisissez un profil. Une coche indique le profil actif. Ce choix s’applique à cet appareil pour l’app en cours. La sélection automatique reprend lorsque vous changez d’app.</p>
+    <p>Faites glisser le séparateur de la barre latérale pour afficher les noms longs. Pour utiliser les affectations d’un profil avec une autre app, faites un clic droit sur ce profil et choisissez <strong>Associer à une app</strong>. Choisissez <strong>Filtres des profils → Masquer les profils des apps absentes</strong> pour masquer les profils des apps que macOS ne trouve pas. Les profils manuels restent visibles.</p>
+    <p>Maintenez la touche Maj enfoncée pendant que vous cliquez pour sélectionner plusieurs profils consécutifs. Utilisez la touche Commande pour ajouter des profils à la sélection ou en retirer un à un. Appuyez sur <strong>Commande–Suppression</strong> pour supprimer la sélection. Si vous avez sélectionné plusieurs profils, vous pouvez aussi faire un clic droit sur l’une des lignes sélectionnées et choisir <strong>Supprimer les profils sélectionnés</strong>. <strong>Commande–Z</strong> rétablit en une seule fois tous les profils supprimés.</p>
+    <p>Pour reprendre les affectations d’un profil existant, faites un clic droit dessus et choisissez <strong>Dupliquer le profil</strong>. Si une app possède plusieurs profils, faites un clic droit sur celui à utiliser lorsqu’elle passe au premier plan et choisissez <strong>Définir comme profil automatique par défaut</strong>. Une étoile identifie ce profil. S’il ne contient aucune affectation pour le modèle connecté, le pilote utilise le premier profil de l’app qui en contient pour ce modèle.</p>
+    <p>Affectez l’action <strong>Changer de profil</strong> à une commande. Choisissez ensuite le profil suivant ou précédent de l’app active, un profil précis ou <strong>Sélection automatique</strong> pour revenir au profil automatique par défaut. Le changement s’applique à l’appareil qui l’a déclenché et reste en vigueur jusqu’à ce qu’une autre app passe au premier plan. Pour parcourir les profils à l’aide d’un seul bouton, affectez <strong>Changer de profil → Suivant pour l’app active</strong> à ce même bouton dans chacun des profils.</p>
+    <p>Dans <strong>Réglages du pilote… → Changement de profil</strong>, activez <strong>Afficher le changement de profil en surimpression</strong> pour voir brièvement le nouveau profil quand vous en changez dans la même app. L’indication disparaît automatiquement et ne figure pas dans le centre de notifications.</p>
+    <h3 id="combine-device-controls">Combiner les commandes de l’appareil</h3>
+    <p>Sélectionnez <strong>Toutes les apps</strong> ou un profil, choisissez votre modèle de Shuttle, puis ouvrez <strong>Combinaisons…</strong> dans l’inspecteur des affectations. Le schéma affiche les boutons <strong>1 à 5</strong> du ShuttleXpress, <strong>1 à 13</strong> du ShuttlePRO v1 ou <strong>1 à 15</strong> du ShuttlePRO v2. Sélectionnez des boutons d’un même appareil et, si vous le souhaitez, une seule commande de la molette ou de la bague. Affectez ensuite un raccourci, une macro ou une autre action à cette combinaison. Chaque profil peut hériter des combinaisons de <strong>Toutes les apps</strong>, les remplacer ou les désactiver.</p>
+    <table>
+    <colgroup>
+    <col style="width: 20%" />
+    <col style="width: 26%" />
+    <col style="width: 26%" />
+    <col style="width: 26%" />
+    </colgroup>
+    <thead>
+    <tr>
+    <th>Modèle</th>
+    <th style="text-align: right;">Boutons seuls</th>
+    <th style="text-align: right;">Boutons avec molette ou bague</th>
+    <th style="text-align: right;">Total des combinaisons configurables</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>ShuttleXpress</td>
+    <td style="text-align: right;">26</td>
+    <td style="text-align: right;">7 037</td>
+    <td style="text-align: right;"><strong>7 063</strong></td>
+    </tr>
+    <tr>
+    <td>ShuttlePRO v1</td>
+    <td style="text-align: right;">8 178</td>
+    <td style="text-align: right;">1 859 357</td>
+    <td style="text-align: right;"><strong>1 867 535</strong></td>
+    </tr>
+    <tr>
+    <td>ShuttlePRO v2</td>
+    <td style="text-align: right;">32 752</td>
+    <td style="text-align: right;">7 438 109</td>
+    <td style="text-align: right;"><strong>7 470 861</strong></td>
+    </tr>
+    </tbody>
+    </table>
+    <p>La colonne « Boutons seuls » compte une seule fois chaque groupe d’au moins deux boutons, quel que soit l’ordre dans lequel vous appuyez dessus. Vous pouvez aussi associer un ou plusieurs boutons à l’une des 227 commandes de la molette et de la bague. Ces commandes comprennent les deux sens de rotation de la molette, les 15 zones de la bague, centre compris, et 210 transitions tenant compte du sens de rotation. Chaque transition part de l’une des 15 positions pour rejoindre l’une des 14 autres. Les totaux indiquent le nombre de combinaisons que vous pouvez configurer dans les réglages. Les combinaisons que vous pouvez effectivement déclencher dépendent des commandes simultanées que votre Shuttle sait détecter et transmettre.</p>
+    <p>Pour les exemples avec la molette ou la bague, maintenez le <strong>bouton 1</strong> du ShuttleXpress, le <strong>bouton 10</strong> du ShuttlePRO v1 ou le <strong>bouton 14</strong> du ShuttlePRO v2 enfoncé avec le pouce. Tournez la molette ou la bague avec l’index ou le majeur. Dans le profil de l’app concernée, choisissez <strong>Raccourci clavier</strong> pour chaque action.</p>
+    <table>
+    <colgroup>
+    <col style="width: 50%" />
+    <col style="width: 50%" />
+    </colgroup>
+    <thead>
+    <tr>
+    <th>Combinaison</th>
+    <th>Exemple à une main</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Au moins deux boutons</td>
+    <td>Dans Premiere Pro, appuyez sur les deux boutons voisins <strong>Bouton 1 + Bouton 2</strong> pour ajouter une marque (<code>M</code>). L’ordre d’appui n’a pas d’importance.</td>
+    </tr>
+    <tr>
+    <td>Un ou plusieurs boutons maintenus enfoncés et rotation de la molette</td>
+    <td>Dans Lightroom Classic, maintenez le bouton sous le pouce et tournez la molette vers la gauche pour passer à la photo précédente du film fixe (<code>Flèche gauche</code>) ou vers la droite pour passer à la suivante (<code>Flèche droite</code>). Enregistrez une combinaison par sens de rotation.</td>
+    </tr>
+    <tr>
+    <td>Un ou plusieurs boutons maintenus enfoncés et zone de la bague</td>
+    <td>Dans Lightroom Classic, affectez <code>Flèche droite</code> à la combinaison du bouton sous le pouce et de la position <strong>Droite 1</strong>. Réglez <strong>Répétition</strong> sur <strong>5 par seconde</strong>. Maintenez le bouton enfoncé et la bague en position pour parcourir le film fixe. Pour arrêter, sortez la bague de cette zone ou relevez le pouce.</td>
+    </tr>
+    <tr>
+    <td>Un ou plusieurs boutons maintenus enfoncés et transition de la bague dans un sens donné</td>
+    <td>Dans Premiere Pro, associez le bouton sous le pouce à la transition <strong>Centre → Droite 1</strong> pour lancer la lecture avant (<code>L</code>) et à <strong>Droite 1 → Centre</strong> pour l’arrêter (<code>K</code>). Maintenez le bouton enfoncé pendant que vous laissez la bague revenir au centre.</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>Adobe répertorie ses raccourcis par défaut dans la <a href="https://helpx.adobe.com/premiere/desktop/get-started/keyboard-shortcuts/default-keyboard-shortcuts.html">liste des raccourcis de Premiere Pro</a>, le <a href="https://helpx.adobe.com/premiere/desktop/render-and-export/render-sequences-for-playback/play-active-sequence-in-program-monitor.html">guide de lecture de Premiere Pro</a> et la <a href="https://helpx.adobe.com/lightroom-classic/desktop/introduction-to-lightroom-classic/keyboard-shortcuts.html">liste des raccourcis de Lightroom Classic</a>.</p>
+    <p>Dans un profil After Effects, reprenez le même geste avec le pouce et la molette. Affectez <code>Page précédente</code> à la rotation vers la gauche et <code>Page suivante</code> à la rotation vers la droite pour vous déplacer image par image. <a href="https://helpx.adobe.com/after-effects/desktop/view-and-preview/preview-video-and-audio/previewing.html">Guide Adobe sur la prévisualisation dans After Effects</a></p>
+    <p>Pour enregistrer une combinaison depuis un appareil connecté, choisissez <strong>Enregistrer une combinaison…</strong>. Maintenez les boutons enfoncés ensemble, puis relâchez-en un ou tournez la molette sans les relâcher. Pour la bague, réglez <strong>Enregistrer la bague comme</strong> sur <strong>Zone de la bague</strong> ou <strong>Transition de la bague</strong>. Tournez la bague en maintenant les boutons enfoncés, puis relâchez un bouton à la position d’arrivée. Vous pouvez ajuster votre sélection sur le schéma ou à l’aide des sélecteurs de position.</p>
+    <p>Les boutons enfoncés doivent correspondre exactement à ceux de la combinaison enregistrée. Si vous maintenez un bouton de plus, vous devez configurer une affectation distincte pour l’ensemble des boutons. La combinaison reconnue est prioritaire sur l’action de chaque commande prise isolément. Lorsqu’un bouton fait partie d’une combinaison, son action individuelle ne se déclenche qu’au relâchement. Même si vous avez configuré un appui prolongé ou une répétition, le pilote ne transmet qu’un seul appui.</p>
+    <p>Si la bague franchit plusieurs positions entre deux rapports de l’appareil, le pilote recherche une transition correspondant aux positions de départ et d’arrivée signalées. S’il ne trouve pas de correspondance directe, il vérifie dans l’ordre chaque transition entre positions voisines. Une combinaison avec transition peut s’exécuter en même temps qu’une action distincte affectée à la zone d’arrivée. Pour transférer vos combinaisons sur un autre Mac, enregistrez une <strong>Sauvegarde Shuttle OSS</strong>.</p>
+    <h3 id="use-macros">Utiliser des macros</h3>
+    <p>Ouvrez <strong>Macros…</strong> pour consulter les macros importées ou cliquez sur <strong>+</strong> pour en créer une. Cliquez sur <strong>Ajouter</strong> pour insérer une étape dans la séquence et réglez le délai avant son exécution si nécessaire. Si vous ajoutez plusieurs groupes, chaque activation exécute le groupe suivant, puis le cycle reprend au premier groupe. Cliquez sur <strong>Terminé</strong>, choisissez <strong>Exécuter une macro</strong> pour la commande souhaitée et sélectionnez la macro.</p>
+    <p>Si un appareil se déconnecte, rebranchez-le. Si l’app signale une erreur d’ouverture du périphérique USB, fermez les autres logiciels qui utilisent cet appareil et cliquez sur <strong>Reconnecter les appareils</strong>.</p>
+    <h3 id="use-system-controls">Utiliser les commandes système</h3>
+    <p>Dans <strong>Commande système → Fenêtres et bureau</strong>, choisissez <strong>Passer à l’espace de gauche</strong> ou <strong>Passer à l’espace de droite</strong>. Ces actions utilisent les raccourcis Contrôle–Flèche gauche et Contrôle–Flèche droite. Si nécessaire, activez <strong>Aller à l’espace de gauche</strong> et <strong>Aller à l’espace de droite</strong> dans <strong>Réglages Système → Clavier → Raccourcis clavier → Mission Control</strong>. <a href="https://support.apple.com/en-sg/guide/mac-help/-mh14112/mac">Guide Apple sur les espaces</a></p>
+    <p>Les options de <strong>Mosaïque de fenêtres</strong> permettent d’agrandir une fenêtre pour remplir le bureau, de la centrer, de la placer en mosaïque, de réorganiser les fenêtres ou de rétablir leur taille. La rubrique <strong>Outils système</strong> donne accès à Spotlight, au centre de contrôle et aux captures d’écran. <strong>Accessibilité</strong> permet notamment de déplacer le point de sélection au clavier et de changer de source d’entrée. Les actions qui reposent sur des raccourcis utilisent les combinaisons standard de macOS. <a href="https://support.apple.com/en-us/102650">Raccourcis clavier Apple</a></p>
+    <p><strong>Changer d’utilisateur</strong> ouvre l’écran de sélection d’un utilisateur de macOS, lorsqu’il est disponible, et laisse votre session ouverte.</p>
+    <p>Les actions <strong>Fermer la session…</strong>, <strong>Redémarrer…</strong> et <strong>Éteindre…</strong> affichent les zones de dialogue de confirmation de macOS. La première fois que le pilote demande un redémarrage ou une extinction, macOS peut également demander une autorisation d’automatisation. <strong>Réglages du mode d’énergie…</strong> ouvre les réglages Batterie ou Énergie, où vous pouvez choisir l’un des modes pris en charge par votre Mac. <a href="https://support.apple.com/en-us/101613">Guide Apple sur les modes d’énergie</a></p>
+    <h2 id="draft-with-apple-intelligence">Préparer un brouillon avec Apple Intelligence</h2>
+    <p>Sur un Mac avec puce Apple sous macOS 26 ou version ultérieure, activez Apple Intelligence dans Réglages Système. Shuttle OSS utilise le modèle intégré au Mac pour préparer des brouillons de préréglages. <a href="https://support.apple.com/en-us/121115">Configuration requise pour Apple Intelligence</a></p>
+    <ol type="1">
+    <li>Sélectionnez un profil et ouvrez <strong>Aperçu</strong>. Cliquez sur le bouton en forme d’étincelles pour afficher la barre latérale Agents et Apple Intelligence. Vous pouvez aussi l’ouvrir via <strong>Fichiers de réglages → Agents et Apple Intelligence…</strong>.</li>
+    <li>Dans <strong>Modèles de Shuttle</strong>, sélectionnez un ou plusieurs appareils. Le modèle affiché dans l’aperçu est présélectionné. Conservez le profil sélectionné ou choisissez <strong>Nouveau profil</strong>, puis réglez <strong>Point de départ</strong> sur <strong>Préréglage vierge</strong> ou <strong>Hériter de « Toutes les apps »</strong>. Cliquez sur <strong>Choisir une app…</strong> pour associer le nouveau préréglage à une app et lui donner son nom, ou saisissez un nom pour créer un profil manuel.</li>
+    <li>Décrivez les modifications et cliquez sur <strong>Envoyer</strong>. Si la conversation est vide, vous pouvez sélectionner un exemple pour remplir le champ du message, puis le modifier avant l’envoi. Vous pouvez aussi cliquer sur une commande dans l’aperçu et y faire référence dans votre demande. Indiquez le nom de la commande de l’app, par exemple « Afficher la barre du chemin d’accès » dans le Finder, ou précisez les touches souhaitées.</li>
+    <li>Suivez l’activité de l’assistant pendant qu’il vérifie les raccourcis demandés et prépare le brouillon. Développez <strong>Étapes de création du brouillon</strong> au-dessus d’une réponse pour consulter le détail des opérations. Affinez le brouillon dans la même conversation. Pour ne modifier qu’un seul modèle, précisez son nom dans votre réponse.</li>
+    <li>Passez d’un modèle à l’autre dans la barre latérale principale pour examiner les affectations proposées. Choisissez <strong>Appliquer le brouillon</strong> pour enregistrer toutes les modifications en une seule fois ou <strong>Abandonner le brouillon</strong> pour revenir aux affectations enregistrées. Choisissez <strong>Recommencer</strong> pour sélectionner d’autres modèles.</li>
+    </ol>
+    <p>Si vous demandez la même affectation pour plusieurs modèles, l’assistant utilise les positions correspondantes autour de la molette. Par exemple, le bouton latéral gauche porte le numéro 1 sur le ShuttleXpress, le numéro 5 sur le ShuttlePRO v1 et le numéro 14 sur le ShuttlePRO v2. Si vous préférez un autre emplacement, indiquez le nom de chaque modèle et le numéro du bouton correspondant.</p>
+    <p>Pour rechercher un raccourci, l’assistant consulte les menus de l’app sélectionnée si elle est ouverte et que le pilote a accès aux fonctionnalités d’accessibilité. Il peut aussi consulter l’aide intégrée de l’app. L’aperçu indique la source à côté de l’affectation proposée. Si plusieurs raccourcis correspondent, précisez la commande ou le contexte souhaité.</p>
+    <p>La question « Quels raccourcis propose cette application ? » permet de consulter les commandes vérifiées avant de préparer le brouillon. Vous pouvez ensuite indiquer le nom d’une commande ou le numéro de l’option, par exemple « Option 2 sur le bouton 3 ». Shuttle OSS vérifie à nouveau le raccourci avant de préparer le brouillon. Pour modifier une commande sélectionnée tout en conservant sa description, demandez « Mets F7 à la place sur le bouton sélectionné. Garde la description. »</p>
+    <p>Si vous connaissez déjà les touches, indiquez directement la commande et le raccourci, par exemple « Mets Commande+K sur le bouton 3 ». L’assistant crée alors l’affectation sans rechercher le raccourci dans l’app. Lorsque vous copiez, déplacez ou permutez des affectations, l’action, la note et les réglages de répétition compatibles sont conservés. Par exemple, « Échange les boutons 2 et 4 » permute les affectations du brouillon en cours. Si la commande ou l’action est ambiguë, l’assistant vous demande une précision avant de proposer une modification.</p>
+    <p><a name="agent-edit-setup"></a></p>
+    <h2 id="apply-approved-preset-edits">Appliquer les modifications de préréglages approuvées</h2>
+    <p>La commande <code>shuttle-oss-agent</code> fournie avec Shuttle OSS permet de copier ou de renommer des préréglages enregistrés et de modifier les affectations des boutons, de la molette, de la bague et des combinaisons. Vous pouvez vérifier et approuver un ensemble de modifications dans un client compatible avec le protocole ACP (Agent Client Protocol) ou le préparer et l’appliquer à l’aide de la commande locale.</p>
+    <p>Pour créer des brouillons via ACP, activez Apple Intelligence sur un Mac compatible doté d’une puce Apple et équipé de macOS 26 ou version ultérieure. La commande locale accepte les lots de modifications au format JSON à partir de macOS 15. Les exemples supposent que vous avez installé Shuttle OSS dans <code>/Applications</code>. Si vous l’avez installé ailleurs, indiquez le chemin complet de <code>Contents/MacOS/shuttle-oss-agent</code> dans l’app installée. <a href="https://support.apple.com/en-us/121115">Configuration requise pour Apple Intelligence</a></p>
+    <p>Choisissez votre client. <a href="#agent-jetbrains">JetBrains AI Chat</a> · <a href="#agent-zed">Zed</a> · <a href="#agent-local-command">Codex ou Claude Code en local</a></p>
+    <h3 id="agent-jetbrains">JetBrains AI Chat</h3>
+    <ol type="1">
+    <li><p>Dans la fenêtre <strong>AI Chat</strong>, ouvrez le menu des agents et choisissez <strong>Add Custom Agent</strong>. Le fichier <code>~/.jetbrains/acp.json</code> s’ouvre. <a href="https://www.jetbrains.com/help/ai-assistant/acp.html#add-a-custom-agent">Configurer un agent personnalisé dans JetBrains</a></p></li>
+    <li><p>Si le fichier est vide, collez-y la configuration ci-dessous. S’il contient déjà une configuration, ajoutez l’entrée <strong>Shuttle OSS</strong> dans <code>agent_servers</code> ou, si cet objet n’existe pas, ajoutez-le en entier.</p>
+    <div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;agent_servers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;Shuttle OSS&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;acp&quot;</span><span class="ot">]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></li>
+    <li><p>Enregistrez le fichier, sélectionnez <strong>Shuttle OSS</strong> dans AI Chat et envoyez une demande de modification. Suivez ensuite les étapes de vérification ci-dessous.</p></li>
+    </ol>
+    <h3 id="agent-zed">Zed</h3>
+    <ol type="1">
+    <li><p>Dans un projet local, choisissez <strong>Agent Settings → External Agents → Add Agent → Add Custom Agent</strong>. Zed ouvre le fichier de réglages. <a href="https://zed.dev/docs/ai/external-agents#custom-agents">Configurer un agent personnalisé dans Zed</a></p></li>
+    <li><p>Dans <code>agent_servers</code>, remplacez l’entrée d’exemple par celle de <strong>Shuttle OSS</strong> en reprenant les champs ci-dessous. Conservez les autres réglages et enregistrez le fichier.</p>
+    <div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;agent_servers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;Shuttle OSS&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;custom&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;acp&quot;</span><span class="ot">]</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></li>
+    <li><p>Dans le panneau <strong>Agent Panel</strong>, utilisez le sélecteur d’agents pour démarrer une conversation avec <strong>Shuttle OSS</strong>. Suivez ensuite les étapes de vérification ci-dessous.</p></li>
+    </ol>
+    <h3 id="agent-review">Vérifier et approuver les modifications via ACP</h3>
+    <ol type="1">
+    <li>Indiquez le nom d’un préréglage existant et décrivez la modification souhaitée. Par exemple, pour affecter Commande–L au bouton 14 du Pro v2 dans votre préréglage Firefox et lui donner un libellé, demandez « In my Firefox preset, set Pro v2 Button 14 to Command+L and label it Focus Address Bar. » Pour modifier plusieurs appareils, précisez les modèles ou demandez à utiliser la commande équivalente sur tous les modèles.</li>
+    <li>Suivez la progression dans le client pendant que Shuttle OSS prépare et vérifie les modifications. Pour chaque ligne, comparez les valeurs avant et après modification et vérifiez le profil et l’appareil concernés.</li>
+    <li>Si tout est correct, choisissez <strong>Appliquer une fois</strong>. Les réglages d’autorisation de votre client s’appliquent. Si les réglages concernés ont changé pendant votre vérification, examinez la liste mise à jour avant de donner à nouveau votre accord. <a href="https://agentclientprotocol.com/protocol/v1/tool-calls#requesting-permission">Demandes d’autorisation ACP</a></li>
+    </ol>
+    <p>Pour créer une variante de votre préréglage calibre qui facilite la navigation dans la bibliothèque et la lecture des livres, demandez « Make a copy of my calibre preset for library and book browsing. » L’agent recherche les préréglages et les raccourcis de la même façon que les outils MCP. Vérifiez le nouveau profil et les affectations proposées. La copie reste associée à la même app que l’original. Vous conservez le préréglage d’origine et toutes ses affectations.</p>
+    <h3 id="agent-local-command">Utiliser Codex ou Claude Code en local</h3>
+    <ol type="1">
+    <li><p>Démarrez une session locale sur le Mac où Shuttle OSS est installé. Dans l’app de bureau ChatGPT, choisissez <strong>Codex</strong> puis <strong>Local</strong>. Dans Claude Desktop, ouvrez l’onglet <strong>Code</strong> et choisissez un environnement <strong>Local</strong>. Vous pouvez aussi utiliser leurs clients en ligne de commande. <a href="https://learn.chatgpt.com/docs/environments/modes">Environnements Codex</a> · <a href="https://code.claude.com/docs/en/desktop#environment-configuration">Environnements de bureau Claude Code</a></p></li>
+    <li><p>Retrouvez l’identifiant du préréglage existant avec l’outil MCP <code>list_presets</code>. Vous pouvez aussi exporter le profil actuel au format <strong>Sauvegarde Shuttle OSS</strong> et consulter son champ <code>id</code> dans <code>mappings.profiles</code>. Demandez à l’assistant d’enregistrer les modifications souhaitées dans <code>changes.json</code>. Remplacez l’identifiant de l’exemple par celui de votre préréglage.</p>
+    <div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;operations&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;renameProfile&quot;</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;profileID&quot;</span><span class="fu">:</span> <span class="st">&quot;org.mozilla.firefox&quot;</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Firefox Browser&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;binding&quot;</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;profileID&quot;</span><span class="fu">:</span> <span class="st">&quot;org.mozilla.firefox&quot;</span><span class="fu">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;proV2&quot;</span><span class="fu">,</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;trigger&quot;</span><span class="fu">:</span> <span class="st">&quot;button-14&quot;</span><span class="fu">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;action&quot;</span><span class="fu">:</span> <span class="st">&quot;shortcut&quot;</span><span class="fu">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;Command+L&quot;</span><span class="fu">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;Focus Address Bar&quot;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+    <p>Ajoutez une opération d’affectation par appareil en précisant le modèle <code>express</code>, <code>proV1</code> ou <code>proV2</code>. La commande <code>jog-left</code> correspond à une rotation de la molette vers la gauche. Pour la combinaison <code>14|jog-right</code>, maintenez le bouton 14 enfoncé et tournez la molette vers la droite. Pour les opérations <code>copy</code>, <code>move</code> et <code>swap</code>, indiquez l’identifiant de la commande source dans <code>value</code> et celui de la commande de destination dans <code>trigger</code>.</p>
+    <p>Pour dupliquer un préréglage, utilisez <code>"kind": "duplicateProfile"</code>. Renseignez <code>profileID</code> avec l’identifiant du profil d’origine, <code>name</code> avec le nom de la copie et <code>newProfileID</code> avec un nouvel UUID sous forme de chaîne de caractères. Pour modifier les affectations de la copie dans le même lot, utilisez cet UUID comme valeur de <code>profileID</code>.</p></li>
+    <li><p>Demandez à l’assistant d’exécuter la commande suivante et d’afficher le récapitulatif. Le résultat JSON contient l’identifiant <code>id</code> du récapitulatif et les valeurs avant et après chaque modification.</p>
+    <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&#39;</span> prepare changes.json</span></code></pre></div></li>
+    <li><p>Si le récapitulatif est correct, demandez à l’assistant d’exécuter <code>apply</code> avec l’identifiant <code>id</code> obtenu. Les autorisations d’exécution de la session locale s’appliquent. Pour abandonner les modifications, exécutez <code>discard</code> avec le même identifiant. Si les réglages ont changé ou si le lot n’est plus en attente, relancez <code>prepare</code> et vérifiez le nouveau récapitulatif.</p>
+    <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-agent&#39;</span> apply <span class="st">&#39;REVIEW-ID&#39;</span></span></code></pre></div></li>
+    </ol>
+    <h3 id="agent-undo">Annuler un lot de modifications</h3>
+    <p>Ouvrez les réglages de Shuttle OSS et choisissez <strong>Édition → Annuler « Modifications de préréglages approuvées »</strong>. Cette commande apparaît lorsque le lot est la prochaine opération que vous pouvez annuler. Vous pouvez annuler toutes les modifications du lot en une seule fois, même après avoir redémarré Shuttle OSS. En cas de conflit avec une modification ultérieure, Shuttle OSS interrompt l’annulation avant de modifier le moindre réglage.</p>
+    <h2 id="import-and-export-configurations">Importer et exporter des configurations</h2>
+    <table>
+    <colgroup>
+    <col style="width: 25%" />
+    <col style="width: 23%" />
+    <col style="width: 51%" />
+    </colgroup>
+    <thead>
+    <tr>
+    <th style="text-align: left;">Format</th>
+    <th style="text-align: left;">Extension de fichier</th>
+    <th style="text-align: left;">Utilisation</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td style="text-align: left;">Sauvegarde Shuttle OSS</td>
+    <td style="text-align: left;"><code>.contourshuttle</code></td>
+    <td style="text-align: left;">Sauvegarder ou transférer les affectations et les macros de cette app.</td>
+    </tr>
+    <tr>
+    <td style="text-align: left;">Contour Shuttle (v4)</td>
+    <td style="text-align: left;"><code>.shuttleSettings</code></td>
+    <td style="text-align: left;">Échanger des réglages avec l’ancienne app officielle.</td>
+    </tr>
+    <tr>
+    <td style="text-align: left;">Contour Design Multimedia (v5)</td>
+    <td style="text-align: left;"><code>.contourmmcfgm</code></td>
+    <td style="text-align: left;">Échanger des réglages avec l’app officielle actuelle.</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>Vous pouvez importer et exporter les profils du ShuttlePRO v1 au format de sauvegarde natif ou au format Contour Shuttle v4. L’exportation au format v5 ignore les affectations du ShuttlePRO v1. L’importation des affectations propres à ce modèle depuis les fichiers de l’app officielle v5 reste à vérifier.</p>
+    <h3 id="export-or-back-up-configurations">Exporter ou sauvegarder des configurations</h3>
+    <ol type="1">
+    <li>Dans les réglages de Shuttle OSS, ouvrez <strong>Fichiers de réglages</strong> dans la barre latérale.</li>
+    <li>Choisissez <strong>Exporter tous les réglages</strong> pour inclure tous les profils, les affectations par défaut et les macros. Pour partager un seul profil, sélectionnez-le dans la barre latérale et choisissez <strong>Exporter le profil actuel</strong>. Le fichier exporté contient également les macros utilisées par ce profil.</li>
+    <li>Choisissez le format et l’emplacement du fichier. Le format <strong>Sauvegarde Shuttle OSS</strong> conserve toutes les affectations de l’app. Les formats Contour v4 et v5 peuvent omettre des affectations ou des options qu’ils ne prennent pas en charge. Par exemple, le format v4 ne peut pas enregistrer les transitions entre deux positions non adjacentes de la bague. Vérifiez les éventuelles omissions signalées après l’exportation.</li>
+    </ol>
+    <h3 id="import-from-the-official-driver">Importer les réglages du pilote officiel</h3>
+    <p>Dans <strong>Contour Shuttle</strong> (v4), choisissez <strong>Export Settings…</strong> ou <strong>Export All Settings…</strong> dans <strong>Settings Management Tools</strong>. <a href="https://www.bhphotovideo.com/lit_files/616191.pdf#page=6">Manuel de Contour v4</a></p>
+    <p>Dans l’app officielle actuelle, <strong>Contour Design Multimedia</strong> (v5), exportez une configuration au format <code>.contourmmcfgm</code>. Le mode de défilement à la molette de la v4 et les zones de défilement continu de la v5 sont importés en mode <strong>Défilement fluide</strong>.</p>
+    <ol type="1">
+    <li>Dans le Finder, ouvrez le fichier avec Shuttle OSS pour afficher un aperçu de l’importation. Si le Finder utilise une autre app pour cette extension, choisissez <strong>Ouvrir avec → Shuttle OSS</strong>. Vous pouvez aussi sélectionner le fichier dans <strong>Fichiers de réglages → Importer des réglages</strong>. L’aperçu indique le format détecté.</li>
+    <li>Choisissez <strong>Tout importer</strong> pour importer l’intégralité du fichier. Pour n’importer que certains profils, cochez-les et cliquez sur <strong>Importer la sélection</strong>. Les macros utilisées par ces profils sont incluses. Cochez <strong>Inclure les affectations de « Toutes les apps »</strong> pour importer également les affectations par défaut du fichier.</li>
+    <li>Si le message <strong>Remplacer les réglages existants ?</strong> s’affiche, vérifiez les affectations ou les macros qui seront remplacées sur les appareils concernés, ainsi que les changements d’app associée à un profil. Choisissez <strong>Importer</strong> ou <strong>Annuler</strong>. L’importation fusionne les réglages pris en charge et conserve les autres profils.</li>
+    <li>Consultez le bilan de l’importation. Vérifiez les actions signalées comme ignorées ou simplifiées et testez les profils importés dans les apps correspondantes. Si une action <strong>Ouvrir une app</strong> fait référence à un chemin différent de celui de votre Mac, sélectionnez l’app installée sur votre Mac dans l’affectation correspondante.</li>
+    </ol>
+    <p>Si vous préférez le profil v4 d’une app, importez d’abord le fichier d’exportation complet de la v5, puis le profil v4. Sauvegardez au format natif toutes les affectations que vous souhaitez conserver.</p>
+    <figure>
+    <img src="images/import-profiles.png" alt="Aperçu de l’importation de réglages Contour Design Multimedia avec deux profils sélectionnés." />
+    <figcaption aria-hidden="true">Aperçu de l’importation de réglages Contour Design Multimedia avec deux profils sélectionnés.</figcaption>
+    </figure>
+    <h3 id="import-a-ulanzi-studio-preset">Importer un préréglage Ulanzi Studio</h3>
+    <ol type="1">
+    <li>Exportez un préréglage D100H ne comportant qu’une seule disposition au format <code>.ulanziDeckProfile</code> ou <code>.zip</code>. <a href="https://bbs.ulanzistudio.com/thread-159-1-1.html">Instructions d’exportation des préréglages Ulanzi Studio</a></li>
+    <li>Dans Shuttle OSS, choisissez <strong>Fichiers de réglages → Importer des réglages → Préréglage Ulanzi Studio…</strong>. Sélectionnez un modèle de Shuttle et cliquez sur l’un des deux schémas ou sur une ligne d’affectation pour afficher à la fois la source et la destination. Vérifiez les actions ignorées avant d’importer le préréglage. Pour associer le profil à une app, choisissez d’abord <strong>Profil manuel → Choisir une app…</strong>.</li>
+    <li>Choisissez <strong>Importer le profil</strong>. Le profil du modèle sélectionné et les macros qu’il utilise sont ajoutés en une seule opération que vous pouvez annuler.</li>
+    </ol>
+    <p>Les actions des trois boutons du haut du D100H sont réparties entre les boutons du haut du Shuttle. Sur le ShuttleXpress, les boutons extérieurs reprennent les actions des boutons latéraux inférieurs du D100H ou, à défaut, celles des boutons supérieurs du même côté. Si les deux boutons d’un côté ont une action, sélectionnez celle à conserver dans l’aperçu. Le bouton central peut reprendre l’action <strong>Clic sur la molette</strong> si le bouton du milieu de la rangée supérieure du D100H n’a pas d’affectation. Les ShuttlePRO v1 et v2 disposent de boutons pour les deux paires latérales. L’action <strong>Clic sur la molette</strong> est alors affectée à un bouton situé juste au-dessus de la molette.</p>
+    <p><strong>Tourner vers la gauche</strong> et <strong>Tourner vers la droite</strong> correspondent respectivement à <strong>Molette vers la gauche</strong> et <strong>Molette vers la droite</strong> sur la molette intérieure. <strong>Appuyer et tourner vers la gauche</strong> se déclenche une fois lorsque la bague extérieure passe de <strong>Centre</strong> à <strong>Gauche 1</strong>. Il en va de même pour <strong>Appuyer et tourner vers la droite</strong> de <strong>Centre</strong> à <strong>Droite 1</strong>. L’aperçu signale les actions qui n’ont pas d’équivalent, notamment les appuis doubles ou prolongés sur les boutons du D100H, les gestes associant un bouton à une rotation et les actions de modules externes non prises en charge. Si votre clavier n’utilise pas la disposition américaine, vérifiez les raccourcis qui font appel à des touches de caractères.</p>
+    <p><a name="mcp-setup"></a></p>
+    <h2 id="connect-an-mcp-harness">Connecter un client MCP</h2>
+    <p>Shuttle OSS inclut le serveur MCP et la compétence <code>shuttle-presets</code> pour les agents. Le serveur s’exécute sur le Mac où vous avez démarré la session locale de l’assistant. L’app installée contient tout le nécessaire pour lancer le serveur.</p>
+    <p>Pour utiliser l’outil <code>lookup_app_shortcuts</code>, indiquez la commande recherchée ainsi que l’identifiant du préréglage (champ <code>profile_id</code> renvoyé par <code>list_presets</code>) ou l’identifiant de lot de l’app (<code>bundle_id</code>). L’outil renvoie les champs des raccourcis au format natif et indique leurs sources. Par exemple, envoyez <code>{"bundle_id":"com.adobe.AfterEffects.application","query":"Split Layer"}</code>.</p>
+    <p>Utilisez <code>search_app_shortcuts</code> pour trouver les commandes utiles à une tâche. Indiquez l’identifiant du préréglage ou de l’app et un à huit termes de recherche dans <code>terms</code>. Par exemple, envoyez <code>{"bundle_id":"net.kovidgoyal.calibre","terms":["view","book details","cover grid"]}</code> pour trouver les commandes de navigation et les sources des raccourcis correspondants.</p>
+    <p>Les deux outils consultent les menus de l’app en cours d’exécution et son aide intégrée. Le champ <code>documentation_urls</code> répertorie les adresses de l’aide, de la documentation, de l’assistance ou du site web fournies par l’app installée, même si aucun raccourci ne correspond à la recherche sur votre Mac. Pour trouver le guide des raccourcis de l’éditeur, le client peut ouvrir ces liens ou utiliser ses propres outils de recherche.</p>
+    <p>La section <code>edit_proposal</code> de <code>describe_preset_schema</code> décrit le format JSON accepté par la commande locale. Elle contient un exemple de duplication d’un préréglage et de modification d’une affectation dans la copie. Préparez la proposition et vérifiez les modifications avant de les appliquer. <a href="#agent-local-command">Configurer la commande locale</a></p>
+    <p>Lorsque vous créez un préréglage, la compétence intégrée vous invite à choisir un point de départ si vous ne l’avez pas déjà précisé. L’outil <code>get_preset_starting_point</code> renvoie les affectations initiales au format natif pour <code>blank</code> ou <code>all_applications</code>.</p>
+    <ol type="1">
+    <li>Dans Shuttle OSS, choisissez <strong>Aide → Copier la configuration MCP</strong>. Pour consulter la valeur de <code>command</code>, collez la configuration dans un document en texte brut. Les exemples ci-dessous supposent que vous avez installé l’app dans <code>/Applications</code>. Si elle se trouve ailleurs, utilisez le chemin copié. Si vous déplacez l’app, mettez à jour la configuration du client.</li>
+    <li>Choisissez <strong>Aide → Afficher la compétence de gestion des préréglages dans le Finder</strong>. Lorsqu’une étape vous demande de copier la compétence, copiez l’intégralité du dossier <code>shuttle-presets</code>, y compris le fichier <code>SKILL.md</code> et le dossier <code>references</code>. Dans le Finder, choisissez <strong>Aller → Aller au dossier…</strong> (Maj–Commande–G) pour ouvrir un dossier dont le chemin commence par <code>~</code>.</li>
+    </ol>
+    <p>Choisissez votre client. <a href="#mcp-claude-desktop">Claude Desktop</a> · <a href="#mcp-claude-code">Claude Code</a> · <a href="#mcp-codex">Codex</a> · <a href="#mcp-copilot">VS Code avec GitHub Copilot</a> · <a href="#mcp-cursor">Grok Build (Cursor)</a></p>
+    <h3 id="mcp-claude-desktop">Claude Desktop</h3>
+    <ol type="1">
+    <li><p>Ouvrez Claude Desktop. Si votre version propose <strong>Settings → Developer → Edit Config</strong>, choisissez cette commande pour ouvrir le fichier de configuration. Vous pouvez aussi l’ouvrir dans TextEdit en exécutant les commandes suivantes dans l’app Terminal de macOS.</p>
+    <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Library/Application Support/Claude&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Library/Application Support/Claude/claude_desktop_config.json&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> <span class="at">-e</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Library/Application Support/Claude/claude_desktop_config.json&quot;</span></span></code></pre></div></li>
+    <li><p>Si le fichier est vide ou ne contient que <code>{}</code>, collez-y tout le code JSON copié depuis Shuttle OSS. S’il contient déjà un objet <code>mcpServers</code>, ajoutez-y l’entrée <code>shuttle-oss</code>. S’il ne contient que d’autres réglages, ajoutez l’objet <code>mcpServers</code> copié en conservant ces réglages.</p></li>
+    <li><p>Enregistrez le fichier, quittez Claude Desktop avec Commande–Q, puis rouvrez l’app. Dans une nouvelle conversation, ouvrez <strong>+ → Connectors</strong> et recherchez <code>shuttle-oss</code>. <a href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop">Vérifier la connexion dans Claude Desktop</a> · <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">Fichier de configuration local</a></p></li>
+    <li><p>Dans le Finder, copiez le dossier de la compétence dans Téléchargements. Faites un clic droit sur la copie et choisissez <strong>Compresser « shuttle-presets »</strong>. Dans Claude, choisissez <strong>Customize → Skills → + → Create skill → Upload a skill</strong>. Importez le fichier ZIP et activez la compétence. Si <strong>Skills</strong> n’apparaît pas, vérifiez que l’exécution de code et la création de fichiers sont activées dans <strong>Settings → Capabilities</strong>. <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Installer une compétence dans Claude</a></p></li>
+    </ol>
+    <h3 id="mcp-claude-code">Claude Code</h3>
+    <ol type="1">
+    <li><p>Dans Terminal, enregistrez le serveur et créez votre dossier personnel de compétences.</p>
+    <div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> stdio <span class="at">--scope</span> user shuttle-oss <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&#39;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.claude/skills</span></code></pre></div></li>
+    <li><p>Dans le Finder, copiez le dossier de la compétence dans <code>~/.claude/skills/</code>. Ouvrez une nouvelle session locale de Claude Code. Exécutez <code>/mcp</code> pour vérifier que <code>shuttle-oss</code> est connecté, puis commencez votre demande de préréglage par <code>/shuttle-presets</code>. <a href="https://code.claude.com/docs/en/mcp">Configurer MCP dans Claude Code</a> · <a href="https://code.claude.com/docs/en/skills">Emplacement des compétences dans Claude Code</a></p></li>
+    </ol>
+    <h3 id="mcp-codex">Codex</h3>
+    <ol type="1">
+    <li><p>Dans l’app de bureau ChatGPT, ouvrez <strong>Settings → MCP servers → Add server</strong>. Saisissez le nom <code>shuttle-oss</code>, choisissez <strong>STDIO</strong> et collez le chemin de l’exécutable indiqué par <code>command</code> dans le champ de commande. Laissez le champ des arguments vide. Enregistrez et choisissez <strong>Restart</strong>. Si vous utilisez Codex CLI, enregistrez le serveur en exécutant la commande suivante dans Terminal. <a href="https://learn.chatgpt.com/docs/extend/mcp?surface=cli">Configurer MCP dans Codex</a></p>
+    <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">codex</span> mcp add shuttle-oss <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&#39;</span></span></code></pre></div></li>
+    <li><p>Si nécessaire, exécutez <code>mkdir -p ~/.agents/skills</code> dans Terminal. Dans le Finder, copiez le dossier de la compétence dans <code>~/.agents/skills/</code>.</p></li>
+    <li><p>Ouvrez une nouvelle session locale de Codex et vérifiez la connexion avec <code>/mcp</code>. Pour sélectionner <code>shuttle-presets</code>, saisissez <code>@</code> dans le champ de rédaction de l’app de bureau ou <code>$</code> dans l’interface en ligne de commande. <a href="https://learn.chatgpt.com/docs/build-skills">Emplacement et utilisation des compétences dans Codex</a></p></li>
+    </ol>
+    <h3 id="mcp-copilot">VS Code avec GitHub Copilot</h3>
+    <ol type="1">
+    <li><p>Connectez-vous à GitHub Copilot, ouvrez un dossier local dans VS Code et sélectionnez <strong>Copilot</strong> dans le menu <strong>Session Target</strong> de la vue <strong>Chat</strong>. Vous pouvez créer un dossier vide pour travailler sur les préréglages.</p></li>
+    <li><p>Ouvrez la palette de commandes (Maj–Commande–P) et exécutez <strong>MCP: Add Server</strong>. Choisissez <strong>Command (stdio)</strong> et saisissez le chemin de l’exécutable entre guillemets droits pour que les espaces soient pris en compte.</p>
+    <pre class="text"><code>&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&quot;</code></pre></li>
+    <li><p>Saisissez <code>shuttle-oss</code> comme identifiant du serveur. Choisissez <strong>Global → Copilot Global</strong>. Lisez la demande de confirmation et autorisez le serveur si la commande Shuttle OSS affichée correspond à celle que vous avez saisie. <a href="https://code.visualstudio.com/docs/agent-customization/mcp-servers#add-a-server-by-url-or-command">Configurer MCP dans VS Code</a></p></li>
+    <li><p>Si nécessaire, exécutez <code>mkdir -p ~/.copilot/skills</code> dans Terminal. Dans le Finder, copiez le dossier de la compétence dans <code>~/.copilot/skills/</code>. Ouvrez une nouvelle conversation avec Copilot et sélectionnez <code>/shuttle-presets</code> pour votre demande de préréglage. <a href="https://code.visualstudio.com/docs/agent-customization/agent-skills">Configurer les compétences dans Copilot</a></p></li>
+    </ol>
+    <h3 id="mcp-cursor">Grok Build (anciennement Cursor)</h3>
+    <ol type="1">
+    <li><p>Dans Terminal, exécutez les commandes suivantes pour ouvrir le fichier de configuration global de MCP dans TextEdit.</p>
+    <div class="sourceCode" id="cb10"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.cursor/skills</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> ~/.cursor/mcp.json</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> <span class="at">-e</span> ~/.cursor/mcp.json</span></code></pre></div></li>
+    <li><p>Si le fichier est vide, collez-y le code JSON ci-dessous. S’il contient déjà un objet <code>mcpServers</code>, ajoutez-y l’entrée <code>shuttle-oss</code>. Utilisez le chemin de la commande copié depuis Shuttle OSS et enregistrez le fichier.</p>
+    <div class="sourceCode" id="cb11"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;shuttle-oss&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;stdio&quot;</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/Applications/Shuttle OSS.app/Contents/MacOS/shuttle-oss-mcp&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></li>
+    <li><p>Dans le Finder, copiez le dossier de la compétence dans <code>~/.cursor/skills/</code>. Quittez et rouvrez Grok Build, puis vérifiez que <code>shuttle-oss</code> est activé sous <strong>Customize</strong>. Démarrez une conversation locale en mode <strong>Agent</strong> et saisissez <code>/</code> pour sélectionner <code>shuttle-presets</code>. <a href="https://docs.grok.com/build/agents-window/mcp">Configurer MCP dans Grok Build</a> · <a href="https://docs.grok.com/build/agents-window/skills">Configurer les compétences dans Grok Build</a></p></li>
+    </ol>
+    <h3 id="mcp-try-a-preset">Tester la connexion et créer un préréglage</h3>
+    <ol type="1">
+    <li>Demandez à votre assistant « Utilise les outils de Shuttle OSS pour dresser la liste de mes préréglages enregistrés et m’indiquer les combinaisons que je peux affecter à la molette ou à la bague du ShuttlePRO v2. » Vérifiez qu’il appelle <code>list_presets</code> et <code>describe_preset_schema</code>.</li>
+    <li>Essayez une demande précise, comme « Crée un préréglage ShuttlePRO v2 pour Affinity. Utilise la bague pour le défilement vertical. Quand je maintiens le bouton 14 enfoncé, utilise-la pour le défilement horizontal. Enregistre le préréglage dans un fichier <code>.contourshuttle</code>. »</li>
+    <li>Enregistrez ou téléchargez le fichier sur votre Mac. Sélectionnez-le dans le Finder et appuyez sur Option–Commande–C pour copier son chemin absolu. Transmettez ce chemin à l’assistant et demandez-lui d’exécuter <code>validate_backup</code> et <code>preview_import</code>.</li>
+    <li>Vérifiez l’aperçu. Pour appliquer le préréglage, choisissez <strong>Fichiers de réglages → Importer des réglages → Sauvegarde Shuttle OSS…</strong> dans Shuttle OSS.</li>
+    </ol>
+    <p>Si vous utilisez un autre client local, ajoutez un serveur stdio nommé <code>shuttle-oss</code> en indiquant le chemin de la commande copiée. Laissez le champ des arguments vide. Utilisez le gestionnaire de compétences du client ou fournissez-lui les deux fichiers Markdown inclus en guise d’instructions.</p>
+    <h2 id="uninstall">Désinstaller Shuttle OSS</h2>
+    <ol type="1">
+    <li>Pour conserver vos affectations et vos macros, choisissez <strong>Fichiers de réglages → Exporter tous les réglages → Sauvegarde Shuttle OSS…</strong> et enregistrez le fichier dans un autre emplacement.</li>
+    <li>Ouvrez <strong>Réglages du pilote…</strong> et désactivez <strong>Lancer à l’ouverture de session</strong> si cette option est activée. Si une ancienne entrée Shuttle OSS figure encore dans <strong>Réglages Système → Général → Ouverture et extensions → Ouvrir avec la session</strong>, sélectionnez-la et cliquez sur <strong>−</strong>.</li>
+    <li>Arrêtez le pilote depuis <strong>Réglages du pilote…</strong> ou la barre des menus, puis quittez l’app de réglages.</li>
+    <li>Dans <strong>Réglages Système → Confidentialité et sécurité</strong>, désactivez ou supprimez l’entrée <strong>Shuttle OSS Driver</strong> dans <strong>Accessibilité</strong> et, le cas échéant, dans <strong>Surveillance de l’entrée</strong>. Supprimez aussi les anciennes entrées <strong>Shuttle OSS</strong> dans ces deux rubriques.</li>
+    <li>Dans le Finder, faites glisser <strong>Shuttle OSS</strong> du dossier <strong>Applications</strong> ou <code>~/Applications</code> vers la corbeille. <a href="https://support.apple.com/en-ie/102610">Guide de désinstallation d’Apple</a></li>
+    </ol>
+    <p>Pour effacer également les préférences, les profils et les macros enregistrés sur ce Mac, quittez l’app et exécutez la commande suivante dans Terminal. Les sauvegardes exportées restent là où vous les avez enregistrées.</p>
+    <div class="sourceCode" id="cb12"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">defaults</span> delete io.github.clementmouchet.shuttle-oss</span></code></pre></div>
+    <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+    <hr />
+    <ol>
+    <li id="fn1"><p>OSS signifie <strong>Open Source Software</strong> (logiciel libre).<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+    </ol>
+    </section>
+  </main>
+</body>
+</html>

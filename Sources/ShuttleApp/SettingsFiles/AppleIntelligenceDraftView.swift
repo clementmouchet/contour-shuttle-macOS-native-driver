@@ -477,7 +477,7 @@ struct AppleIntelligenceDraftView: View {
                 if let shortcuts = message.shortcuts {
                     ForEach(shortcuts.indices, id: \.self) { index in
                         let match = shortcuts[index]
-                        let title = "\(match.command) · \(match.shortcut.label)"
+                        let title = "\(match.displayCommand) · \(match.shortcut.label)"
                         Text(verbatim: shortcuts.count == 1 ? title : "\(index + 1). \(title)")
                             .font(.callout)
                             .textSelection(.enabled)
