@@ -36,6 +36,18 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check release tag against app version
+        if: &release_tag >-
+          github.repository == 'clementmouchet/contour-shuttle-macOS-native-driver' &&
+          github.event_name == 'push' && github.event.created &&
+          startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Use a vX.Y.Z tag matching Resources/Info.plist (expected v$version)."
+            exit 1
+          fi
+
       - name: Run tests
         if: matrix.variant == 'apple-silicon'
         run: ./scripts/build.sh test --coverage
@@ -79,13 +91,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download Apple silicon disk image
+      - &download_apple_silicon
+        name: Download Apple silicon disk image
         uses: actions/download-artifact@v8
         with:
           name: Shuttle-OSS-Apple-silicon
           path: build/distribution
 
-      - name: Download Intel disk image
+      - &download_intel
+        name: Download Intel disk image
         uses: actions/download-artifact@v8
         with:
           name: Shuttle-OSS-Intel
@@ -129,6 +143,44 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: build/site
+
+  release:
+    name: Publish GitHub release
+    if: *release_tag
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - *download_apple_silicon
+      - *download_intel
+      - name: Download PDF user guide
+        uses: actions/download-artifact@v8
+        with:
+          name: Shuttle-OSS-User-Guide
+          path: build/distribution
+
+      - name: Publish versioned downloads and checksums
+        working-directory: build/distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          if [[ "$commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::The release tag no longer points to the commit that was built."
+            exit 1
+          fi
+
+          apple="Shuttle-OSS-$GITHUB_REF_NAME-Apple-silicon.dmg"
+          intel="Shuttle-OSS-$GITHUB_REF_NAME-Intel.dmg"
+          guide="Shuttle-OSS-$GITHUB_REF_NAME-User-Guide.pdf"
+          mv 'Shuttle OSS (Apple silicon).dmg' "$apple"
+          mv 'Shuttle OSS (Intel).dmg' "$intel"
+          mv 'Shuttle OSS User Guide.pdf' "$guide"
+          sha256sum "$apple" "$intel" "$guide" > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" "$apple" "$intel" "$guide" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Shuttle OSS $GITHUB_REF_NAME"
 
   deploy:
     name: Publish GitHub Pages

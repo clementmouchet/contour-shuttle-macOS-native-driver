@@ -43,6 +43,20 @@ To get a preview of all seven screenshots from GitHub Actions, run **Build macOS
 
 After editing [the User Guide](UserGuide.md), run `./scripts/update-help.sh` to refresh the offline Help book. Commit the rendered HTML along with the Markdown changes.
 
+## Publish a versioned release
+
+Set `CFBundleShortVersionString` to the release version (`X.Y.Z`) and increment `CFBundleVersion` in [Resources/Info.plist](../Resources/Info.plist). Commit the change. From the commit you want to release, push a new tag to the official repository.
+
+```sh
+version="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+git tag -a "v$version" -m "Shuttle OSS $version"
+git push origin "refs/tags/v$version"
+```
+
+[Build macOS](../.github/workflows/build-macos.yml) checks the tag against the app version. After tests, packaging, and the website build pass, it creates a [GitHub release](https://github.com/clementmouchet/contour-shuttle-macOS-native-driver/releases) with generated notes, versioned Apple silicon and Intel DMGs, the PDF user guide, and `SHA256SUMS`. Branch pushes, pull requests, and manual runs do not publish releases.
+
+To verify the downloads on macOS, save all the listed files and `SHA256SUMS` in one directory and run `shasum -a 256 -c SHA256SUMS` there.
+
 ## Localize Shuttle OSS
 
 Copy `Resources/Localizations/en.lproj` to a directory named for your language, such as `es.lproj`. Translate the values in `Localizable.strings` and `DriverInfoPlist.strings` and adapt the plural forms in `Localizable.stringsdict`. Keep the keys and placeholder types such as `%@` and `%lld`. Use positional placeholders such as `%2$@` when your language needs a different word order.
